@@ -68,3 +68,22 @@ Se cargan hasta 5 competidores con sus links. La función `supabase/functions/co
 - **Costo estimado:** el uso real de cada informe queda en `competitor_reports.usage` (tokens y costo estimado en dólares).
 - **Despliegue:** `supabase functions deploy competencia --no-verify-jwt`. `migrations/011_competencia_ia.sql` ya está aplicada.
 - La tabla `competitor_snapshots` (números cargados a mano) quedó sin uso en el panel.
+
+## Estado del sitio (monitoreo y errores)
+
+Migración `012_estado_del_sistema.sql` y función `salud` (`supabase functions deploy salud --no-verify-jwt`).
+
+- **Chequeo cada 5 minutos** (pg_cron → función `salud`): sitio, panel, base de datos, contenido público y archivos. El resultado queda en `health_checks` (se conservan 14 días). El administrador lo ve en *Estado del sitio*.
+- **Aviso a soporte:** si algo falla dos veces seguidas llega una notificación a las cuentas con `is_support` (una vez por hora y por problema) y otra cuando se recupera. El cliente no recibe estos avisos.
+- **Errores del panel:** los errores de JavaScript se registran con la función `report_error` (solo equipo, textos recortados, tope de 40 por 10 minutos, agrupados por mensaje y pantalla) en `app_errors`. Solo soporte los ve y los marca como resueltos. Un error nuevo también avisa a soporte.
+- **Si el monitoreo mismo se cae**, el panel lo muestra ("no está reportando") cuando pasan más de 20 minutos sin chequeos.
+- Dirección del sitio y del panel a vigilar: constantes `SITE` y `PANEL` en `supabase/functions/salud/index.ts`.
+
+## Pruebas
+
+```
+node tests/salud.test.mjs          # lógica de la función salud (base y red simuladas)
+node tests/panel-estado.test.mjs   # panel completo con base simulada (necesita Playwright)
+```
+
+`vendor/supabase-js-2.58.0.js` es la librería oficial de Supabase (MIT) servida desde el mismo dominio, sin depender de un CDN.

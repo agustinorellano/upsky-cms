@@ -1,0 +1,84 @@
+// Prueba del panel con una base simulada: arranque, "Estado del sitio", errores y avisos.
+// Ejecutar: node tests/panel-estado.test.mjs   (usa el Playwright instalado)
+import { createRequire } from 'node:module'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ok = (n, c, x = '') => { console.log((c ? 'OK    ' : 'FALLA ') + n, x); if (!c) process.exitCode = 1; };
+
+const FAKE = (cfg) => `(function(){
+  const cfg = ${JSON.stringify(cfg)}; const calls = (window.__calls = []);
+  const mk = (table) => { const st = { table, filters: {}, op: 'select', payload: null };
+    const b = new Proxy(function(){}, { get(t, k) {
+      if (k === 'then') return (res, rej) => Promise.resolve(run(st)).then(res, rej);
+      if (k === 'maybeSingle' || k === 'single') return () => Promise.resolve(run(st, true));
+      if (k === 'insert' || k === 'update' || k === 'upsert' || k === 'delete') return (p) => { st.op = k; st.payload = p; return b; };
+      if (k === 'eq') return (c, v) => { st.filters[c] = v; return b; };
+      if (k === 'select') return (c, o) => { st.sel = c; st.opts = o; return b; };
+      return () => b; } }); return b; };
+  function run(st, one) { calls.push([st.table, st.op, JSON.stringify(st.filters), JSON.stringify(st.payload)]);
+    if (st.op !== 'select') return { data: null, error: null };
+    let rows = (cfg.tables[st.table] || []).filter(r => Object.entries(st.filters).every(([k, v]) => r[k] === v));
+    if (st.opts && st.opts.head) return { data: null, error: null, count: rows.length };
+    return one ? { data: rows[0] || null, error: null } : { data: rows, error: null }; }
+  window.supabase = { createClient: () => ({
+    auth: { getSession: async () => ({ data: { session: { user: { email: cfg.email }, access_token: 't' } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), signOut: async () => ({}), getUser: async () => ({ data: { user: { email: cfg.email } } }) },
+    from: mk, rpc: async (n, a) => { calls.push(['rpc', n, JSON.stringify(a)]); return { data: null, error: null }; },
+    storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '' } }), createSignedUrl: async () => ({ data: null }) }) },
+    functions: { invoke: async () => ({ data: { ok: true }, error: null }) } }) };
+})();`;
+
+const ago = (min) => new Date(Date.now() - min * 60e3).toISOString();
+const checks = (okMap, minAgo = 1) => ['sitio', 'panel', 'base', 'contenido', 'archivos'].flatMap((t, i) => [0, 5, 10].map((d, j) => ({ id: i * 3 + j, target: t, ok: j === 0 ? okMap[t] !== false : true, ms: 120, checked_at: ago(minAgo + d) })));
+async function open(browser, cfg, vp = { width: 1440, height: 900 }) {
+  const ctx = await browser.newContext({ viewport: vp }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
+  await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
+  await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(600);
+  return { p, errs };
+}
+const member = (role, sup) => ({ email: 'x@up.com', role, name: 'X', is_support: sup });
+const items = [];
+const browser = await chromium.launch();
+
+// 1) Soporte, todo bien, con un error abierto
+let cfg = { email: 'x@up.com', tables: { team_members: [member('admin', true)], items, health_checks: checks({}), app_errors: [{ id: 7, message: "TypeError: Cannot read properties of null (reading 'x')", view: 'productos', count: 3, last_seen: ago(12), who: 'cliente@up.com', resolved: false }] } };
+let { p, errs } = await open(browser, cfg);
+ok('arranca sin errores de JavaScript', errs.length === 0, errs.join(' | '));
+await p.click('#um-btn'); ok('el menú tiene "Estado del sitio"', (await p.textContent('#um-menu')).includes('Estado del sitio')); await p.click('[data-um=estado]'); await p.waitForTimeout(500);
+ok('banner "Todo funciona"', (await p.textContent('.es-banner')).includes('Todo funciona'));
+ok('5 tarjetas de chequeo', (await p.$$('.es-card')).length === 5);
+ok('soporte ve los errores del panel', (await p.textContent('#estadoview')).includes('TypeError'));
+await p.screenshot({ path: path.join(root, 'tests', 'estado-ok.png'), fullPage: true }).catch(() => {});
+await p.click('[data-es-res="7"]'); await p.waitForTimeout(300);
+ok('"Marcar resuelto" actualiza la fila', (await p.evaluate(() => window.__calls)).some(c => c[0] === 'app_errors' && c[1] === 'update' && c[3] === '{"resolved":true}'));
+ok('la campana avisa de errores sin resolver (soporte)', await p.evaluate(() => document.querySelector('#push-btn').getAttribute('aria-label')).then(l => /sin leer/.test(l)));
+await p.evaluate(() => { setTimeout(() => { throw new Error('boom de prueba'); }, 0); }); await p.waitForTimeout(300);
+ok('un error del panel se informa con report_error', (await p.evaluate(() => window.__calls)).some(c => c[0] === 'rpc' && c[1] === 'report_error' && /boom de prueba/.test(c[2])));
+await p.evaluate(() => { setTimeout(() => { throw new Error('Failed to fetch'); }, 0); }); await p.waitForTimeout(300);
+ok('el ruido de conexión no se informa', !(await p.evaluate(() => window.__calls)).some(c => c[0] === 'rpc' && /Failed to fetch/.test(c[2])));
+await p.close();
+
+// 2) Cliente (administrador sin soporte), algo caído
+cfg = { email: 'x@up.com', tables: { team_members: [member('admin', false)], items, health_checks: checks({ sitio: false }), app_errors: [{ id: 1, message: 'secreto interno', count: 1, last_seen: ago(1), resolved: false }] } };
+({ p, errs } = await open(browser, cfg));
+await p.click('#um-btn'); await p.click('[data-um=estado]'); await p.waitForTimeout(500);
+let t = await p.textContent('#estadoview');
+ok('banner "Hay un problema" nombrando el sitio web', t.includes('Hay un problema') && /sitio web/i.test(t));
+ok('el cliente NO ve el detalle técnico de errores', !t.includes('secreto interno') && !t.includes('Errores del panel'));
+ok('la campana avisa de la caída', (await p.evaluate(() => document.querySelector('#push-btn').getAttribute('aria-label'))).includes('sin leer'));
+await p.close();
+
+// 3) Monitoreo mudo (último chequeo de hace 40 min) y editor sin acceso
+cfg = { email: 'x@up.com', tables: { team_members: [member('admin', true)], items, health_checks: checks({}, 40), app_errors: [] } };
+({ p } = await open(browser, cfg)); await p.click('#um-btn'); await p.click('[data-um=estado]'); await p.waitForTimeout(500);
+ok('avisa si el monitoreo dejó de reportar', (await p.textContent('.es-banner')).includes('no está reportando')); await p.close();
+cfg = { email: 'x@up.com', tables: { team_members: [member('editor', false)], items, health_checks: [], app_errors: [] } };
+({ p } = await open(browser, cfg)); await p.click('#um-btn');
+ok('el editor no ve "Estado del sitio"', !(await p.textContent('#um-menu')).includes('Estado del sitio')); await p.close();
+
+// 4) Celular
+cfg = { email: 'x@up.com', tables: { team_members: [member('admin', true)], items, health_checks: checks({ base: false }), app_errors: [] } };
+({ p } = await open(browser, cfg, { width: 390, height: 844 })); await p.click('#um-btn'); await p.click('[data-um=estado]'); await p.waitForTimeout(500);
+ok('celular: sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+await p.screenshot({ path: path.join(root, 'tests', 'estado-celular.png'), fullPage: true }).catch(() => {});
+await browser.close();

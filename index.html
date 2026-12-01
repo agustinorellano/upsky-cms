@@ -519,6 +519,25 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .pl-right{padding:2rem 2.2rem}.pl-right h2{margin:0 0 1.1rem;font:600 1.1rem var(--f-u)}
 .pl-right .pl-feat{border:0;padding:0;grid-template-columns:1fr 1fr;gap:.85rem 1.6rem}
 @media (max-width:860px){.pl-one{grid-template-columns:1fr}.pl-left{padding:1.5rem}.pl-right{padding:1.5rem}.pl-right .pl-feat{grid-template-columns:1fr}.pl-bigprice b{font-size:2.8rem}}
+/* Estado del sitio */
+.es{display:grid;gap:1.2rem;max-width:980px}
+.es-banner{display:flex;align-items:center;gap:1rem;border-radius:20px;padding:1.2rem 1.4rem;border:1px solid var(--div);background:var(--w);box-shadow:var(--sh)}
+.es-banner .dot{flex:none;width:14px;height:14px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 6px rgba(47,191,113,.18)}
+.es-banner.bad .dot{background:#dc2626;box-shadow:0 0 0 6px rgba(220,38,38,.18)}.es-banner.warn .dot{background:#d97706;box-shadow:0 0 0 6px rgba(217,119,6,.18)}.es-banner.none .dot{background:var(--mut);box-shadow:none}
+.es-banner h2{margin:0;font:700 1.25rem var(--f-d)}.es-banner p{margin:.15rem 0 0;color:var(--mut);font-size:.88rem}
+.es-banner .es-r{margin-left:auto}
+.es-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
+.es-card{background:var(--w);border:1px solid var(--div);border-radius:18px;padding:1.1rem 1.2rem;display:grid;gap:.35rem;box-shadow:var(--sh)}
+.es-card b{font-size:1rem}.es-card small{color:var(--mut)}
+.es-st{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:.85rem;color:#15803d}
+.es-st i{width:9px;height:9px;border-radius:50%;background:#2fbf71}.es-st.bad{color:#b91c1c}.es-st.bad i{background:#dc2626}
+.es-bars{display:flex;gap:2px;height:22px;align-items:flex-end;margin-top:.4rem}.es-bars i{flex:1;border-radius:2px;background:#2fbf71;min-width:2px;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.none{background:var(--div)}
+.es-errs{background:var(--w);border:1px solid var(--div);border-radius:20px;padding:1.2rem 1.4rem;box-shadow:var(--sh)}
+.es-errs h2{margin:0 0 .3rem;font:600 1.1rem var(--f-u)}
+.es-err{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;padding:.8rem 0;border-top:1px solid var(--div)}.es-err:first-of-type{border-top:0}
+.es-err code{display:block;font:.8rem/1.45 ui-monospace,Menlo,monospace;word-break:break-word;white-space:pre-wrap;max-width:62ch}.es-err small{color:var(--mut)}
+.es-err button{flex:none}
+@media (max-width:860px){.es-banner{flex-wrap:wrap}.es-banner .es-r{margin-left:0}.es-err{flex-direction:column}}
 .pl-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .pl-bar h2{margin:0;font:600 1.15rem var(--f-u)}
 .pl-save{color:var(--ok);font-size:.78rem;font-weight:700;margin-left:.3rem}
@@ -882,6 +901,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
     <section id="plan" class="plan" hidden></section>
     <section id="teamview" class="tm" hidden></section>
+    <section id="estadoview" class="es" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="helpview" class="hp" hidden></section>
@@ -1006,7 +1026,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-js-2.58.0.js"></script>
 <script src="supabase-config.js"></script>
 <script>
 // UP SKY · Panel de administración (CMS)
@@ -1041,6 +1061,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     snooze: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     gear:  svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     scale: svg('<path d="M12 3v18M5 21h14M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>'),
+    pulse: svg('<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>'),
     help:  svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.7M12 17h.01"/>'),
     bell:  svg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
     tag:   svg('<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="8" cy="9" r="1.4"/>'),
@@ -1267,12 +1288,13 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   async function showApp() {
     $('#login').hidden = true; $('#app').hidden = false;
-    if (!isAdmin() && (current === 'plan' || current === 'team')) current = 'inicio';
+    if (!isAdmin() && (current === 'plan' || current === 'team' || current === 'estado')) current = 'inicio';
     buildNav();
     await Promise.all(Object.keys(SECTIONS).map(load));
     buildNav(); render();
     pushInit();
     notifLoad();
+    if (location.hash === '#estado' && isAdmin()) setView('estado');
     loadComp().then(() => { pushPaint(); if (current === 'comp') renderComp(); });
   }
 
@@ -1380,7 +1402,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     b.hidden = false;
     b.innerHTML = `<span class="um-av" aria-hidden="true">${esc(initials(me.name || me.email))}</span><span class="um-t"><b>${esc(me.name || me.email)}</b><small>${esc(ROLE_NAME[me.role] || '')}${me.is_support ? ' · Soporte' : ''}</small></span>${CHEV}`;
     const item = (v, ic, l) => `<button type="button" role="menuitem" data-um="${v}">${ic}${l}</button>`;
-    $('#um-menu').innerHTML = item('help', ICON.help, 'Ayuda') + (isAdmin() ? item('team', ICON.users, 'Equipo') + item('plan', ICON.card, 'Mi plan') : '') + '<hr>' + `<button type="button" role="menuitem" class="out" data-um="out">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}Cerrar sesión</button>`;
+    $('#um-menu').innerHTML = item('help', ICON.help, 'Ayuda') + (isAdmin() ? item('team', ICON.users, 'Equipo') + item('estado', ICON.pulse, 'Estado del sitio') + item('plan', ICON.card, 'Mi plan') : '') + '<hr>' + `<button type="button" role="menuitem" class="out" data-um="out">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}Cerrar sesión</button>`;
   }
   const umClose = () => { const m = $('#um-menu'); if (m && !m.hidden) { m.hidden = true; $('#um-btn').setAttribute('aria-expanded', 'false'); } };
   $('#um-btn').addEventListener('click', e => { e.stopPropagation(); const m = $('#um-menu'); m.hidden = !m.hidden; $('#um-btn').setAttribute('aria-expanded', String(!m.hidden)); });
@@ -1404,7 +1426,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     setView(b.dataset.view);
   });
   function setView(k) {
-    if ((k === 'plan' || k === 'team') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
+    if ((k === 'plan' || k === 'team' || k === 'estado') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
     current = k; filter = 'todos'; query = ''; $('#search').value = '';
     if (k === 'stats') guideSeen('stats');
     navSeen(k);
@@ -1423,7 +1445,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#search').addEventListener('input', e => { query = tkey(e.target.value); render(); });
 
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', help: '#helpview', hist: '#hist', team: '#teamview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview' };
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
@@ -1433,6 +1455,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'help') return renderHelp();
     if (current === 'hist') return loadHist();
     if (current === 'team') return loadTeam();
+    if (current === 'estado') return loadEstado();
     const S = SECTIONS[current];
     const biz = ['mayorista', 'pasos_negocios'].includes(current); $('#biz-tabs').hidden = !biz;
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
@@ -1879,7 +1902,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const dev = (D?.devices || []), totalDev = dev.reduce((a, r) => a + r.n, 0), mob = dev.find(r => r.name === 'mobile')?.n || 0;
     const mobPct = totalDev ? Math.round(mob / totalDev * 100) : 0;
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">PLAN CRECIMIENTO</span><h1>Estadísticas</h1><p>Visitas y clics de tu sitio. No se guardan nombres, IP ni cookies.</p></header>
+      <header class="admin-top"><span class="top-label">MÉTRICAS</span><h1>Estadísticas</h1><p>Visitas y clics de tu sitio. No se guardan nombres, IP ni cookies.</p></header>
       <div class="sx-bar-top"><div class="seg" role="group" aria-label="Período">${[7, 30, 90].map(n => `<button data-days="${n}" aria-pressed="${sx.days === n}">Últimos ${n} días</button>`).join('')}</div></div>
       ${sx.error ? `<div class="sx-empty"><b>No se pudieron cargar las estadísticas</b>${esc(sx.error)}</div>` : !D ? '' : empty ? `<div class="sx-empty"><b>Todavía no hay datos</b>Las visitas empiezan a contarse cuando el sitio actualizado esté publicado. Volvé en unos días.</div>` : `
       <div class="sx-tiles">
@@ -1988,7 +2011,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const ic = { insert: ICON.plus, update: ICON.hist, delete: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') };
     const verb = { insert: 'Creaste', update: 'Editaste', delete: 'Eliminaste' };
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">PLAN CRECIMIENTO</span><h1>Historial</h1><p>Cada cambio queda guardado. Podés deshacerlo o recuperar lo que borraste.</p></header>
+      <header class="admin-top"><span class="top-label">REGISTRO</span><h1>Historial</h1><p>Cada cambio queda guardado. Podés deshacerlo o recuperar lo que borraste.</p></header>
       <div class="seg" role="group" aria-label="Sección">${HX_GROUPS.map(([k, l]) => `<button data-hg="${k}" aria-pressed="${hx.group === k}">${l}</button>`).join('')}</div>
       ${hx.error ? `<div class="hx-empty"><b>No se pudo cargar el historial</b><br>${esc(hx.error)}</div>` : hx.rows === null ? '' : !rows.length ? `<div class="hx-empty"><b>Todavía no hay cambios</b><br>Desde ahora, cada vez que edites algo va a aparecer acá para poder deshacerlo.</div>` : `
       <div class="hx-list">${rows.map(h => {
@@ -2064,7 +2087,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const el = $('#teamview'), rows = tm.rows || [], count = rows.filter(r => !r.is_support).length, full = count >= TEAM_LIMIT;
     el.className = 'tm' + (tm.loading ? ' loading' : '');
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">PLAN CRECIMIENTO</span><h1>Equipo del sitio</h1><p>Quién puede entrar al panel y qué puede hacer. Solo para el contenido del sitio.</p></header>
+      <header class="admin-top"><span class="top-label">AJUSTES</span><h1>Equipo del sitio</h1><p>Quién puede entrar al panel y qué puede hacer. Solo para el contenido del sitio.</p></header>
       <div class="tm-count"><span class="tm-dots">${Array.from({ length: TEAM_LIMIT }, (_, i) => `<i class="${i < count ? 'on' : ''}"></i>`).join('')}</span><span><b>${count} de ${TEAM_LIMIT}</b> personas${rows.some(r => r.is_support) ? ' · el acceso de soporte no cuenta' : ''}</span></div>
       ${tm.error ? `<div class="hx-empty"><b>No se pudo cargar el equipo</b><br>${esc(tm.error)}</div>` : `
       <div class="tm-list">${rows.map(r => {
@@ -2141,7 +2164,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     { id: 'completo', name: 'Plan a medida', tag: 'Tu sitio a medida, con el panel completo y el mantenimiento incluidos.', price: 100, features: [
       'Mantenimiento de la página web incluido', 'Editar Catálogo, Para negocios, Eventos, Comunidad y Fotos del sitio', 'Subida de imágenes y videos', 'Vista previa del sitio',
       'Estadísticas de visitas y clics', 'Publicación programada', 'Historial de cambios con deshacer', 'Promociones con fecha de inicio y fin',
-      'Análisis de competencia con IA (2 por mes)', 'Avisos en el celular y la computadora', 'Hasta 3 usuarios con roles', 'Soporte por mail y WhatsApp'] },
+      'Análisis de competencia con IA (2 por mes)', 'Avisos en el celular y la computadora', 'Hasta 3 usuarios con roles',
+      'Siempre en línea, sin pausas por falta de uso', 'Respaldos diarios con 7 días de historial', 'Espacio para hasta 100 GB de fotos y videos',
+      'Monitoreo automático del sitio y del panel, con aviso ante cualquier caída', 'Soporte por mail y WhatsApp'] },
   ];
   let planState = { plan: 'completo', period: 'mes' };
   try { Object.assign(planState, JSON.parse(localStorage.getItem('upsky-cms-plan') || '{}')); } catch (e) {}
@@ -2263,6 +2288,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     ['¿Puedo romper el sitio?', 'No. El panel solo cambia el contenido (textos, precios, fotos y videos), y todo queda en el Historial para deshacerlo.'],
     ['Subí una foto y no se ve', 'Recargá el sitio. Si sigue igual, probá con otra imagen en JPG, PNG o WebP; las muy pesadas se reducen solas.'],
     ['El video no se sube', 'Tiene que ser MP4, WebM o MOV y pesar hasta 30 MB. Si es más pesado, comprimilo antes de subirlo.'],
+    ['¿Cómo sé si el sitio está funcionando?', 'Entrá a “Estado del sitio” (menú de tu usuario). Se revisa solo cada 5 minutos y, si algo se cae, el soporte recibe el aviso automáticamente.'],
     ['Olvidé mi contraseña', 'En la pantalla de ingreso tocá “¿Olvidaste tu contraseña?”. Si no te llega el mail, pedile a un administrador del equipo que te genere una nueva.'],
   ];
   function renderHelp() {
@@ -2519,7 +2545,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // ── Notificaciones push (cada persona las activa en su dispositivo) ──────────
   const PUSH_KINDS = [['whatsapp', 'Clics a WhatsApp', 'Alguien quiere comprar'], ['cart', 'Productos en el carrito', 'Agregaron algo al carrito'], ['agenda', 'Agenda', 'Evento de mañana, promo por terminar, publicación programada']];
-  const push = { reg: null, sub: null, prefs: { whatsapp: true, cart: true, agenda: true }, busy: false, msg: '' };
+  const pushKinds = () => (me && me.is_support ? [...PUSH_KINDS, ['sistema', 'Caídas y errores del sistema', 'Solo para soporte: el sitio no responde o hay un error nuevo']] : PUSH_KINDS);
+  const push = { reg: null, sub: null, prefs: { whatsapp: true, cart: true, agenda: true, sistema: true }, busy: false, msg: '' };
   const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -2584,7 +2611,81 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const nhidden = id => { const st = nprefs(); return !!st.dismissed[id] || (st.snoozed[id] || 0) > Date.now(); };
   const notif = { events: [], view: 'list', snoozeFor: null };
   const ld = d => { const q = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${q(d.getMonth() + 1)}-${q(d.getDate())}`; };
-  const TONE = { green: ['rgba(22,163,74,.12)', '#16a34a'], pink: ['rgba(236,31,122,.12)', 'var(--v)'], amber: ['rgba(217,119,6,.14)', '#d97706'], violet: ['rgba(124,58,237,.12)', '#7c3aed'], blue: ['rgba(37,99,235,.12)', '#2563eb'] };
+  const TONE = { red: ['rgba(220,38,38,.12)', '#dc2626'], green: ['rgba(22,163,74,.12)', '#16a34a'], pink: ['rgba(236,31,122,.12)', 'var(--v)'], amber: ['rgba(217,119,6,.14)', '#d97706'], violet: ['rgba(124,58,237,.12)', '#7c3aed'], blue: ['rgba(37,99,235,.12)', '#2563eb'] };
+
+
+  // ── Estado del sitio: monitoreo automático (cada 5 min) y errores del panel ─────────────────────
+  const ES_NAMES = { sitio: ['Sitio web', 'Lo que ven tus clientes'], panel: ['Panel', 'Este gestor de contenido'], base: ['Base de datos', 'Donde se guarda todo'], contenido: ['Contenido del sitio', 'El sitio puede leer tus productos y eventos'], archivos: ['Fotos y videos', 'Almacenamiento de imágenes y videos'] };
+  const es = { loading: false, loaded: false, checks: [], errors: [], error: null, last: [], openErrors: 0 };
+  const ES_STALE_MS = 20 * 60e3;
+  async function estadoQuick() { // liviano: último chequeo de cada cosa y cantidad de errores sin resolver (para avisos)
+    if (!sb || !me || !isAdmin()) return;
+    try {
+      const r = await sb.from('health_checks').select('target, ok, checked_at').order('checked_at', { ascending: false }).limit(5);
+      es.last = r.data || [];
+      if (me.is_support) { const c = await sb.from('app_errors').select('id', { count: 'exact', head: true }).eq('resolved', false); es.openErrors = c.count || 0; }
+    } catch (e) { es.last = []; }
+  }
+  async function loadEstado() {
+    es.loading = true; renderEstado();
+    try {
+      const since = new Date(Date.now() - 864e5).toISOString();
+      const r1 = await sb.from('health_checks').select('target, ok, ms, checked_at').gte('checked_at', since).order('checked_at', { ascending: false }).limit(1500);
+      es.checks = r1.data || []; es.error = r1.error ? r1.error.message : null;
+      if (me.is_support) { const r2 = await sb.from('app_errors').select('*').eq('resolved', false).order('last_seen', { ascending: false }).limit(30); es.errors = r2.data || []; es.openErrors = es.errors.length; }
+      await estadoQuick();
+    } catch (e) { es.error = e.message || String(e); }
+    es.loading = false; es.loaded = true; renderEstado(); pushPaint();
+  }
+  function esLatest() { const by = {}; es.checks.forEach(c => { if (!by[c.target]) by[c.target] = c; }); return by; }
+  function esState(rows) { // 'none' sin datos · 'warn' el monitoreo dejó de reportar · 'bad' algo no responde · 'ok'
+    if (!rows.length) return 'none';
+    if (Date.now() - Date.parse(rows[0].checked_at) > ES_STALE_MS) return 'warn';
+    return rows.some(r => !r.ok) ? 'bad' : 'ok';
+  }
+  function renderEstado() {
+    const el = $('#estadoview'); if (!el) return;
+    el.className = 'es' + (es.loading ? ' loading' : '');
+    const latest = esLatest(), rows = Object.values(latest).sort((a, b) => Date.parse(b.checked_at) - Date.parse(a.checked_at));
+    const st = esState(rows), bad = rows.filter(r => !r.ok).map(r => ES_NAMES[r.target][0].toLowerCase());
+    const bn = { ok: ['Todo funciona', 'El sitio, el panel y los datos responden con normalidad.'], bad: ['Hay un problema', `No responde: ${bad.join(', ')}. El equipo de soporte ya recibió el aviso.`], warn: ['El monitoreo no está reportando', 'Hace más de 20 minutos que no llega un chequeo. Avisá al soporte.'], none: ['Todavía no hay datos', 'El primer chequeo llega en unos minutos.'] }[st];
+    const bars = t => { const mine = es.checks.filter(c => c.target === t).slice(0, 96).reverse(); return mine.length ? mine.map(c => `<i class="${c.ok ? '' : 'bad'}" title="${esc(new Date(c.checked_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))} · ${c.ok ? 'bien' : 'sin respuesta'}"></i>`).join('') : '<i class="none"></i>'; };
+    const card = t => {
+      const l = latest[t], mine = es.checks.filter(c => c.target === t), up = mine.length ? Math.round(mine.filter(c => c.ok).length / mine.length * 1000) / 10 : null;
+      return `<div class="es-card"><b>${ES_NAMES[t][0]}</b><small>${ES_NAMES[t][1]}</small>
+        ${l ? `<span class="es-st ${l.ok ? '' : 'bad'}"><i></i>${l.ok ? 'Funciona' : 'No responde'}</span><small>${up}% disponible en las últimas 24 h${l.ms ? ' · ' + l.ms + ' ms' : ''}</small><small>Revisado ${esc(ago(l.checked_at))}</small><div class="es-bars" aria-hidden="true">${bars(t)}</div>` : '<small>Sin datos todavía</small>'}</div>`;
+    };
+    const errs = me && me.is_support ? `<section class="es-errs" aria-labelledby="es-errh"><h2 id="es-errh">Errores del panel (solo soporte)</h2>
+      <small style="color:var(--mut)">Se registran solos cuando algo falla en la pantalla de alguien del equipo. Los repetidos se agrupan.</small>
+      ${es.errors.length ? es.errors.map(e => `<div class="es-err"><div><code>${esc(e.message)}</code><small>${esc(e.view || '—')} · ${e.count} ${e.count === 1 ? 'vez' : 'veces'} · último ${esc(ago(e.last_seen))}${e.who ? ' · ' + esc(e.who) : ''}</small></div><button type="button" class="secondary" data-es-res="${e.id}">Marcar resuelto</button></div>`).join('') : '<p style="margin:.8rem 0 0">Sin errores sin resolver.</p>'}</section>` : '';
+    el.innerHTML = `
+      <header class="admin-top"><span class="top-label">AJUSTES</span><h1>Estado del sitio</h1><p>Se revisa automáticamente cada 5 minutos. Si algo se cae, el soporte recibe el aviso al instante.</p></header>
+      ${es.error ? `<p role="alert" style="color:#b91c1c">No se pudo leer el estado: ${esc(es.error)}</p>` : ''}
+      <div class="es-banner ${st}" role="status"><span class="dot" aria-hidden="true"></span><div><h2>${bn[0]}</h2><p>${esc(bn[1])}</p></div><button type="button" class="secondary es-r" data-es-refresh>Actualizar</button></div>
+      <div class="es-grid">${Object.keys(ES_NAMES).map(card).join('')}</div>${errs}`;
+  }
+  $('#estadoview').addEventListener('click', async e => {
+    if (e.target.closest('[data-es-refresh]')) return loadEstado();
+    const b = e.target.closest('[data-es-res]'); if (!b) return;
+    b.disabled = true;
+    const { error } = await sb.from('app_errors').update({ resolved: true }).eq('id', Number(b.dataset.esRes));
+    if (error) { b.disabled = false; return toast('No se pudo marcar: ' + error.message); }
+    loadEstado();
+  });
+
+  // Errores de JavaScript del panel → se registran para que el soporte se entere antes que el cliente
+  const errSeen = new Set(); let errSent = 0;
+  function reportErr(msg, stack) {
+    try {
+      if (!sb || !me || errSent >= 10) return;
+      const m = String(msg || '').slice(0, 300);
+      if (!m || /ResizeObserver|Script error|Failed to fetch|NetworkError|Load failed|AbortError/i.test(m)) return; // ruido de conexión o del navegador
+      if (errSeen.has(m)) return; errSeen.add(m); errSent++;
+      sb.rpc('report_error', { p_message: m, p_stack: String(stack || '').slice(0, 2000), p_view: String(current || ''), p_url: location.pathname }).then(() => {}, () => {});
+    } catch (e) { /* informar un error nunca debe causar otro */ }
+  }
+  window.addEventListener('error', e => reportErr(e.message, e.error && e.error.stack));
+  window.addEventListener('unhandledrejection', e => reportErr('Promesa rechazada: ' + ((e.reason && e.reason.message) || e.reason), e.reason && e.reason.stack));
 
   async function notifLoad() {
     if (!sb || !me) return;
@@ -2593,6 +2694,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       const { data } = await sb.from('analytics_events').select('type, target, created_at').in('type', ['whatsapp', 'cart']).gte('created_at', since).order('created_at', { ascending: false }).limit(500);
       notif.events = data || [];
     } catch (e) { notif.events = []; }
+    await estadoQuick();
     pushPaint();
   }
 
@@ -2619,6 +2721,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       const ini = Date.parse(it.data.publicar_desde || '');
       if (ini <= now && now - ini <= 864e5 && ini > 0) out.push({ id: `pub-${it.id}-${it.data.publicar_desde}`, icon: ICON.check, tone: 'green', title: `Se publicó: ${SECTIONS[it._s].title(it.data) || 'contenido programado'}`, sub: `Ya se ve en la web · ${SECTIONS[it._s].label}`, link: it._s });
     });
+    if (isAdmin() && es.last.length) {
+      const down = es.last.filter(c => !c.ok).map(c => ES_NAMES[c.target][0].toLowerCase());
+      if (down.length) out.push({ id: `sys-down-${down.join('')}-${Math.floor(now / 36e5)}`, icon: ICON.pulse, tone: 'red', title: `No responde: ${down.join(', ')}`, sub: 'El sistema lo detectó solo y avisó al soporte.', link: 'estado' });
+      else if (me.is_support && now - Date.parse(es.last[0].checked_at) > ES_STALE_MS) out.push({ id: `sys-stale-${Math.floor(now / 36e5)}`, icon: ICON.pulse, tone: 'amber', title: 'El monitoreo no está reportando', sub: 'Hace más de 20 minutos que no llega un chequeo.', link: 'estado' });
+    }
+    if (me && me.is_support && es.openErrors > 0) out.push({ id: `sys-err-${es.openErrors}-${ld(new Date())}`, icon: ICON.pulse, tone: 'amber', title: `${plural(es.openErrors, 'error del panel sin resolver', 'errores del panel sin resolver')}`, sub: 'Mirá el detalle en Estado del sitio', link: 'estado' });
     if (comp.loaded) {
       const last = doneReps()[0];
       if (last && daysAgo(last.finished_at || last.created_at) <= 7) out.push({ id: `comp-rep-${last.id}`, icon: ICON.scale, tone: 'violet', title: 'Tu informe de competencia está listo', sub: `Generado el ${cfd(last.finished_at || last.created_at)}`, link: 'comp' });
@@ -2635,7 +2743,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     else if (isIOS && !standalone() && !on) body = `<div class="st"><i></i>Falta un paso en iPhone</div><p>Tocá Compartir → “Agregar a inicio” y abrí el panel desde ese ícono. Después activá las notificaciones desde acá.</p>`;
     else body = `<div class="st ${on ? 'on' : denied ? 'bad' : ''}"><i></i>${on ? 'Activadas en este dispositivo' : denied ? 'Bloqueadas por el navegador' : 'Desactivadas en este dispositivo'}</div>
       <p>${on ? 'Elegí qué avisos querés recibir.' : 'Recibí avisos en el celular o la computadora aunque el panel esté cerrado.'}</p>
-      ${on ? `<div class="pk">${PUSH_KINDS.map(([k, l, sub]) => `<label class="sw-row"><span><b>${l}</b><small>${sub}</small></span><input class="sw" type="checkbox" data-pk="${k}" ${push.prefs[k] !== false ? 'checked' : ''}></label>`).join('')}</div>` : ''}
+      ${on ? `<div class="pk">${pushKinds().map(([k, l, sub]) => `<label class="sw-row"><span><b>${l}</b><small>${sub}</small></span><input class="sw" type="checkbox" data-pk="${k}" ${push.prefs[k] !== false ? 'checked' : ''}></label>`).join('')}</div>` : ''}
       <div class="row">${on ? `<button type="button" data-pa="test" ${push.busy ? 'disabled' : ''}>Enviar prueba</button><button type="button" data-pa="off" ${push.busy ? 'disabled' : ''}>Desactivar</button>` : `<button type="button" class="primary" data-pa="on" ${push.busy ? 'disabled' : ''}>${push.busy ? 'Activando…' : 'Activar notificaciones'}</button>`}</div>`;
     return `<div class="ns">${body}${push.msg ? `<p role="status" style="color:var(--ink)">${esc(push.msg)}</p>` : ''}</div>`;
   }
