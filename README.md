@@ -106,3 +106,12 @@ Todo son conteos: no hay datos personales. Pruebas: `node tests/panel-estadistic
 - **Robots y pruebas automáticas no se cuentan** (filtro en `analytics.js` del sitio).
 - **Resumen semanal:** los lunes a las 9:00 (Argentina) llega una notificación a quien lo tenga activado en los ajustes de avisos. No se envía si no hubo visitas.
 - Pruebas: `node tests/panel-estadisticas.test.mjs`.
+
+## Marketing → Links y QR (migración `016`)
+
+Genera links (y su QR) para compartir una sección, un producto o un evento en Instagram, newsletter, carteles, etc. Cada link lleva `?utm_source=<canal>&utm_campaign=<nombre-código>`; el sitio guarda esas dos etiquetas en la primera visita de cada sesión (sin datos personales) y el panel cuenta, por link, las visitas y el porcentaje que pidió o agregó al carrito.
+
+- Tabla `marketing_links` (la crea y edita el equipo; quién lo creó lo pone la base). Función `links_stats` para la medición.
+- QR generado en el navegador con `vendor/qrcode-generator-1.4.4.js` (MIT, copia local). Se descarga en PNG o SVG.
+- Requiere la versión del sitio que registra `utm_campaign` (rama `analytics-campana`); hasta entonces los links funcionan pero no suman visitas.
+- Pruebas: `NODE_PATH=<playwright>:<jsqr> node tests/panel-links.test.mjs` (`jsqr` solo se usa para comprobar que el QR descargado se lee y apunta al link correcto).

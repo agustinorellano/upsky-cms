@@ -532,6 +532,27 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .pl-right{padding:2rem 2.2rem}.pl-right h2{margin:0 0 1.1rem;font:600 1.1rem var(--f-u)}
 .pl-right .pl-feat{border:0;padding:0;grid-template-columns:1fr 1fr;gap:.85rem 1.6rem}
 @media (max-width:860px){.pl-one{grid-template-columns:1fr}.pl-left{padding:1.5rem}.pl-right{padding:1.5rem}.pl-right .pl-feat{grid-template-columns:1fr}.pl-bigprice b{font-size:2.8rem}}
+/* Links y QR */
+.ml{display:grid;gap:1.2rem;max-width:980px}
+.ml-card{background:var(--w);border:1px solid var(--div);border-radius:20px;padding:1.3rem 1.4rem;box-shadow:var(--sh)}
+.ml-card h2{margin:0 0 .2rem;font:600 1.1rem var(--f-u)}.ml-card .sub{margin:0 0 1rem;color:var(--mut);font-size:.85rem}
+.ml-step{display:grid;gap:.5rem;margin-bottom:1.1rem}.ml-step>b{font-size:.9rem}
+.ml-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.ml-chips button{border:1.5px solid var(--div);background:var(--w);color:var(--txt);border-radius:99px;padding:.45rem .95rem;font-weight:600;font-size:.88rem}
+.ml-chips button:hover{border-color:var(--v)}.ml-chips button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+.ml select,.ml input[type=text]{width:100%;max-width:520px}
+.ml-res{display:grid;grid-template-columns:auto 1fr;gap:1.4rem;align-items:start;border:2px solid var(--v)}
+.ml-qr{background:#fff;border-radius:14px;padding:.4rem;border:1px solid var(--div);line-height:0}.ml-qr svg{width:190px;height:190px}
+.ml-url{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 .8rem}.ml-url input{flex:1;min-width:220px;font:.85rem ui-monospace,Menlo,monospace}
+.ml-acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.ml-row{display:grid;grid-template-columns:1fr auto;gap:.8rem 1.2rem;padding:.9rem 0;border-top:1px solid var(--div);align-items:center}.ml-row:first-of-type{border-top:0}
+.ml-row h3{margin:0;font-size:1rem}.ml-meta{color:var(--mut);font-size:.8rem;margin-top:.15rem}.ml-stat{font-size:.85rem;margin-top:.35rem}.ml-stat b{font-variant-numeric:tabular-nums}
+.ml-pill{display:inline-block;font:600 .66rem var(--f-u);border-radius:99px;padding:.15rem .55rem;background:var(--vs);color:var(--vt);margin-right:.35rem}
+.ml-row.arch{opacity:.6}
+.ml-small{display:flex;flex-wrap:wrap;gap:.4rem}.ml-small button{font-size:.8rem;padding:.35rem .7rem}
+#qr-box{display:grid;place-items:center;margin:.6rem 0}#qr-box svg{width:min(320px,70vw);height:auto;background:#fff;border-radius:12px}
+#qr-url{word-break:break-all;font:.78rem ui-monospace,Menlo,monospace;color:var(--mut)}
+@media (max-width:860px){.ml-res{grid-template-columns:1fr}.ml-row{grid-template-columns:1fr}}
 /* Estado del sitio */
 .es{display:grid;gap:1.2rem;max-width:980px}
 .es-banner{display:flex;align-items:center;gap:1rem;border-radius:20px;padding:1.2rem 1.4rem;border:1px solid var(--div);background:var(--w);box-shadow:var(--sh)}
@@ -915,6 +936,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="plan" class="plan" hidden></section>
     <section id="teamview" class="tm" hidden></section>
     <section id="estadoview" class="es" hidden></section>
+    <section id="linksview" class="ml" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="helpview" class="hp" hidden></section>
@@ -1021,6 +1043,19 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   </div>
 </dialog>
 
+<dialog id="qr-dialog" aria-labelledby="qr-title">
+  <div class="confirm-body">
+    <h2 id="qr-title">Código QR</h2>
+    <div id="qr-box"></div>
+    <p id="qr-url"></p>
+    <div class="dialog-actions" style="flex-wrap:wrap">
+      <button type="button" class="secondary" id="qr-copy">Copiar link</button>
+      <button type="button" class="secondary" id="qr-png">Descargar PNG</button>
+      <button type="button" class="secondary" id="qr-svg">Descargar SVG</button>
+      <button type="button" class="primary" id="qr-close">Cerrar</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="share-dialog" aria-labelledby="sh-title">
   <div class="confirm-body">
     <h2 id="sh-title"></h2>
@@ -1040,6 +1075,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="vendor/supabase-js-2.58.0.js"></script>
+<script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="supabase-config.js"></script>
 <script>
 // UP SKY · Panel de administración (CMS)
@@ -1074,6 +1110,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     snooze: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     gear:  svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     scale: svg('<path d="M12 3v18M5 21h14M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>'),
+    qr:    svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/>'),
     pulse: svg('<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>'),
     help:  svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.4-1.1.9-1.1 1.7M12 17h.01"/>'),
     bell:  svg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'),
@@ -1394,7 +1431,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'comp', l: 'Competencia', icon: ICON.scale }] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, { k: 'comp', l: 'Competencia', icon: ICON.scale }] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1484,7 +1521,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#search').addEventListener('input', e => { query = tkey(e.target.value); render(); });
 
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
@@ -1495,6 +1532,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'hist') return loadHist();
     if (current === 'team') return loadTeam();
     if (current === 'estado') return loadEstado();
+    if (current === 'links') return loadLinks();
     const S = SECTIONS[current];
     const biz = ['mayorista', 'pasos_negocios'].includes(current); $('#biz-tabs').hidden = !biz;
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
@@ -2268,7 +2306,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const PLANS = [
     { id: 'completo', name: 'Plan a medida', tag: 'Tu sitio a medida, con el panel completo y el mantenimiento incluidos.', price: 100, features: [
       'Mantenimiento de la página web incluido', 'Editar Catálogo, Para negocios, Eventos, Comunidad y Fotos del sitio', 'Subida de imágenes y videos', 'Vista previa del sitio',
-      'Estadísticas de visitas y clics', 'Publicación programada', 'Historial de cambios con deshacer', 'Promociones con fecha de inicio y fin',
+      'Estadísticas de visitas y clics', 'Publicación programada', 'Historial de cambios con deshacer', 'Promociones con fecha de inicio y fin', 'Links y QR para compartir, con medición de visitas',
       'Análisis de competencia con IA (2 por mes)', 'Avisos en el celular y la computadora', 'Hasta 3 usuarios con roles',
       'Siempre en línea, sin pausas por falta de uso', 'Respaldos diarios con 7 días de historial', 'Espacio para hasta 100 GB de fotos y videos',
       'Monitoreo automático del sitio y del panel, con aviso ante cualquier caída', 'Soporte por mail y WhatsApp'] },
@@ -2385,6 +2423,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     ['Cambiar las fotos y el video fijos del sitio', '<ol><li>Entrá a <b>Fotos y videos del sitio</b>.</li><li>Tocá el lugar que querés cambiar (portada del Inicio, banner de Para negocios, video del Producto…).</li><li>Subí la nueva foto y tocá <b>Guardar cambios</b>.</li></ol>', 'sitio', 'Ir a Fotos del sitio'],
     ['Entender las estadísticas', '<p>En <b>Estadísticas</b> ves cuánta gente visitó el sitio, cuántos tocaron el botón de WhatsApp y qué productos se agregan más al carrito. Podés elegir los últimos 7, 30 o 90 días.</p><p class="tip">Se miden sin cookies ni datos personales.</p>', 'stats', 'Ver estadísticas'],
     ['Recibir avisos en el celular', '<ol><li>Tocá la <b>campana</b>, arriba a la derecha.</li><li>Tocá el engranaje y luego <b>Activar notificaciones</b>.</li><li>Aceptá el permiso del navegador.</li></ol><p>Podés elegir qué avisos querés: clics a WhatsApp, productos en el carrito y agenda.</p><p class="tip">En iPhone: abrí el panel en Safari, tocá Compartir → “Agregar a inicio” y abrilo desde ese ícono.</p>', '#push', 'Activar ahora'],
+    ['Crear un link o un QR para compartir', '<ol><li>Entrá a <b>Marketing → Links y QR</b>.</li><li>Elegí qué querés compartir (una sección, un producto o un evento) y dónde lo vas a publicar.</li><li>Tocá <b>Crear link y QR</b>: copiá el link o descargá el QR en PNG (para redes e impresos) o SVG (para imprenta).</li><li>En <b>Tus links</b> ves cuántas visitas y pedidos trajo cada uno. Usá uno distinto por cada publicación para saber cuál funciona mejor.</li></ol>'],
     ['Analizar a la competencia', '<ol><li>Entrá a <b>Competencia</b> → <b>Agregar competidor</b> (hasta 5) y pegá los links de su web, tienda y redes.</li><li>Para lo que la IA no puede leer sola (Instagram, TikTok, Facebook), tocá <b>Material</b> y pegá textos o subí capturas.</li><li>Tocá <b>Generar análisis</b>. Tarda entre 1 y 3 minutos.</li></ol><p>El informe te cuenta qué comunica cada competidor, qué ofertas y campañas tienen hoy, y qué oportunidades ves para tu marca.</p><p class="tip">Tenés 2 análisis por mes. Si uno falla, no se descuenta.</p>', 'comp', 'Ir a Competencia'],
   ];
   const HOWTO_ADMIN = ['Sumar a alguien del equipo', '<ol><li>Entrá a <b>Equipo</b> → <b>Invitar</b>.</li><li>Escribí su email, elegí el rol y una contraseña inicial.</li><li>Compartile el acceso por WhatsApp: al entrar por primera vez va a elegir la suya.</li></ol><p><b>Administrador:</b> todo, incluido el equipo y el plan. <b>Editor:</b> contenido, imágenes, estadísticas e historial.</p>', 'team', 'Ir a Equipo'];
@@ -2777,6 +2816,152 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (error) { b.disabled = false; return toast('No se pudo marcar: ' + error.message); }
     loadEstado();
   });
+
+  // ── Marketing · Links y QR ───────────────────────────────────────────────────────────────────
+  // Cada link lleva ?utm_source=<canal>&utm_campaign=<nombre-código>. El sitio guarda esas dos etiquetas en la primera visita
+  // de cada sesión (nunca datos personales), y el panel cuenta cuántas visitas y pedidos trajo cada link.
+  const LK_PAGES = [['inicio', 'Inicio', '/'], ['catalogo', 'Catálogo', '/catalogo.html'], ['negocios', 'Para negocios (mayoristas)', '/negocios.html'], ['eventos', 'Todos los eventos', '/eventos.html'], ['comunidad', 'Comunidad (videos)', '/#lifestyle'], ['contacto', 'Contacto', '/#contacto']];
+  const LK_CH = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['tiktok', 'TikTok'], ['newsletter', 'Newsletter / email'], ['qr', 'QR impreso (cartel, packaging)'], ['otro', 'Otro…']];
+  const ml = { loading: false, loaded: false, rows: [], stats: {}, error: null, kind: 'pagina', ref: 'inicio', channel: 'instagram', other: '', name: '', result: null, busy: false, msg: '', showArch: false };
+  const mlSlug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const mlBase = () => (CFG.siteUrl || '').replace(/\/+$/, '');
+  const mlChannelName = k => (LK_CH.find(c => c[0] === k) || [k, k])[1];
+  const mlChannelKey = () => ml.channel === 'otro' ? mlSlug(ml.other).slice(0, 30) : ml.channel;
+  function mlOptions() { // qué se puede elegir según el tipo
+    if (ml.kind === 'producto') return (cache.productos || []).filter(isLive).map(i => ({ v: i.id, l: i.data.nombre || '(sin nombre)', path: `/p/${mlSlug(i.data.nombre).slice(0, 40)}-${i.id}` }));
+    if (ml.kind === 'evento') return (cache.eventos || []).filter(isLive).map(i => ({ v: i.id, l: `${i.data.nombre || '(sin nombre)'}${i.data.fecha ? ' · ' + cfd(i.data.fecha) : ''}`, path: `/evento.html#${encodeURIComponent(i.id)}` }));
+    return LK_PAGES.map(([v, l, path]) => ({ v, l, path }));
+  }
+  const mlDest = () => mlOptions().find(o => o.v === ml.ref) || mlOptions()[0] || null;
+  function mlUrl(row) { // arma el link completo: dirección + etiquetas (el # va siempre al final)
+    const [path, hash] = String(row.path).split('#');
+    return `${mlBase()}${path}?utm_source=${row.channel}&utm_campaign=${row.campaign}${hash ? '#' + hash : ''}`;
+  }
+  function mlQr(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q; }
+  function mlSvg(url, px) {
+    const q = mlQr(url), n = q.getModuleCount(), m = 4, size = n + m * 2; let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m},${r + m}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"${px ? ` width="${px}" height="${px}"` : ''} shape-rendering="crispEdges" role="img" aria-label="Código QR"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+  function mlPng(url) {
+    const q = mlQr(url), n = q.getModuleCount(), m = 4, size = n + m * 2, k = Math.max(4, Math.floor(1200 / size));
+    const cv = document.createElement('canvas'); cv.width = cv.height = size * k;
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + m) * k, (r + m) * k, k, k);
+    return new Promise(res => cv.toBlob(res, 'image/png'));
+  }
+  function mlSave(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function mlCopy(text) { try { await navigator.clipboard.writeText(text); toast('Link copiado'); } catch (e) { toast('No se pudo copiar; seleccionalo a mano.', true); } }
+  const mlDestLabel = r => r.kind === 'producto' ? 'Producto' : r.kind === 'evento' ? 'Evento' : 'Sección';
+
+  async function loadLinks() {
+    ml.loading = true; renderLinks();
+    try {
+      const [a, b] = await Promise.all([sb.from('marketing_links').select('*').order('created_at', { ascending: false }).limit(200), sb.rpc('links_stats', { p_days: 365 })]);
+      ml.error = a.error ? a.error.message : null; ml.rows = a.data || [];
+      ml.stats = {}; ((b && !b.error && b.data) || []).forEach(x => { ml.stats[x.campaign] = x; });
+    } catch (e) { ml.error = e.message || String(e); }
+    ml.loading = false; ml.loaded = true; renderLinks();
+  }
+  function renderLinks() {
+    const el = $('#linksview'); if (!el) return;
+    el.className = 'ml' + (ml.loading ? ' loading' : '');
+    const opts = mlOptions(), dest = mlDest(), chip = (attr, key, label, on) => `<button type="button" ${attr}="${key}" aria-pressed="${on}">${label}</button>`;
+    const shown = ml.rows.filter(r => ml.showArch || !r.archived), nArch = ml.rows.filter(r => r.archived).length;
+    const stat = r => { const x = ml.stats[r.campaign]; return x && x.visits ? `<b>${nf.format(x.visits)}</b> ${x.visits === 1 ? 'visita' : 'visitas'} · <b>${Math.round(x.acted / x.visits * 100)}%</b> pidieron o agregaron al carrito` : 'Todavía sin visitas'; };
+    const res = ml.result ? (() => { const u = mlUrl(ml.result); return `<section class="ml-card ml-res" aria-live="polite"><div class="ml-qr">${mlSvg(u)}</div><div>
+        <h2>¡Listo! Tu link y tu QR</h2><p class="sub" style="margin-bottom:.2rem">${esc(ml.result.name)} · ya quedó guardado abajo</p>
+        <div class="ml-url"><input type="text" readonly value="${esc(u)}" aria-label="Link para compartir" data-ml-select><button type="button" class="primary" data-ml-copy="${ml.result.id}">Copiar link</button></div>
+        <div class="ml-acts"><button type="button" class="secondary" data-ml-png="${ml.result.id}">Descargar PNG</button><button type="button" class="secondary" data-ml-svg="${ml.result.id}">Descargar SVG</button></div>
+        <p class="sx-note" style="margin-top:.8rem">Cuando alguien entre por este link o escanee el QR, vas a ver las visitas y los pedidos en “Tus links”.</p></div></section>`; })() : '';
+    el.innerHTML = `
+      <header class="admin-top"><span class="top-label">MARKETING</span><h1>Links y QR</h1><p>Generá un link o un QR para compartir una sección, un producto o un evento. Cada uno queda guardado y cuenta cuántas visitas y pedidos trae.</p></header>
+      <section class="ml-card"><h2>Nuevo link</h2><p class="sub">Tres pasos y listo.</p>
+        <div class="ml-step"><b id="ml-s1">1. ¿Qué querés compartir?</b>
+          <div class="ml-chips" role="group" aria-labelledby="ml-s1">${[['pagina', 'Una sección del sitio'], ['producto', 'Un producto'], ['evento', 'Un evento']].map(([k, l]) => chip('data-ml-kind', k, l, ml.kind === k)).join('')}</div>
+          ${opts.length ? `<select id="ml-ref" aria-label="Elegí cuál">${opts.map(o => `<option value="${esc(o.v)}" ${dest && o.v === dest.v ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>` : `<p class="sx-note">${ml.kind === 'producto' ? 'No hay productos visibles todavía.' : 'No hay eventos visibles todavía.'}</p>`}
+        </div>
+        <div class="ml-step"><b id="ml-s2">2. ¿Dónde lo vas a compartir?</b>
+          <div class="ml-chips" role="group" aria-labelledby="ml-s2">${LK_CH.map(([k, l]) => chip('data-ml-ch', k, l, ml.channel === k)).join('')}</div>
+          ${ml.channel === 'otro' ? '<input type="text" id="ml-other" maxlength="30" placeholder="Por ejemplo: Revista, Flyer, Radio" aria-label="Nombre del canal" value="' + esc(ml.other) + '">' : ''}
+        </div>
+        <div class="ml-step"><label for="ml-name"><b>3. Nombre para reconocerlo</b> (opcional)</label>
+          <input type="text" id="ml-name" maxlength="80" placeholder="${esc(mlAutoName() || 'Se arma solo')}" value="${esc(ml.name)}"></div>
+        ${ml.msg ? `<p role="alert" style="color:#b91c1c">${esc(ml.msg)}</p>` : ''}
+        <button type="button" class="primary" data-ml-create ${ml.busy || !dest ? 'disabled' : ''}>${ml.busy ? 'Creando…' : 'Crear link y QR'}</button>
+      </section>
+      ${res}
+      <section class="ml-card"><h2>Tus links</h2><p class="sub">Las visitas se cuentan desde que se crea cada link.</p>
+        ${ml.error ? `<p role="alert" style="color:#b91c1c">No se pudieron cargar: ${esc(ml.error)}</p>` : ''}
+        ${shown.length ? shown.map(r => `<div class="ml-row${r.archived ? ' arch' : ''}"><div>
+            <h3>${esc(r.name)}</h3><div class="ml-meta"><span class="ml-pill">${esc(mlChannelName(r.channel))}</span>${mlDestLabel(r)} · creado ${esc(ago(r.created_at))}${r.archived ? ' · archivado' : ''}</div>
+            <div class="ml-stat">${stat(r)}</div></div>
+          <div class="ml-small"><button type="button" class="secondary" data-ml-copy="${r.id}">Copiar link</button><button type="button" class="secondary" data-ml-qr="${r.id}">Ver QR</button><button type="button" class="secondary" data-ml-arch="${r.id}">${r.archived ? 'Restaurar' : 'Archivar'}</button><button type="button" class="secondary" data-ml-del="${r.id}">Eliminar</button></div></div>`).join('')
+          : `<p class="sx-note">${ml.loaded ? 'Todavía no creaste ningún link. Armá el primero arriba.' : ''}</p>`}
+        ${nArch ? `<button type="button" class="sx-link" data-ml-showarch style="margin-top:.8rem">${ml.showArch ? 'Ocultar archivados' : `Ver archivados (${nArch})`}</button>` : ''}
+      </section>`;
+  }
+  function mlAutoName() { const d = mlDest(); return d ? `${d.l} · ${mlChannelName(ml.channel === 'otro' ? (ml.other || 'Otro') : ml.channel)}`.slice(0, 80) : ''; }
+  async function mlCreate() {
+    const d = mlDest(), ch = mlChannelKey();
+    if (!d) return;
+    if (!ch) { ml.msg = 'Escribí el nombre del canal (por ejemplo: Revista).'; return renderLinks(); }
+    ml.busy = true; ml.msg = ''; renderLinks();
+    const name = (ml.name.trim() || mlAutoName()).slice(0, 80);
+    let data = null, error = null;
+    for (let tries = 0; tries < 3; tries++) { // el código al final del nombre es al azar; si justo se repite, se prueba otro
+      const code = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+      const campaign = `${mlSlug(name).slice(0, 26).replace(/-$/, '') || 'link'}-${code}`;
+      ({ data, error } = await sb.from('marketing_links').insert({ name, kind: ml.kind, ref: ml.kind === 'pagina' ? d.v : String(d.v), path: d.path, channel: ch, campaign }).select().single());
+      if (!error || !/duplicate|unique/i.test(error.message || '')) break;
+    }
+    ml.busy = false;
+    if (error || !data) { ml.msg = 'No se pudo crear: ' + ((error && error.message) || 'error desconocido'); return renderLinks(); }
+    ml.result = data; ml.name = ''; ml.rows = [data, ...ml.rows]; renderLinks();
+    $('#linksview .ml-res')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  const mlRow = id => ml.rows.find(r => r.id === id) || (ml.result && ml.result.id === id ? ml.result : null);
+  let qrCurrent = null;
+  function mlOpenQr(r) {
+    qrCurrent = r; const u = mlUrl(r);
+    $('#qr-title').textContent = r.name; $('#qr-box').innerHTML = mlSvg(u); $('#qr-url').textContent = u; $('#qr-dialog').showModal();
+  }
+  $('#linksview').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.mlKind) { ml.kind = t.dataset.mlKind; ml.ref = (mlOptions()[0] || {}).v; return renderLinks(); }
+    if (t.dataset.mlCh) { ml.channel = t.dataset.mlCh; renderLinks(); return $('#ml-other')?.focus(); }
+    if ('mlCreate' in t.dataset) return mlCreate();
+    if ('mlShowarch' in t.dataset) { ml.showArch = !ml.showArch; return renderLinks(); }
+    const r = mlRow(t.dataset.mlCopy || t.dataset.mlQr || t.dataset.mlArch || t.dataset.mlDel || t.dataset.mlPng || t.dataset.mlSvg); if (!r) return;
+    if (t.dataset.mlCopy) return mlCopy(mlUrl(r));
+    if (t.dataset.mlQr) return mlOpenQr(r);
+    if (t.dataset.mlPng) return mlSave(await mlPng(mlUrl(r)), `qr-${mlSlug(r.name) || 'link'}.png`);
+    if (t.dataset.mlSvg) return mlSave(new Blob([mlSvg(mlUrl(r), 1024)], { type: 'image/svg+xml' }), `qr-${mlSlug(r.name) || 'link'}.svg`);
+    if (t.dataset.mlArch) {
+      const { error } = await sb.from('marketing_links').update({ archived: !r.archived }).eq('id', r.id);
+      if (error) return toast('No se pudo cambiar: ' + error.message, true);
+      r.archived = !r.archived; return renderLinks();
+    }
+    if (t.dataset.mlDel) {
+      if (!(await askConfirm({ title: '¿Eliminar este link?', text: 'El link y el QR que ya compartiste van a seguir funcionando, pero dejás de ver sus visitas acá. Si solo querés ordenarlo, mejor archivalo.', ok: 'Eliminar' }))) return;
+      const { error } = await sb.from('marketing_links').delete().eq('id', r.id);
+      if (error) return toast('No se pudo eliminar: ' + error.message, true);
+      ml.rows = ml.rows.filter(x => x.id !== r.id); if (ml.result && ml.result.id === r.id) ml.result = null; renderLinks();
+    }
+  });
+  $('#linksview').addEventListener('change', e => { if (e.target.id === 'ml-ref') ml.ref = e.target.value; });
+  $('#linksview').addEventListener('input', e => {
+    if (e.target.id === 'ml-name') ml.name = e.target.value;
+    if (e.target.id === 'ml-other') { ml.other = e.target.value; const n = $('#ml-name'); if (n && !ml.name) n.placeholder = mlAutoName(); }
+  });
+  $('#linksview').addEventListener('focusin', e => { if (e.target.matches('[data-ml-select]')) e.target.select(); });
+  $('#qr-close').addEventListener('click', () => $('#qr-dialog').close());
+  $('#qr-copy').addEventListener('click', () => qrCurrent && mlCopy(mlUrl(qrCurrent)));
+  $('#qr-png').addEventListener('click', async () => qrCurrent && mlSave(await mlPng(mlUrl(qrCurrent)), `qr-${mlSlug(qrCurrent.name) || 'link'}.png`));
+  $('#qr-svg').addEventListener('click', () => qrCurrent && mlSave(new Blob([mlSvg(mlUrl(qrCurrent), 1024)], { type: 'image/svg+xml' }), `qr-${mlSlug(qrCurrent.name) || 'link'}.svg`));
 
   // Errores de JavaScript del panel → se registran para que el soporte se entere antes que el cliente
   const errSeen = new Set(); let errSent = 0;
