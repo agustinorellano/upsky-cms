@@ -571,6 +571,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .sx-lead{margin:1rem 0 0!important;max-width:54ch;color:#e4e4ea!important;font-size:.95rem}.sx-lead b{color:#fff}.sx-lead em{font-style:normal;font-weight:700}.sx-lead .up{color:#6ee7a0}.sx-lead .down{color:#ff9a9a}
 .sx-hero-s{display:grid;gap:.35rem;justify-items:end;min-width:300px}.sx-hero-s svg{width:300px;height:auto;display:block;overflow:visible}.sx-hero-s span{color:#c4c4cc;font-size:.76rem}
 @media (max-width:860px){.sx-hero .seg.seg{display:grid;grid-template-columns:repeat(3,1fr)}.sx-hero .seg.seg button{padding:.5rem .3rem}.d-pre{display:none}.sx-hero-s{justify-items:start;min-width:0;width:100%}.sx-hero-s svg{width:100%;max-width:360px}}
+.pg-hero{margin-bottom:.2rem}.pg-acts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:0 0 1.1rem}
+.pg-hero .secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff}.pg-hero .secondary:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.pg-hero .cp-note{color:#d0d0d8}.pg-hero .ml-kpis:empty{display:none}
+.pg-ico{display:grid;place-items:center;width:132px;height:132px;border-radius:32px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);color:#ff8fc2;transform:rotate(3deg);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.pg-ico svg{width:58px;height:58px;stroke-width:1.6}
+@media (max-width:860px){.pg-ico{width:84px;height:84px;border-radius:22px;justify-self:start;order:-1;margin-bottom:.2rem}.pg-ico svg{width:38px;height:38px}}
 .ml-card .sx-note,.ml-step .sx-note{text-align:left}
 .ml-designs button{display:grid;gap:.1rem;text-align:left;border-radius:14px;padding:.55rem .9rem}.ml-designs small{font-weight:500;font-size:.72rem;opacity:.8}
 .ml-texts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .8rem;margin-top:.5rem;max-width:620px}.ml-texts label{display:grid;gap:.25rem;font-size:.8rem;font-weight:600}.ml-texts input{max-width:none}.ml-wide{grid-column:1/-1}
@@ -655,8 +661,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .inp.has-pre i{left:.95rem}.inp.has-pre input{padding-left:1.9rem}
 .inp.has-suf i{right:.95rem}.inp.has-suf input{padding-right:2rem}
 .segs{display:flex;flex-wrap:wrap;gap:3px;background:var(--bg);padding:4px;border-radius:14px}
-.seg-o{display:block;font-weight:600}
-.seg-o input{position:absolute;opacity:0;pointer-events:none}
+.seg-o{display:block;font-weight:600;position:relative}
+.seg-o input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .seg-o span{display:block;padding:.55rem 1rem;border-radius:10px;color:var(--mut);font-size:.9rem;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
 .seg-o input:checked+span{background:var(--w);color:var(--vt);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .seg-o input:focus-visible+span{outline:2px solid var(--v)}
@@ -968,12 +974,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="hist" class="hx" hidden></section>
 
     <div id="section-view">
-    <header class="admin-top">
+    <header class="ml-hero pg-hero">
       <div>
-        <span class="top-label">PANEL DE ADMINISTRACIÓN</span>
+        <span class="top-label" id="view-kick">CONTENIDO</span>
         <h1 id="view-title"></h1>
         <p id="view-desc"></p>
+        <div class="ml-kpis" id="view-kpis"></div>
       </div>
+      <div class="pg-ico" id="view-icon" aria-hidden="true"></div>
     </header>
 
     <div class="admin-tabs" id="biz-tabs" role="group" aria-label="Para negocios" hidden style="margin-bottom:.8rem">
@@ -1550,6 +1558,13 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   }));
   $('#search').addEventListener('input', e => { query = tkey(e.target.value); render(); });
 
+  // Portada de las secciones de contenido: grupo del menú, ícono y cuántos elementos hay (visibles u ocultos)
+  function paintSectionHero(k) {
+    const S = SECTIONS[k], all = cache[k] || [], vis = all.filter(isLive).length, g = navTree().find(x => x.items.some(i => i.k === k));
+    $('#view-kick').textContent = (g ? g.g : 'Panel').toUpperCase();
+    $('#view-icon').innerHTML = S.icon || '';
+    $('#view-kpis').innerHTML = [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  }
   function render() {
     const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
@@ -1568,6 +1583,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
     $('#view-title').textContent = S.label;
     $('#view-desc').textContent = S.desc;
+    paintSectionHero(current);
     $('#new-item').textContent = '+ Agregar'; $('#new-item').hidden = !!S.fixed;
     const all = cache[current] || [];
     const items = all.filter(it =>
@@ -1977,6 +1993,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const PAGE_L = { inicio: 'Inicio', catalogo: 'Catálogo', negocios: 'Para negocios', eventos: 'Eventos', evento: 'Detalle de evento', producto: 'Producto', detalle: 'Ficha de producto' };
   let sx = { days: 30, data: null, loading: false, error: null, table: false };
   const nf = new Intl.NumberFormat('es-AR');
+  // Portada de cada sección: fondo de marca, título, descripción, acciones opcionales, números clave e ícono.
+  const pgIcon = ic => `<div class="pg-ico" aria-hidden="true">${ic}</div>`;
+  const pgHero = ({ kick, title, desc, kpis = [], actions = '', icon = '' }) => `<header class="ml-hero pg-hero"><div><span class="top-label">${kick}</span><h1>${title}</h1><p>${desc}</p>${actions ? `<div class="pg-acts">${actions}</div>` : ''}<div class="ml-kpis">${kpis.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>${icon ? pgIcon(icon) : ''}</header>`;
   const compact = n => n >= 10000 ? new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : nf.format(n);
   const arToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
   const dayLabel = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${d} ${MESES[m - 1]}`; };
@@ -2206,7 +2225,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const ic = { insert: ICON.plus, update: ICON.hist, delete: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') };
     const verb = { insert: 'Creaste', update: 'Editaste', delete: 'Eliminaste' };
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">REGISTRO</span><h1>Historial</h1><p>Cada cambio queda guardado. Podés deshacerlo o recuperar lo que borraste.</p></header>
+      ${(() => { const all = hx.rows || [], today = new Date().toDateString(); return pgHero({ kick: 'REGISTRO', title: 'Historial', desc: 'Cada cambio queda guardado. Podés deshacerlo o recuperar lo que borraste.', icon: ICON.hist,
+        kpis: [[all.length >= 150 ? '150+' : nf.format(all.length), 'cambios registrados'], [nf.format(all.filter(h => new Date(h.changed_at).toDateString() === today).length), 'cambios hoy'], [all.length ? esc(ago(all[0].changed_at)) : '—', 'último cambio']] }); })()}
       <div class="seg" role="group" aria-label="Sección">${HX_GROUPS.map(([k, l]) => `<button data-hg="${k}" aria-pressed="${hx.group === k}">${l}</button>`).join('')}</div>
       ${hx.error ? `<div class="hx-empty"><b>No se pudo cargar el historial</b><br>${esc(hx.error)}</div>` : hx.rows === null ? '' : !rows.length ? `<div class="hx-empty"><b>Todavía no hay cambios</b><br>Desde ahora, cada vez que edites algo va a aparecer acá para poder deshacerlo.</div>` : `
       <div class="hx-list">${rows.map(h => {
@@ -2282,7 +2302,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const el = $('#teamview'), rows = tm.rows || [], count = rows.filter(r => !r.is_support).length, full = count >= TEAM_LIMIT;
     el.className = 'tm' + (tm.loading ? ' loading' : '');
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">AJUSTES</span><h1>Equipo del sitio</h1><p>Quién puede entrar al panel y qué puede hacer. Solo para el contenido del sitio.</p></header>
+      ${pgHero({ kick: 'AJUSTES', title: 'Equipo del sitio', desc: 'Quién puede entrar al panel y qué puede hacer. Solo para el contenido del sitio.', icon: ICON.users,
+        kpis: [[`${count} de ${TEAM_LIMIT}`, 'usuarios'], [nf.format(rows.filter(r => !r.is_support && r.role === 'admin').length), rows.filter(r => !r.is_support && r.role === 'admin').length === 1 ? 'administrador' : 'administradores'], [nf.format(rows.filter(r => !r.is_support && r.role === 'editor').length), rows.filter(r => !r.is_support && r.role === 'editor').length === 1 ? 'editor' : 'editores']] })}
       <div class="tm-count"><span class="tm-dots">${Array.from({ length: TEAM_LIMIT }, (_, i) => `<i class="${i < count ? 'on' : ''}"></i>`).join('')}</span><span><b>${count} de ${TEAM_LIMIT}</b> personas${rows.some(r => r.is_support) ? ' · el acceso de soporte no cuenta' : ''}</span></div>
       ${tm.error ? `<div class="hx-empty"><b>No se pudo cargar el equipo</b><br>${esc(tm.error)}</div>` : `
       <div class="tm-list">${rows.map(r => {
@@ -2376,7 +2397,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const total = anual ? perMonth(cur) * 12 : cur.price;
     $('#plan').innerHTML = `
       <div class="pl-demo">Vista de demostración: el precio es de ejemplo hasta definirlo. Todavía no se cobra nada. El cobro real se conecta en el siguiente paso.</div>
-      <header class="admin-top"><span class="top-label">SUSCRIPCIÓN</span><h1>Mi plan</h1><p>Mirá qué incluye tu plan, tu próximo cobro y administrá tu suscripción.</p></header>
+      ${pgHero({ kick: 'SUSCRIPCIÓN', title: 'Mi plan', desc: 'Mirá qué incluye tu plan, tu próximo cobro y administrá tu suscripción.', icon: ICON.card })}
       <section class="pl-one" aria-labelledby="pl-name">
         <div class="pl-left">
           <span class="k">Plan actual</span>
@@ -2494,7 +2515,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const goBtn = (go, b, cls) => go ? `<button type="button" class="${cls}" data-hg="${esc(go)}">${esc(b)}</button>` : '';
     const contact = support.whatsapp || support.email ? `<div class="sx-card"><h2>¿Necesitás ayuda?</h2><p class="sub">Escribinos y te damos una mano.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap">${support.whatsapp ? `<a class="primary" style="text-decoration:none;display:inline-block" href="https://wa.me/${esc(String(support.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>` : ''}${support.email ? `<a class="secondary" style="text-decoration:none;display:inline-block;padding:.6rem 1.1rem;border:1px solid var(--div);border-radius:var(--r);font-weight:600" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div></div>` : '';
     $('#helpview').innerHTML = `
-      <div><span class="top-label">PANEL DE ADMINISTRACIÓN</span><h1 style="font:700 2.1rem var(--f-d);margin:.2rem 0">Ayuda</h1><p style="margin:0;color:var(--mut)">Los primeros pasos para dejar tu sitio listo y cómo hacer cada cosa.</p></div>
+      ${pgHero({ kick: 'PANEL DE ADMINISTRACIÓN', title: 'Ayuda', desc: 'Los primeros pasos para dejar tu sitio listo y cómo hacer cada cosa.', icon: ICON.help,
+        kpis: [[`${n} de ${st.length}`, 'primeros pasos listos'], [nf.format(how.length), 'guías paso a paso'], [nf.format(FAQ.length), 'preguntas frecuentes']] })}
       <div class="sx-card"><h2>Primeros pasos</h2><p class="sub">${n === st.length ? '¡Listo! Completaste todos los pasos. 🎉' : `Llevás ${n} de ${st.length}. Se tildan solos a medida que avanzás.`}</p><div class="hp-bar" aria-hidden="true"><i style="width:${Math.round(n / st.length * 100)}%"></i></div>
         <ul class="hp-steps">${st.map(x => `<li class="${x.done ? 'done' : ''}"><span class="hp-chk" aria-hidden="true">${ICON.check}</span><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div>${x.done ? '<small>Hecho</small>' : goBtn(x.go, x.b, '')}</li>`).join('')}</ul></div>
       <div class="sx-card hp-how"><h2>Cómo hacer cada cosa</h2><p class="sub">Tocá un tema para ver los pasos.</p>${how.map(([t, body, go, b]) => `<details><summary>${esc(t)}</summary><div class="bd">${body}${goBtn(go, b, 'go')}</div></details>`).join('')}</div>
@@ -2590,8 +2612,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const sel = comp.reports.find(r => r.id === comp.sel && r.status === 'done');
     const runBtn = `<button type="button" class="primary" data-ca="run" ${!others.length || run || !left ? 'disabled' : ''}>Generar análisis</button>`;
     host.innerHTML = `
-      <div class="sx-bar-top"><div><span class="top-label">PANEL DE ADMINISTRACIÓN</span><h1 style="font:700 2.1rem var(--f-d);margin:.2rem 0">Competencia</h1><p style="margin:0;color:var(--mut)">Cargá hasta 5 competidores y la IA analiza qué comunican y qué están haciendo hoy.</p></div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center"><span class="cp-note">${left} de ${AI_LIMIT} análisis disponibles este mes</span><button type="button" class="secondary" data-ca="new" ${others.length >= 5 ? 'disabled' : ''}>+ Agregar competidor</button>${runBtn}</div></div>
+      ${pgHero({ kick: 'MARKETING', title: 'Competencia', desc: 'Cargá hasta 5 competidores y la IA analiza qué comunican y qué están haciendo hoy.', icon: ICON.scale,
+        actions: `<button type="button" class="secondary" data-ca="new" ${others.length >= 5 ? 'disabled' : ''}>+ Agregar competidor</button>${runBtn}`,
+        kpis: [[`${others.length} de 5`, 'competidores cargados'], [`${left} de ${AI_LIMIT}`, 'análisis disponibles este mes'], [sel ? esc(cfd(sel.finished_at || sel.created_at)) : '—', 'último informe']] })}
       <div class="cp-cards">${others.map(card).join('')}</div>
       ${others.length ? '' : '<div class="sx-card"><p class="cp-empty">Sumá tu primer competidor con “Agregar competidor”. Pegá los links de su web, su tienda y sus redes. Lo que no se pueda leer solo (como Instagram) lo podés sumar pegando textos o capturas en “Material”.</p></div>'}
       ${run ? `<div class="sx-card"><div class="cp-run"><span class="sp" aria-hidden="true"></span><div><b>Analizando a tus competidores…</b><div class="cp-note">Empezó ${new Date(run.created_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}. Tarda entre 1 y 3 minutos. Podés seguir usando el panel; te avisamos cuando termine.</div></div></div></div>` : ''}
@@ -2855,7 +2878,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       <small style="color:var(--mut)">Se registran solos cuando algo falla en la pantalla de alguien del equipo. Los repetidos se agrupan.</small>
       ${es.errors.length ? es.errors.map(e => `<div class="es-err"><div><code>${esc(e.message)}</code><small>${esc(e.view || '—')} · ${e.count} ${e.count === 1 ? 'vez' : 'veces'} · último ${esc(ago(e.last_seen))}${e.who ? ' · ' + esc(e.who) : ''}</small></div><button type="button" class="secondary" data-es-res="${e.id}">Marcar resuelto</button></div>`).join('') : '<p style="margin:.8rem 0 0">Sin errores sin resolver.</p>'}</section>` : '';
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">AJUSTES</span><h1>Estado del sitio</h1><p>Se revisa automáticamente cada 5 minutos. Si algo se cae, el soporte recibe el aviso al instante.</p></header>
+      ${pgHero({ kick: 'AJUSTES', title: 'Estado del sitio', desc: 'Se revisa automáticamente cada 5 minutos. Si algo se cae, el soporte recibe el aviso al instante.', icon: ICON.pulse,
+        kpis: rows.length ? [[`${rows.filter(r => r.ok).length} de ${rows.length}`, 'servicios funcionando'], [es.checks.length ? (Math.round(es.checks.filter(c => c.ok).length / es.checks.length * 1000) / 10).toString().replace('.', ',') + '%' : '—', 'disponibilidad (24 h)'], [esc(ago(rows[0].checked_at)), 'último chequeo']] : [] })}
       ${es.error ? `<p role="alert" style="color:#b91c1c">No se pudo leer el estado: ${esc(es.error)}</p>` : ''}
       <div class="es-banner ${st}" role="status"><span class="dot" aria-hidden="true"></span><div><h2>${bn[0]}</h2><p>${esc(bn[1])}</p></div><button type="button" class="secondary es-r" data-es-refresh>Actualizar</button></div>
       <div class="es-grid">${Object.keys(ES_NAMES).map(card).join('')}</div>${errs}`;
