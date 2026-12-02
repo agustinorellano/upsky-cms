@@ -87,3 +87,14 @@ node tests/panel-estado.test.mjs   # panel completo con base simulada (necesita 
 ```
 
 `vendor/supabase-js-2.58.0.js` es la librería oficial de Supabase (MIT) servida desde el mismo dominio, sin depender de un CDN.
+
+## Estadísticas
+
+Migración `014_estadisticas_ampliadas.sql` (reemplaza `analytics_summary`). Además de visitas, WhatsApp y carrito, el panel muestra:
+
+- **Comparación con el período anterior** (solo cuando ya hay datos de los dos períodos completos; si no, lo explica).
+- **Recorrido de las visitas:** visitaron → miraron productos → agregaron al carrito → pidieron por WhatsApp.
+- **Qué hacen al entrar:** rebote (una página y ningún clic), visitas con más de una página y páginas por visita.
+- **Mejores días y horarios** (hora de Argentina, franjas de 3 horas).
+
+Todo son conteos: no hay datos personales. Pruebas: `node tests/panel-estadisticas.test.mjs`.

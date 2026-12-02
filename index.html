@@ -424,6 +424,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .sx-bt i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--v);min-width:3px;transition:filter .15s}
 .sx-bar:hover .sx-bt i{filter:brightness(1.18)}
 .sx-bt b{font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums}
+.sx-d{display:block;margin-top:.3rem;font-size:.75rem;font-weight:700;color:var(--mut)}.sx-d.up{color:#15803d}.sx-d.down{color:#b91c1c}
+:root[data-theme=dark] .sx-d.up{color:#4ade80}:root[data-theme=dark] .sx-d.down{color:#f87171}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sx-note{text-align:left;margin:0;color:var(--mut);font-size:.8rem}
+.sx-fun{display:grid;gap:.7rem}.sx-fs{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:.8rem;align-items:center;font-size:.85rem}
+.sx-fs .lbl{color:var(--txt)}.sx-fs .trk{display:flex;align-items:center;gap:.6rem}.sx-fs .trk i{display:block;height:18px;border-radius:0 6px 6px 0;background:var(--v);min-width:3px}.sx-fs .trk b{font-variant-numeric:tabular-nums}.sx-fs .trk span{color:var(--mut);font-size:.78rem}
+.sx-ins{margin:.9rem 0 0;padding:.7rem .9rem;border-radius:12px;background:var(--vs);color:var(--txt);font-size:.85rem}
+.sx-3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.sx-3 div{background:var(--bg);border-radius:14px;padding:.8rem .9rem}.sx-3 b{display:block;font:700 1.6rem/1.1 var(--f-d);color:var(--ink)}.sx-3 span{display:block;color:var(--mut);font-size:.78rem;margin-top:.2rem}
+.sx-heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:.72rem;table-layout:fixed}.sx-heat th{font-weight:600;color:var(--mut);padding:.1rem}.sx-heat th[scope=row]{text-align:left;width:2.6rem}
+.sx-heat td{height:28px;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;color:var(--txt)}
+@media (max-width:860px){.sx-3{grid-template-columns:1fr}.sx-fs{grid-template-columns:1fr;gap:.2rem}}
 .sx-meter{height:10px;border-radius:99px;background:rgba(236,31,122,.16);overflow:hidden;margin:.6rem 0 .5rem}
 .sx-meter i{display:block;height:100%;background:var(--v);border-radius:99px}
 .sx-legend{display:flex;justify-content:space-between;font-size:.85rem;color:var(--txt)}.sx-legend span{color:var(--mut)}
@@ -1920,6 +1931,49 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   const niceMax = m => { if (m <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(m / 4))), f = [1, 2, 2.5, 5, 10].find(x => x * p * 4 >= m); return f * p * 4; };
 
+  // Comparación con el período anterior: solo si ya hay datos de los dos períodos completos
+  const sxCmp = D => D && D.prev && D.since && (Date.now() - Date.parse(D.since) >= 2 * sx.days * 864e5);
+  function sxDelta(cur, prev, D) {
+    if (!sxCmp(D)) return '';
+    if (!prev) return cur ? '<small class="sx-d up">Nuevo: antes no había</small>' : '<small class="sx-d">Sin cambios</small>';
+    const diff = cur - prev, pct = Math.round(diff / prev * 100);
+    if (prev < 10) return `<small class="sx-d ${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : ''}${nf.format(diff)} frente a ${nf.format(prev)} antes</small>`;
+    return `<small class="sx-d ${pct > 0 ? 'up' : pct < 0 ? 'down' : ''}">${pct > 0 ? '▲ +' : pct < 0 ? '▼ ' : '= '}${pct}% frente al período anterior</small>`;
+  }
+  const DOW = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], DOW_S = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const bandL = b => `${b * 3} a ${b * 3 + 3} h`;
+  function sxFunnel(D) {
+    const f = D.funnel; if (!f || !f.visitors) return '';
+    const steps = [['Visitaron el sitio', f.visitors], ['Miraron productos o “Para negocios”', f.shop], ['Agregaron algo al carrito', f.cart], ['Pidieron por WhatsApp', f.whatsapp]];
+    const pc = n => Math.round(n / f.visitors * 1000) / 10;
+    // dónde se pierde más gente entre la visita y mirar productos
+    const lost = f.visitors - f.shop, ins = f.shop < f.visitors
+      ? `De cada 10 visitas, <b>${Math.round(lost / f.visitors * 10)}</b> se van sin mirar productos. Ahí está la mayor oportunidad: mostrar productos más arriba en el inicio o sumar un botón claro a “Ver productos”.`
+      : '';
+    return `<div class="sx-card"><h2>Recorrido de las visitas</h2><p class="sub">Cuántas visitas llegan a cada paso</p>
+      <div class="sx-fun">${steps.map(([l, n]) => `<div class="sx-fs"><span class="lbl">${l}</span><span class="trk"><i style="width:${Math.max(1, Math.round(n / f.visitors * 70))}%"></i><b>${nf.format(n)}</b><span>${pc(n).toString().replace('.', ',')}%</span></span></div>`).join('')}</div>
+      ${ins ? `<p class="sx-ins">${ins}</p>` : ''}
+      <p class="sx-note" style="margin-top:.7rem">Una persona puede pedir por WhatsApp sin pasar por el carrito, por eso los pasos no siempre bajan de uno a otro.</p></div>`;
+  }
+  function sxEngage(D) {
+    const e = D.engage; if (!e || !e.sessions) return '';
+    const pct = n => Math.round(n / e.sessions * 100), b = pct(e.bounce);
+    return `<div class="sx-card"><h2>Qué hacen al entrar</h2><p class="sub">Si se quedan o se van</p>
+      <div class="sx-3"><div><b>${b}%</b><span>se fue sin hacer nada (una página y ningún clic)</span></div><div><b>${pct(e.multi)}%</b><span>recorrió más de una página</span></div><div><b>${String(e.avg).replace('.', ',')}</b><span>páginas por visita</span></div></div>
+      <p class="sx-note" style="margin-top:.8rem">${b >= 70 ? 'La mayoría entra, mira una sola página y se va. Conviene revisar la primera pantalla del inicio.' : b >= 40 ? 'Una parte importante se va enseguida. Mirá el recorrido para ver dónde.' : 'Buena señal: la mayoría sigue explorando o hace clic.'}</p></div>`;
+  }
+  function sxHeat(D) {
+    const h = D.heat || []; if (!h.length) return '';
+    const grid = {}; let max = 0, tot = 0, best = null;
+    h.forEach(x => { grid[x.dow + ':' + x.band] = x.n; tot += x.n; if (x.n > max) { max = x.n; best = x; } });
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    const cell = (d, b) => { const n = grid[d + ':' + b] || 0, a = max ? n / max : 0; return `<td style="background:${n ? `rgba(209,18,102,${(0.12 + a * 0.78).toFixed(2)})` : 'var(--bg)'};${a > 0.55 ? 'color:#fff' : ''}" title="${DOW[d]} de ${bandL(b)}: ${n} ${n === 1 ? 'visita' : 'visitas'}">${n || ''}</td>`; };
+    return `<div class="sx-card"><h2>Mejores días y horarios</h2><p class="sub">Cuándo te visitan (hora de Argentina). Más oscuro, más visitas.</p>
+      <table class="sx-heat"><caption class="sr-only">Visitas por día de la semana y franja horaria</caption><thead><tr><td></td>${[0, 1, 2, 3, 4, 5, 6, 7].map(b => `<th scope="col">${b * 3}–${b * 3 + 3}</th>`).join('')}</tr></thead>
+      <tbody>${order.map(d => `<tr><th scope="row">${DOW_S[d]}</th>${[0, 1, 2, 3, 4, 5, 6, 7].map(b => cell(d, b)).join('')}</tr>`).join('')}</tbody></table>
+      <p class="sx-ins">Mejor momento: <b>${DOW[best.dow].toLowerCase()} de ${bandL(best.band)}</b> (${nf.format(best.n)} visitas). ${tot < 60 ? 'Con pocos datos todavía, el patrón puede cambiar.' : 'Es un buen momento para publicar una promo o un posteo.'}</p></div>`;
+  }
+
   function renderStats() {
     const el = $('#sxview'), D = sx.data;
     el.className = 'sx' + (sx.loading ? ' loading' : '');
@@ -1932,14 +1986,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       <div class="sx-bar-top"><div class="seg" role="group" aria-label="Período">${[7, 30, 90].map(n => `<button data-days="${n}" aria-pressed="${sx.days === n}">Últimos ${n} días</button>`).join('')}</div></div>
       ${sx.error ? `<div class="sx-empty"><b>No se pudieron cargar las estadísticas</b>${esc(sx.error)}</div>` : !D ? '' : empty ? `<div class="sx-empty"><b>Todavía no hay datos</b>Las visitas empiezan a contarse cuando el sitio actualizado esté publicado. Volvé en unos días.</div>` : `
       <div class="sx-tiles">
-        <div class="sx-tile"><span>Visitas</span><b>${compact(D.views)}</b><small>páginas vistas · ${sx.days} días</small></div>
-        <div class="sx-tile"><span>Visitantes</span><b>${compact(D.visitors)}</b><small>visitas distintas</small></div>
-        <div class="sx-tile"><span>Clics en WhatsApp</span><b>${compact(D.whatsapp)}</b><small>${D.views ? (D.whatsapp / D.views * 100).toFixed(1).replace('.', ',') + '% de las visitas' : '—'}</small></div>
-        <div class="sx-tile"><span>Agregados al carrito</span><b>${compact(D.cart)}</b><small>productos sumados</small></div>
+        <div class="sx-tile"><span>Visitas</span><b>${compact(D.views)}</b><small>páginas vistas · ${sx.days} días</small>${sxDelta(D.views, D.prev?.views, D)}</div>
+        <div class="sx-tile"><span>Visitantes</span><b>${compact(D.visitors)}</b><small>visitas distintas</small>${sxDelta(D.visitors, D.prev?.visitors, D)}</div>
+        <div class="sx-tile"><span>Clics en WhatsApp</span><b>${compact(D.whatsapp)}</b><small>${D.views ? (D.whatsapp / D.views * 100).toFixed(1).replace('.', ',') + '% de las visitas' : '—'}</small>${sxDelta(D.whatsapp, D.prev?.whatsapp, D)}</div>
+        <div class="sx-tile"><span>Agregados al carrito</span><b>${compact(D.cart)}</b><small>productos sumados</small>${sxDelta(D.cart, D.prev?.cart, D)}</div>
       </div>
       <div class="sx-card"><div class="sx-head"><div><h2>Visitas por día</h2><p class="sub">Últimos ${sx.days} días</p></div><button type="button" class="sx-link" data-table>${sx.table ? 'Ver gráfico' : 'Ver tabla'}</button></div>
         ${sx.table ? `<div class="sx-scroll"><table class="sx-table"><thead><tr><th>Día</th><th>Visitas</th><th>Clics WhatsApp</th></tr></thead><tbody>${series().reverse().map(r => `<tr><td>${esc(dayLabel(r.d))}</td><td>${nf.format(r.v)}</td><td>${nf.format(r.w)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="sx-chart" id="sx-line"></div>'}
       </div>
+      <div class="sx-grid">${sxFunnel(D)}${sxEngage(D)}</div>
+      ${sxHeat(D)}
+      ${sxCmp(D) ? '' : `<p class="sx-note">Para comparar con el período anterior hacen falta ${sx.days * 2} días de datos; hoy hay ${Math.max(0, Math.floor((Date.now() - Date.parse(D.since || Date.now())) / 864e5))}.</p>`}
       <div class="sx-grid">
         <div class="sx-card"><h2>Páginas más vistas</h2><p class="sub">Por cantidad de visitas</p>${bars(D.pages || [], n => PAGE_L[n] || n)}</div>
         <div class="sx-card"><h2>Productos más agregados al carrito</h2><p class="sub">Los que más interés generan</p>${bars(D.products || [], n => n)}</div>
