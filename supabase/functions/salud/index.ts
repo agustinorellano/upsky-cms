@@ -14,7 +14,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const SITE = 'https://upsky-energydrink.vercel.app/';
+const SITE = 'https://www.upsky.com.ar/';
 const PANEL = 'https://upsky-cms.vercel.app/';
 const TIMEOUT_MS = 8000;
 const NAMES: Record<string, string> = { sitio: 'El sitio web', panel: 'El panel', base: 'La base de datos', contenido: 'El contenido del sitio', archivos: 'Las fotos y videos' };

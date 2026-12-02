@@ -19,7 +19,7 @@ function setup({ siteOk = true, prevOk = null, baseErr = null, logTaken = new Se
     u = String(u);
     if (u.includes('/functions/v1/push')) { pushes.push(JSON.parse(o.body)); return new Response('{}'); }
     if (u.includes('/rest/v1/items')) return new Response('[]', { status: 200 });
-    if (u.startsWith('https://upsky-energydrink')) return siteOk ? new Response('<html>ok</html>') : new Response('boom', { status: 503 });
+    if (u.startsWith('https://www.upsky.com.ar')) return siteOk ? new Response('<html>ok</html>') : new Response('boom', { status: 503 });
     return new Response('<html>panel</html>');
   };
   return { inserted, pushes };

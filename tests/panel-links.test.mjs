@@ -68,7 +68,7 @@ const i1 = await insertOf(p);
 ok('guarda tipo, destino, canal y campaña', i1 && i1.kind === 'producto' && i1.ref === PID && i1.channel === 'instagram' && /^pack-energia-x6-instagram-[a-z0-9]{4}$/.test(i1.campaign), JSON.stringify(i1));
 ok('la dirección del producto es /p/<nombre>-<id>, igual que la del sitio', i1 && i1.path === `/p/pack-energia-x6-${PID}`, i1 && i1.path);
 const url1 = await p.inputValue('.ml-res input');
-ok('el link tiene base, etiquetas y destino', url1 === `https://upsky-energydrink.vercel.app/p/pack-energia-x6-${PID}?utm_source=instagram&utm_campaign=${i1.campaign}`, url1);
+ok('el link tiene base, etiquetas y destino', url1 === `https://www.upsky.com.ar/p/pack-energia-x6-${PID}?utm_source=instagram&utm_campaign=${i1.campaign}`, url1);
 ok('se ve el QR', (await p.$$('.ml-res .ml-qr svg path')).length === 1);
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-png]')]);
 const png = fs.readFileSync(await dl.path());
@@ -86,10 +86,10 @@ await p.close();
 await p.click('[data-ml-kind=evento]'); await p.click('[data-ml-ch=newsletter]'); await p.fill('#ml-name', 'Mail de diciembre'); await p.click('[data-ml-create]'); await p.waitForTimeout(400);
 const i2 = await insertOf(p), u2 = await p.inputValue('.ml-res input');
 ok('evento: ruta con el id y nombre propio', i2.kind === 'evento' && i2.path === `/evento.html#${EID}` && i2.name === 'Mail de diciembre' && /^mail-de-diciembre-[a-z0-9]{4}$/.test(i2.campaign), JSON.stringify(i2));
-ok('evento: las etiquetas van antes del #', u2 === `https://upsky-energydrink.vercel.app/evento.html?utm_source=newsletter&utm_campaign=${i2.campaign}#${EID}`, u2);
+ok('evento: las etiquetas van antes del #', u2 === `https://www.upsky.com.ar/evento.html?utm_source=newsletter&utm_campaign=${i2.campaign}#${EID}`, u2);
 await p.click('[data-ml-kind=pagina]'); await p.selectOption('#ml-ref', 'comunidad'); await p.click('[data-ml-ch=qr]'); await p.click('[data-ml-create]'); await p.waitForTimeout(400);
 const u3 = await p.inputValue('.ml-res input');
-ok('sección con ancla (Comunidad) y canal QR impreso', u3.startsWith('https://upsky-energydrink.vercel.app/?utm_source=qr&utm_campaign=') && u3.endsWith('#lifestyle'), u3);
+ok('sección con ancla (Comunidad) y canal QR impreso', u3.startsWith('https://www.upsky.com.ar/?utm_source=qr&utm_campaign=') && u3.endsWith('#lifestyle'), u3);
 await p.close();
 
 // 3) Canal "Otro": pide el nombre y lo limpia
@@ -126,7 +126,7 @@ await p.click('[data-ml-qr=a2]'); await p.waitForSelector('#qr-dialog[open]');
 ok('"Ver QR" abre la ventana con el QR y el link', (await p.$$('#qr-box svg path')).length === 1 && (await p.textContent('#qr-url')).includes('utm_campaign=cartel-local-bb22'));
 const [dl3] = await Promise.all([p.waitForEvent('download'), p.click('#qr-png')]);
 const read3 = await decode(p, fs.readFileSync(await dl3.path()));
-if (jsqr) ok('el QR de la ventana también se lee bien', read3 === 'https://upsky-energydrink.vercel.app/?utm_source=qr&utm_campaign=cartel-local-bb22', String(read3));
+if (jsqr) ok('el QR de la ventana también se lee bien', read3 === 'https://www.upsky.com.ar/?utm_source=qr&utm_campaign=cartel-local-bb22', String(read3));
 await p.click('#qr-close'); await p.close();
 
 // 7) Sin productos ni eventos, y celular
