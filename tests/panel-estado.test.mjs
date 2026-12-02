@@ -20,11 +20,11 @@ const FAKE = (cfg) => `(function(){
     let rows = (cfg.tables[st.table] || []).filter(r => Object.entries(st.filters).every(([k, v]) => r[k] === v));
     if (st.opts && st.opts.head) return { data: null, error: null, count: rows.length };
     return one ? { data: rows[0] || null, error: null } : { data: rows, error: null }; }
-  window.supabase = { createClient: () => ({
-    auth: { getSession: async () => ({ data: { session: { user: { email: cfg.email }, access_token: 't' } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), signOut: async () => ({}), getUser: async () => ({ data: { user: { email: cfg.email } } }) },
+  window.supabase = { createClient: (u, k, o) => { window.__opts = o; return {
+    auth: { getSession: async () => ({ data: { session: { user: { email: cfg.email }, access_token: 't' } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe(){} } } }), signOut: async () => ({}), refreshSession: async () => cfg.refreshFails ? { data: { session: null }, error: { message: 'refresh_token_not_found' } } : { data: { session: { access_token: 'NUEVO' } }, error: null }, getUser: async () => ({ data: { user: { email: cfg.email } } }) },
     from: mk, rpc: async (n, a) => { calls.push(['rpc', n, JSON.stringify(a)]); return { data: null, error: null }; },
     storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '' } }), createSignedUrl: async () => ({ data: null }) }) },
-    functions: { invoke: async () => ({ data: { ok: true }, error: null }) } }) };
+    functions: { invoke: async () => ({ data: { ok: true }, error: null }) } }; } };
 })();`;
 
 const ago = (min) => new Date(Date.now() - min * 60e3).toISOString();
@@ -81,4 +81,16 @@ cfg = { email: 'x@up.com', tables: { team_members: [member('admin', true)], item
 ({ p } = await open(browser, cfg, { width: 390, height: 844 })); await p.click('#um-btn'); await p.click('[data-um=estado]'); await p.waitForTimeout(500);
 ok('celular: sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
 await p.screenshot({ path: path.join(root, 'tests', 'estado-celular.png'), fullPage: true }).catch(() => {});
+
+// 5) Sesión vencida: se renueva sola y repite el pedido; si no se puede, vuelve al ingreso con aviso
+for (const refreshFails of [false, true]) {
+  cfg = { email: 'x@up.com', refreshFails, tables: { team_members: [member('admin', true)], items, health_checks: checks({}), app_errors: [] } };
+  ({ p } = await open(browser, cfg)); const seen = [];
+  await p.route('https://stwyjbxmkwgwjwmctpki.supabase.co/rest/v1/prueba', async r => { const a = r.request().headers()['authorization'] || ''; seen.push(a); a.includes('NUEVO') ? await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":1}' }) : await r.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"JWT expired"}' }); });
+  const st = await p.evaluate(async () => { const r = await window.__opts.global.fetch('https://stwyjbxmkwgwjwmctpki.supabase.co/rest/v1/prueba', { headers: { Authorization: 'Bearer viejo' } }); return r.status; });
+  await p.waitForTimeout(200);
+  if (!refreshFails) ok('sesión vencida: renueva y repite el pedido con el token nuevo', st === 200 && seen.length === 2 && seen[1].includes('NUEVO'), JSON.stringify(seen));
+  else ok('sesión que no se puede renovar: vuelve al ingreso con aviso', !(await p.$eval('#login', e => e.hidden)) && (await p.textContent('#login-error')).includes('sesión venció'));
+  await p.close();
+}
 await browser.close();

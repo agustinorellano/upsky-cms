@@ -1251,6 +1251,30 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const ROLE_NAME = { admin: 'Administrador', editor: 'Editor' };
   const show = id => ['#login-form', '#setpw-form', '#noaccess'].forEach(x => { $(x).hidden = x !== id; });
 
+  // Si la sesión venció (el token dura 1 hora y la pestaña pudo quedar dormida), se renueva sola y se repite el pedido
+  // una vez; si no se puede renovar, se vuelve a la pantalla de ingreso con un aviso claro en vez de un error técnico.
+  let renewing = null;
+  async function authFetch(input, init) {
+    const res = await fetch(input, init);
+    if (res.status !== 401 || !sb || String(input).includes('/auth/v1/')) return res;
+    const txt = await res.clone().text().catch(() => '');
+    if (!/jwt|token/i.test(txt)) return res;
+    try {
+      renewing = renewing || sb.auth.refreshSession().finally(() => { renewing = null; });
+      const { data, error } = await renewing;
+      if (error || !data || !data.session) throw error || new Error('sin sesión');
+      const headers = new Headers((init && init.headers) || {});
+      headers.set('Authorization', 'Bearer ' + data.session.access_token);
+      return await fetch(input, { ...init, headers });
+    } catch (e) { sessionExpired(); return res; }
+  }
+  function sessionExpired() {
+    if (!me) return;
+    showLogin();
+    const err = $('#login-error'); err.textContent = 'Tu sesión venció. Ingresá de nuevo para seguir.'; err.classList.remove('info'); err.hidden = false;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && me) sb.auth.getSession().catch(() => {}); }); // al volver a la pestaña se renueva la sesión
+
   async function init() {
     document.querySelectorAll('[data-site]').forEach(a => (a.href = CFG.siteUrl || '/'));
     if (!configured) {
@@ -1259,7 +1283,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       return;
     }
     recoveryMode = /type=recovery/.test(location.hash); // el enlace de "olvidé mi contraseña" trae este marcador
-    sb = supabase.createClient(CFG.url, CFG.anonKey);
+    sb = supabase.createClient(CFG.url, CFG.anonKey, { global: { fetch: authFetch } });
     sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') recoveryMode = true; });
     afterAuth();
   }
