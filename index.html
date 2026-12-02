@@ -555,6 +555,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .ml-opts{display:grid;gap:.7rem;margin-top:.2rem}.ml-og{display:grid;gap:.3rem}.ml-og>span{font-size:.8rem;font-weight:600;color:var(--mut)}
 .ml-qr canvas{width:190px;height:190px;display:block;border-radius:10px}.ml-qr{padding:0}
 #qr-style{margin:.6rem 0}
+.ml-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;border-radius:24px;color:#fff;padding:2rem 2.2rem;background:radial-gradient(46% 130% at 86% 45%,rgba(236,31,122,.42),transparent 100%),radial-gradient(40% 90% at 0% 100%,rgba(209,18,102,.18),transparent 100%),linear-gradient(115deg,#0a0a0c 35%,#1c0816 100%)}
+.ml-hero .top-label{color:#ff8fc2;letter-spacing:.14em}
+.ml-hero h1{font:700 2.7rem/1.05 var(--f-d);margin:.2rem 0 .5rem;letter-spacing:.01em;color:#fff}
+.ml-hero h1::after{content:'';display:block;width:44px;height:4px;border-radius:4px;background:var(--v);margin-top:.55rem}
+.ml-hero p{margin:0 0 1.2rem;color:#d0d0d8;max-width:52ch}
+.ml-kpis{display:flex;flex-wrap:wrap;gap:.7rem}.ml-kpis div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:.65rem 1rem;min-width:7.5rem;backdrop-filter:blur(2px)}
+.ml-kpis b{display:block;font:700 1.7rem/1.1 var(--f-d);font-variant-numeric:tabular-nums}.ml-kpis span{display:block;color:#c4c4cc;font-size:.76rem;margin-top:.1rem}
+.ml-hero-q{position:relative;line-height:0;transform:rotate(3deg);background:#fff;border-radius:22px;padding:.5rem;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.12)}
+.ml-hero-q canvas{width:168px;height:168px;display:block;border-radius:14px}
+.ml-hero-q::after{content:'ESCANEÁ ME';position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);line-height:1;white-space:nowrap;background:var(--v);color:#fff;font:700 .78rem var(--f-d);letter-spacing:.08em;border-radius:99px;padding:.4rem .9rem}
+@media (max-width:860px){.ml-hero{grid-template-columns:1fr;padding:1.4rem}.ml-hero h1{font-size:2.1rem}.ml-hero-q{justify-self:start;margin-bottom:.8rem}.ml-hero-q canvas{width:132px;height:132px}.ml-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.ml-kpis div{min-width:0;padding:.55rem .65rem}.ml-kpis b{font-size:1.4rem}.ml-kpis span{font-size:.7rem}}
 .ml-card .sx-note,.ml-step .sx-note{text-align:left}
 .ml-designs button{display:grid;gap:.1rem;text-align:left;border-radius:14px;padding:.55rem .9rem}.ml-designs small{font-weight:500;font-size:.72rem;opacity:.8}
 .ml-texts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .8rem;margin-top:.5rem;max-width:620px}.ml-texts label{display:grid;gap:.25rem;font-size:.8rem;font-weight:600}.ml-texts input{max-width:none}.ml-wide{grid-column:1/-1}
@@ -3076,6 +3087,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const sp = mlRowSpec(ml.result);
     mlPaint(host, await mlRender(mlUrl(ml.result), sp, mlTx(ml.result), { maxW: sp.design === 'none' ? 220 : 520 }), 'Código QR');
   }
+  // Números de la portada: links activos, visitas que trajeron y qué porcentaje pidió o agregó al carrito
+  function mlKpis() {
+    const act = ml.rows.filter(r => !r.archived), st = act.map(r => ml.stats[r.campaign]).filter(Boolean);
+    const visits = st.reduce((a, z) => a + z.visits, 0), acted = st.reduce((a, z) => a + z.acted, 0);
+    const kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+    return kpi(nf.format(act.length), act.length === 1 ? 'link activo' : 'links activos') + kpi(visits ? nf.format(visits) : '—', 'visitas traídas') + kpi(visits ? Math.round(acted / visits * 100) + '%' : '—', 'pidieron o agregaron');
+  }
+  async function mlDrawHero() { // un QR de ejemplo con el estilo de marca (apunta al inicio del sitio)
+    const host = $('#ml-hero-qr'); if (!host) return;
+    mlPaint(host, await mlRender(`${mlBase()}/?utm_source=qr&utm_campaign=portada`, { design: 'none', color: 'magenta', shape: 'round', logo: true }, null, { maxW: 340 }), 'Ejemplo de código QR con el estilo de UP SKY');
+  }
   function renderLinks() {
     const el = $('#linksview'); if (!el) return;
     el.className = 'ml' + (ml.loading ? ' loading' : '');
@@ -3093,7 +3115,10 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       ? `<div class="ml-texts"><label class="ml-wide">Texto del marco <input type="text" id="ml-t1" maxlength="40" value="${esc(ml.t1)}"></label></div>`
       : ml.design === 'none' ? '' : `<div class="ml-texts"><label>Título, línea 1 <input type="text" id="ml-t1" maxlength="40" value="${esc(ml.t1)}"></label><label>Título, línea 2 (en rosa) <input type="text" id="ml-t2" maxlength="40" value="${esc(ml.t2)}"></label><label class="ml-wide">Texto chico (opcional) <input type="text" id="ml-sub" maxlength="100" value="${esc(ml.sub)}"></label></div>`;
     el.innerHTML = `
-      <header class="admin-top"><span class="top-label">MARKETING</span><h1>Links y QR</h1><p>Generá un link o un QR para compartir una sección, un producto o un evento. Cada uno queda guardado y cuenta cuántas visitas y pedidos trae.</p></header>
+      <header class="ml-hero"><div><span class="top-label">MARKETING</span><h1>Links y QR</h1>
+        <p>Generá un link o un QR para compartir una sección, un producto o un evento. Cada uno queda guardado y cuenta cuántas visitas y pedidos trae.</p>
+        <div class="ml-kpis" aria-label="Resumen de tus links">${mlKpis()}</div></div>
+        <div class="ml-hero-q" id="ml-hero-qr" aria-hidden="true"></div></header>
       <section class="ml-card"><h2>Nuevo link</h2><p class="sub">Elegí qué compartir y dónde. El estilo y el marco del QR son opcionales: por defecto sale un QR simple.</p>
         <div class="ml-step"><b id="ml-s1">1. ¿Qué querés compartir?</b>
           <div class="ml-chips" role="group" aria-labelledby="ml-s1">${[['pagina', 'Una sección del sitio'], ['producto', 'Un producto'], ['evento', 'Un evento']].map(([k, l]) => chip('data-ml-kind', k, l, ml.kind === k)).join('')}</div>
@@ -3124,7 +3149,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           : `<p class="sx-note">${ml.loaded ? 'Todavía no creaste ningún link. Armá el primero arriba.' : ''}</p>`}
         ${nArch ? `<button type="button" class="sx-link" data-ml-showarch style="margin-top:.8rem">${ml.showArch ? 'Ocultar archivados' : `Ver archivados (${nArch})`}</button>` : ''}
       </section>`;
-    mlDrawPreview();
+    mlDrawPreview(); mlDrawHero();
     if (ml.result) mlDrawResult();
   }
   function mlAutoName() { const d = mlDest(); return d ? `${d.l} · ${mlChannelName(ml.channel === 'otro' ? (ml.other || 'Otro') : ml.channel)}`.slice(0, 80) : ''; }

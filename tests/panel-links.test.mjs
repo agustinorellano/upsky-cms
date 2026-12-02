@@ -117,6 +117,11 @@ const rows = [
 let t = await p.textContent('#linksview');
 ok('muestra visitas y porcentaje que pidió o agregó (12 y 25%)', t.includes('12') && t.includes('25%') && t.includes('pidieron o agregaron'));
 ok('un link sin visitas lo dice', t.includes('Cartel local') && t.includes('Todavía sin visitas'));
+const kp = (await p.textContent('.ml-kpis')).replace(/\s+/g, ' ');
+ok('la portada resume: links activos, visitas traídas y % que pidió o agregó', kp.includes('2links activos') && kp.includes('12visitas traídas') && kp.includes('25%pidieron o agregaron'), kp);
+await p.waitForSelector('#ml-hero-qr canvas');
+ok('la portada muestra un QR de ejemplo con el estilo de marca', (await p.$$('#ml-hero-qr canvas')).length === 1);
+await p.locator('.ml-hero').screenshot({ path: path.join(root, 'tests', 'links-portada.png') });
 await p.click('[data-ml-arch=a2]'); await p.waitForTimeout(300);
 ok('archivar lo oculta y guarda el cambio', !(await p.textContent('#linksview')).includes('Cartel local') && (await calls(p)).some(c => c[1] === 'update' && c[3] === '{"archived":true}'));
 await p.click('[data-ml-showarch]'); ok('"Ver archivados" lo muestra', (await p.textContent('#linksview')).includes('Cartel local') && (await p.textContent('#linksview')).includes('archivado'));
