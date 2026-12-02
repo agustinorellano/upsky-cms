@@ -180,7 +180,7 @@ main{padding:1.75rem clamp(1rem,3vw,2.5rem);max-width:1480px;width:100%;margin-i
 .admin-actions button:hover{background:var(--vs)}
 .admin-actions .remove{color:var(--danger);border-color:#f1c5c0}
 .admin-actions .more-btn{padding:.35rem .6rem;font-weight:700;letter-spacing:.1em;line-height:1}
-.rowmenu{min-width:170px;padding:.3rem}.rowmenu .remove{border:0;color:var(--danger);width:100%}.rowmenu .remove:hover{background:var(--dangerbg)}
+.rowmenu{min-width:170px;padding:.3rem}.rowmenu button{border:0;width:100%}.rowmenu .remove{color:var(--danger)}.rowmenu .remove:hover{background:var(--dangerbg)}
 .admin-actions .mv{padding:.35rem .5rem}
 .status{font-size:.75rem;font-weight:600;padding:.25rem .65rem .25rem .55rem;border-radius:99px;background:var(--okbg);color:var(--ok);display:inline-flex;align-items:center;gap:.35rem}
 .status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -214,6 +214,7 @@ dialog::backdrop{background:rgba(20,30,25,.5)}
 
 .toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:var(--v);color:#fff;padding:.7rem 1.2rem;border-radius:99px;box-shadow:var(--sh);z-index:50}
 .toast.err{background:var(--danger)}
+.toast button{margin-left:.8rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.55);color:#fff;font:inherit;font-weight:700;border-radius:99px;padding:.2rem .8rem;cursor:pointer}.toast button:hover{background:rgba(255,255,255,.32)}
 
 .thumb img[src$="logo.png"],.hc .im img[src$="logo.png"],.mgrid .m img[src$="logo.png"],.minis img[src$="logo.png"],.pv-card .ph img[src$="logo.png"]{object-fit:contain;padding:12%;box-sizing:border-box;background:linear-gradient(135deg,var(--th1),var(--th2))}
 /* Barra superior */
@@ -1360,10 +1361,18 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   };
 
   let toastTimer;
-  function toast(msg, err) {
+  let toastExpire = null;
+  function toast(msg, err, action) {
     const t = $('#toast');
+    if (toastExpire) { const f = toastExpire; toastExpire = null; f(); } // un aviso nuevo vence al anterior
     t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), err ? 5000 : 2200);
+    if (action) { // botón dentro del aviso, con más tiempo para tocarlo
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
+      b.addEventListener('click', () => { clearTimeout(toastTimer); toastExpire = null; t.hidden = true; action.fn(); });
+      t.append(b);
+    }
+    toastExpire = action && action.expire || null;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; if (toastExpire) { const f = toastExpire; toastExpire = null; f(); } }, action ? 8000 : err ? 5000 : 2200);
   }
 
   // ── Estado ──────────────────────────────────────────────────────────────────
@@ -1683,7 +1692,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           ${S.fixed ? '' : `<button data-a="toggle" data-id="${it.id}">${it.active ? 'Ocultar' : 'Mostrar'}</button>`}
           <button data-a="edit" data-id="${it.id}">Editar</button>
           ${S.fixed ? '' : `<span class="menu-wrap"><button class="more-btn" data-a="more" data-id="${it.id}" aria-haspopup="true" aria-expanded="false" aria-label="Más acciones: ${esc(S.title(d) || 'elemento')}" title="Más acciones">⋯</button>
-          <div class="menu rowmenu" hidden role="menu"><button type="button" role="menuitem" class="remove" data-a="delete" data-id="${it.id}">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}Eliminar…</button></div></span>`}
+          <div class="menu rowmenu" hidden role="menu">${DUP_OK.includes(current) ? `<button type="button" role="menuitem" data-a="dup" data-id="${it.id}">${svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>')}Duplicar</button>` : ''}<button type="button" role="menuitem" class="remove" data-a="delete" data-id="${it.id}">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}Eliminar…</button></div></span>`}
         </div></article>`;
     }).join('') : `<div class="empty">${all.length ? 'No hay resultados con ese filtro.' : 'Todavía no hay nada acá. Usá “+ Agregar” para crear el primero.'}</div>`;
   }
@@ -1698,7 +1707,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       const m = b.nextElementSibling, open = m.hidden; closeRowMenus(m); m.hidden = !open; b.setAttribute('aria-expanded', String(open));
       if (open) m.querySelector('button').focus(); return;
     }
-    if (b && b.dataset.a === 'delete') closeRowMenus();
+    if (b && (b.dataset.a === 'delete' || b.dataset.a === 'dup')) closeRowMenus();
     if (!b) { // clic en cualquier parte de la tarjeta = editar
       const row = e.target.closest('[data-open-row]'); const it = row && (cache[current] || []).find(x => x.id === row.dataset.openRow);
       return it ? openForm(it) : undefined;
@@ -1707,10 +1716,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const a = b.dataset.a;
     if (a === 'edit') return openForm(it);
     if (a === 'delete') { deleting = it; $('#delete-name').textContent = SECTIONS[current].title(it.data) || ''; return $('#delete-dialog').showModal(); }
+    if (a === 'dup') return duplicate(it);
     if (a === 'toggle') {
       const { error } = await sb.from('items').update({ active: !it.active }).eq('id', it.id);
       if (error) return toast(error.message, true);
-      it.active = !it.active; render(); return toast(it.active ? 'Ahora es visible en la web' : 'Ocultado de la web');
+      it.active = !it.active; render();
+      return toast(it.active ? 'Ahora es visible en la web' : 'Ocultado de la web', false, { label: 'Deshacer', fn: async () => {
+        const r = await sb.from('items').update({ active: !it.active }).eq('id', it.id);
+        if (r.error) return toast('No se pudo deshacer: ' + r.error.message, true);
+        it.active = !it.active; render(); toast('Cambio deshecho');
+      } });
     }
     if (a === 'up' || a === 'down') return move(it, a === 'up' ? -1 : 1);
   });
@@ -1720,6 +1735,22 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       e.preventDefault(); const it = (cache[current] || []).find(x => x.id === e.target.dataset.openRow); if (it) openForm(it);
     }
   });
+
+  // Duplicar: la copia nace oculta (no sale en la web hasta que la revises) y queda justo debajo del original.
+  // No se duplican los videos de Comunidad: la copia compartiría el archivo y borrar uno rompería el otro.
+  const DUP_OK = ['productos', 'mayorista', 'pasos_negocios', 'eventos', 'promos'];
+  async function duplicate(it) {
+    const sec = it.section, all = cache[sec] || [], data = JSON.parse(JSON.stringify(it.data || {}));
+    const tk = data.nombre ? 'nombre' : data.titulo ? 'titulo' : null; if (tk) data[tk] = `${data[tk]} (copia)`;
+    const at = all.indexOf(it) + 1;
+    const { data: row, error } = await sb.from('items').insert({ section: sec, data, active: false, position: all.length }).select().single();
+    if (error || !row) return toast('No se pudo duplicar: ' + ((error && error.message) || 'sin respuesta'), true);
+    const order = all.slice(); order.splice(at, 0, row);
+    const ups = order.map((x, n) => ({ id: x.id, section: x.section, data: x.data, active: x.active, position: n }));
+    const r = await sb.from('items').upsert(ups); if (r.error) { await load(sec); } else { order.forEach((x, n) => (x.position = n)); cache[sec] = order; counts[sec] = order.length; }
+    buildNav(); if (current === sec) render();
+    toast('Copia creada (oculta hasta que la publiques)', false, { label: 'Editar', fn: () => { const c = (cache[sec] || []).find(x => x.id === row.id); if (c && current === sec) openForm(c); } });
+  }
 
   async function move(it, dir) {
     const all = cache[current], i = all.indexOf(it), j = i + dir;
@@ -1738,9 +1769,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const { error } = await sb.from('items').delete().eq('id', deleting.id);
     $('#delete-dialog').close();
     if (error) return toast(error.message, true);
-    if (current === 'comunidad') dropVideoFiles(deleting.data);
-    cache[current] = cache[current].filter(x => x.id !== deleting.id); counts[current]--; deleting = null;
-    buildNav(); render(); toast('Eliminado');
+    const gone = deleting, sec = current; deleting = null;
+    cache[sec] = cache[sec].filter(x => x.id !== gone.id); counts[sec]--;
+    buildNav(); render();
+    // Los archivos de video se borran recién cuando se vence el plazo para deshacer
+    let undone = false; const drop = () => { if (!undone && sec === 'comunidad') dropVideoFiles(gone.data); };
+    toast('Eliminado', false, { label: 'Deshacer', expire: drop, fn: async () => {
+      undone = true;
+      const { error: e2 } = await sb.from('items').insert({ id: gone.id, section: gone.section, data: gone.data, active: gone.active, position: gone.position });
+      if (e2) { undone = false; drop(); return toast('No se pudo deshacer: ' + e2.message, true); }
+      await load(sec); buildNav(); if (current === sec) render(); toast('Elemento restaurado');
+    } });
   });
   $('#cancel-delete').addEventListener('click', () => $('#delete-dialog').close());
 
