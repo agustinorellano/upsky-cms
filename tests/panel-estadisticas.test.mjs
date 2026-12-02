@@ -32,8 +32,10 @@ const SUMMARY = (since, extra = {}) => ({ days: 7, views: 120, visitors: 80, wha
   heat: [{ dow: 2, band: 7, n: 40 }, { dow: 5, band: 4, n: 18 }, { dow: 0, band: 3, n: 2 }], ...extra });
 
 const browser = await chromium.launch();
-async function statsOpen(summary, vp = { width: 1440, height: 900 }) {
-  const cfg = { email: 'x@up.com', tables: { team_members: [{ email: 'x@up.com', role: 'admin', name: 'X', is_support: true }], items: [], health_checks: [], app_errors: [] }, rpc: { analytics_summary: summary } };
+const EXTRA = { sources: [{ name: 'instagram', n: 30, acted: 6 }, { name: 'directo', n: 20, acted: 1 }, { name: 'l.example.com', n: 3, acted: 0 }],
+  details: [{ page: 'detalle', name: 'Pack x6', n: 12 }, { page: 'evento', name: 'Noche UP SKY', n: 7 }], videos: [{ name: 'Entrenando con UP SKY', n: 25 }, { name: 'Noche de eventos', n: 9 }] };
+async function statsOpen(summary, vp = { width: 1440, height: 900 }, extra = EXTRA) {
+  const cfg = { email: 'x@up.com', tables: { team_members: [{ email: 'x@up.com', role: 'admin', name: 'X', is_support: true }], items: [], health_checks: [], app_errors: [] }, rpc: { analytics_summary: summary, analytics_extra: extra } };
   const ctx = await browser.newContext({ viewport: vp }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
@@ -66,6 +68,22 @@ await p.close();
 // 3) Sin recorrido ni horarios (base vacía): no se rompe
 ({ p, errs } = await statsOpen(SUMMARY(ago(60 * 24 * 70), { funnel: { visitors: 0, shop: 0, cart: 0, whatsapp: 0 }, engage: { sessions: 0, bounce: 0, multi: 0, avg: 0 }, heat: [] })));
 ok('sin datos de recorrido, horarios ni rebote: sigue funcionando', errs.length === 0 && (await p.$$('.sx-heat')).length === 0 && (await p.$$('.sx-fs')).length === 0);
+await p.close();
+
+// 3b) Origen, detalle y videos
+({ p, errs } = await statsOpen(SUMMARY(ago(60 * 24 * 70))));
+t = await p.textContent('#sxview');
+ok('origen: Instagram con porcentaje que pidió o agregó (20%)', t.includes('Instagram') && t.includes('20% pidieron o agregaron'));
+ok('origen: "Directo" y dominios desconocidos se muestran tal cual', t.includes('Directo (sin origen)') && t.includes('l.example.com'));
+ok('lo más visto distingue producto y evento', t.includes('Producto: Pack x6') && t.includes('Evento: Noche UP SKY'));
+ok('videos: aclara que arrancan solos', t.includes('Entrenando con UP SKY') && t.includes('arrancan solos'));
+ok('sin errores de JavaScript con lo nuevo', errs.length === 0, errs.join(' | '));
+await p.close();
+({ p } = await statsOpen(SUMMARY(ago(60 * 24 * 70)), undefined, { sources: [], details: [], videos: [] }));
+ok('sin datos nuevos: explica que aparecen al publicar el sitio', (await p.textContent('#sxview')).includes('cuando se publique la actualización del sitio'));
+await p.close();
+({ p } = await statsOpen(SUMMARY(ago(60 * 24 * 70)), undefined, null));
+ok('si lo nuevo no está disponible, lo de siempre se ve igual', (await p.textContent('#sxview')).includes('Recorrido de las visitas') && !(await p.textContent('#sxview')).includes('De dónde llegan'));
 await p.close();
 
 // 4) Celular

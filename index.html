@@ -427,6 +427,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .sx-d{display:block;margin-top:.3rem;font-size:.75rem;font-weight:700;color:var(--mut)}.sx-d.up{color:#15803d}.sx-d.down{color:#b91c1c}
 :root[data-theme=dark] .sx-d.up{color:#4ade80}:root[data-theme=dark] .sx-d.down{color:#f87171}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sx-sm{color:var(--mut);font-size:.78rem}
 .sx-note{text-align:left;margin:0;color:var(--mut);font-size:.8rem}
 .sx-fun{display:grid;gap:.7rem}.sx-fs{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:.8rem;align-items:center;font-size:.85rem}
 .sx-fs .lbl{color:var(--txt)}.sx-fs .trk{display:flex;align-items:center;gap:.6rem}.sx-fs .trk i{display:block;height:18px;border-radius:0 6px 6px 0;background:var(--v);min-width:3px}.sx-fs .trk b{font-variant-numeric:tabular-nums}.sx-fs .trk span{color:var(--mut);font-size:.78rem}
@@ -1332,6 +1333,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     pushInit();
     notifLoad();
     if (location.hash === '#estado' && isAdmin()) setView('estado');
+    if (location.hash === '#estadisticas') setView('stats');
     loadComp().then(() => { pushPaint(); if (current === 'comp') renderComp(); });
   }
 
@@ -1904,7 +1906,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#pv-device').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return; pv.dev = b.dataset.dev; renderPreview(); });
 
   // ── Estadísticas  ──────────────────────────────────────────
-  const PAGE_L = { inicio: 'Inicio', catalogo: 'Catálogo', negocios: 'Para negocios', eventos: 'Eventos', evento: 'Detalle de evento', producto: 'Producto' };
+  const PAGE_L = { inicio: 'Inicio', catalogo: 'Catálogo', negocios: 'Para negocios', eventos: 'Eventos', evento: 'Detalle de evento', producto: 'Producto', detalle: 'Ficha de producto' };
   let sx = { days: 30, data: null, loading: false, error: null, table: false };
   const nf = new Intl.NumberFormat('es-AR');
   const compact = n => n >= 10000 ? new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : nf.format(n);
@@ -1924,8 +1926,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   async function loadStats() {
     sx.loading = true; renderStats();
-    const { data, error } = await sb.rpc('analytics_summary', { p_days: sx.days });
+    const [{ data, error }, ex] = await Promise.all([sb.rpc('analytics_summary', { p_days: sx.days }), sb.rpc('analytics_extra', { p_days: sx.days })]);
     sx.loading = false; sx.error = error ? error.message : null; if (!error) sx.data = data;
+    sx.extra = ex && !ex.error ? ex.data : null; // si falla lo nuevo, lo de siempre se sigue viendo
     renderStats();
   }
 
@@ -1974,6 +1977,24 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       <p class="sx-ins">Mejor momento: <b>${DOW[best.dow].toLowerCase()} de ${bandL(best.band)}</b> (${nf.format(best.n)} visitas). ${tot < 60 ? 'Con pocos datos todavía, el patrón puede cambiar.' : 'Es un buen momento para publicar una promo o un posteo.'}</p></div>`;
   }
 
+  const SRC_L = { directo: 'Directo (sin origen)', instagram: 'Instagram', facebook: 'Facebook', google: 'Google', whatsapp: 'WhatsApp', tiktok: 'TikTok', youtube: 'YouTube', twitter: 'X (Twitter)', bing: 'Bing', duckduckgo: 'DuckDuckGo' };
+  const DET_K = { detalle: 'Producto', evento: 'Evento' };
+  function sxRows(rows, label, sub) {
+    const mx = Math.max(...rows.map(r => r.n));
+    return `<div class="sx-bars">${rows.map(r => `<div class="sx-bar" tabindex="0"><span class="sx-bl">${esc(label(r))}</span><span class="sx-bt"><i style="width:${Math.max(3, Math.round(r.n / mx * 60))}%"></i><b>${nf.format(r.n)}</b>${sub ? `<span class="sx-sm">${esc(sub(r))}</span>` : ''}</span></div>`).join('')}</div>`;
+  }
+  function sxExtra() {
+    const X = sx.extra; if (!X) return '';
+    const S = X.sources || [], Dt = X.details || [], V = X.videos || [];
+    if (!S.length && !Dt.length && !V.length) return `<div class="sx-card"><h2>De dónde llegan y qué miran</h2><p class="sub">Origen de las visitas, productos y eventos más vistos y videos</p><p class="sx-note">Todavía no hay datos. Se empiezan a registrar cuando se publique la actualización del sitio.</p></div>`;
+    const card = (t, sub, body, empty) => `<div class="sx-card"><h2>${t}</h2><p class="sub">${sub}</p>${body || `<p class="sx-note">${empty}</p>`}</div>`;
+    return `<div class="sx-grid">
+      ${card('De dónde llegan', 'Cómo encontraron el sitio. Se cuenta cuántas visitas terminaron en un pedido o un carrito.', S.length ? sxRows(S, r => SRC_L[r.name] || r.name, r => r.acted ? `· ${Math.round(r.acted / r.n * 100)}% pidieron o agregaron` : '') : '', 'Todavía no hay datos de origen.')}
+      ${card('Lo más visto en detalle', 'Fichas de productos y eventos que abrieron', Dt.length ? sxRows(Dt, r => `${DET_K[r.page] || r.page}: ${r.name}`, null) : '', 'Todavía no hay datos.')}
+    </div>
+    ${card('Videos que llegaron a verse', 'Los videos de Comunidad arrancan solos al aparecer en pantalla: cuenta cuáles se vieron, no quién tocó play.', V.length ? sxRows(V, r => r.name, null) : '', 'Todavía no hay datos de videos.')}`;
+  }
+
   function renderStats() {
     const el = $('#sxview'), D = sx.data;
     el.className = 'sx' + (sx.loading ? ' loading' : '');
@@ -1996,6 +2017,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       </div>
       <div class="sx-grid">${sxFunnel(D)}${sxEngage(D)}</div>
       ${sxHeat(D)}
+      ${sxExtra()}
       ${sxCmp(D) ? '' : `<p class="sx-note">Para comparar con el período anterior hacen falta ${sx.days * 2} días de datos; hoy hay ${Math.max(0, Math.floor((Date.now() - Date.parse(D.since || Date.now())) / 864e5))}.</p>`}
       <div class="sx-grid">
         <div class="sx-card"><h2>Páginas más vistas</h2><p class="sub">Por cantidad de visitas</p>${bars(D.pages || [], n => PAGE_L[n] || n)}</div>
@@ -2627,9 +2649,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   });
 
   // ── Notificaciones push (cada persona las activa en su dispositivo) ──────────
-  const PUSH_KINDS = [['whatsapp', 'Clics a WhatsApp', 'Alguien quiere comprar'], ['cart', 'Productos en el carrito', 'Agregaron algo al carrito'], ['agenda', 'Agenda', 'Evento de mañana, promo por terminar, publicación programada']];
+  const PUSH_KINDS = [['whatsapp', 'Clics a WhatsApp', 'Alguien quiere comprar'], ['cart', 'Productos en el carrito', 'Agregaron algo al carrito'], ['resumen', 'Resumen semanal', 'Los lunes: cómo le fue a tu sitio'], ['agenda', 'Agenda', 'Evento de mañana, promo por terminar, publicación programada']];
   const pushKinds = () => (me && me.is_support ? [...PUSH_KINDS, ['sistema', 'Caídas y errores del sistema', 'Solo para soporte: el sitio no responde o hay un error nuevo']] : PUSH_KINDS);
-  const push = { reg: null, sub: null, prefs: { whatsapp: true, cart: true, agenda: true, sistema: true }, busy: false, msg: '' };
+  const push = { reg: null, sub: null, prefs: { whatsapp: true, cart: true, agenda: true, resumen: true, sistema: true }, busy: false, msg: '' };
   const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

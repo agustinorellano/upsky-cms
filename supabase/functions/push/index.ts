@@ -6,6 +6,7 @@
 //   test   (sesión del equipo)  manda una notificación de prueba a los dispositivos de quien llama.
 //   event  (secreto interno)    clic a WhatsApp o producto agregado al carrito. Lo dispara la base de datos.
 //   alert  (secreto interno)    caída o error del sistema: solo a la cuenta de soporte. Lo disparan la base y la función "salud".
+//   digest (secreto interno)    resumen semanal de estadísticas, a quienes lo tengan activado. Lo dispara la base los lunes.
 //   agenda (secreto interno)    evento de mañana, promoción que termina en 24 h, publicación que salió. Lo dispara pg_cron.
 //
 // Seguridad: "key" y "test" exigen una sesión válida de alguien del equipo (administrador o editor).
@@ -92,9 +93,16 @@ Deno.serve(async (req: Request) => {
   };
 
   // ── Acciones internas (base de datos y cron) ─────────────────────────────────
-  if (action === 'event' || action === 'agenda' || action === 'alert') {
+  if (action === 'event' || action === 'agenda' || action === 'alert' || action === 'digest') {
     const given = req.headers.get('x-push-secret') ?? '';
     if (!given || !same(given, cfg.secret)) return fail(req, 'No autorizado', 401);
+
+    if (action === 'digest') {
+      // Resumen semanal (lo arma la base los lunes): a todo el equipo que no lo haya apagado.
+      const title = String(body.title ?? '').slice(0, 80), text = String(body.body ?? '').slice(0, 200);
+      if (!title) return fail(req, 'Falta el título.');
+      return json(req, { ok: true, sent: await send(await subsFor('resumen'), { title, body: text, tag: 'resumen', url: '/#estadisticas' }) });
+    }
 
     if (action === 'alert') {
       // Avisos del sistema (caídas, errores): solo a la cuenta de soporte de la agencia, nunca al cliente.

@@ -98,3 +98,11 @@ Migración `014_estadisticas_ampliadas.sql` (reemplaza `analytics_summary`). Ade
 - **Mejores días y horarios** (hora de Argentina, franjas de 3 horas).
 
 Todo son conteos: no hay datos personales. Pruebas: `node tests/panel-estadisticas.test.mjs`.
+
+### Origen, detalle y resumen semanal (migración `015`)
+
+- **De dónde llegan:** en la primera visita de cada sesión el sitio guarda solo el dominio de origen (o la etiqueta `utm_source` si el enlace la trae), nunca la dirección completa. El panel muestra además qué porcentaje terminó en carrito o WhatsApp. Para campañas, agregar `?utm_source=instagram` (o el nombre que quieras) a los enlaces.
+- **Lo más visto en detalle:** fichas de producto (`/p/...`) y de evento. **Videos:** los de Comunidad arrancan solos al aparecer en pantalla, así que se cuentan los que llegaron a verse, no quién tocó play.
+- **Robots y pruebas automáticas no se cuentan** (filtro en `analytics.js` del sitio).
+- **Resumen semanal:** los lunes a las 9:00 (Argentina) llega una notificación a quien lo tenga activado en los ajustes de avisos. No se envía si no hubo visitas.
+- Pruebas: `node tests/panel-estadisticas.test.mjs`.
