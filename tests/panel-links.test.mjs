@@ -44,9 +44,12 @@ const baseCfg = (extra = {}) => ({ email: 'x@up.com', tables: {
 const browser = await chromium.launch();
 async function open(cfg, vp = { width: 1440, height: 900 }) {
   const ctx = await browser.newContext({ viewport: vp, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  // El panel se sirve como una web (no como archivo local) para que el logo sea del mismo origen, igual que en producción.
+  const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
+  await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
-  await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
+  await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
   await p.click('#nav [data-view=links]'); await p.waitForTimeout(500);
   return { p, errs };
 }
@@ -69,7 +72,7 @@ ok('guarda tipo, destino, canal y campaña', i1 && i1.kind === 'producto' && i1.
 ok('la dirección del producto es /p/<nombre>-<id>, igual que la del sitio', i1 && i1.path === `/p/pack-energia-x6-${PID}`, i1 && i1.path);
 const url1 = await p.inputValue('.ml-res input');
 ok('el link tiene base, etiquetas y destino', url1 === `https://www.upsky.com.ar/p/pack-energia-x6-${PID}?utm_source=instagram&utm_campaign=${i1.campaign}`, url1);
-ok('se ve el QR', (await p.$$('.ml-res .ml-qr svg path')).length === 1);
+await p.waitForSelector('.ml-res .ml-qr canvas'); ok('se ve el QR', (await p.$$('.ml-res .ml-qr canvas')).length === 1);
 const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-png]')]);
 const png = fs.readFileSync(await dl.path());
 ok('el PNG descargado es una imagen válida', png.length > 1000 && png.slice(1, 4).toString() === 'PNG', dl.suggestedFilename());
@@ -123,11 +126,125 @@ await p.click('[data-ml-del=a1]'); await p.waitForSelector('#confirm-dialog[open
 ok('eliminar pide confirmación y borra', (await calls(p)).some(c => c[1] === 'delete' && c[2].includes('a1')) && !(await p.textContent('#linksview')).includes('Reel catálogo'));
 // 6) Ventana del QR de un link guardado
 await p.click('[data-ml-qr=a2]'); await p.waitForSelector('#qr-dialog[open]');
-ok('"Ver QR" abre la ventana con el QR y el link', (await p.$$('#qr-box svg path')).length === 1 && (await p.textContent('#qr-url')).includes('utm_campaign=cartel-local-bb22'));
+ok('"Ver QR" abre la ventana con el QR y el link', (await p.$$('#qr-box canvas')).length === 1 && (await p.textContent('#qr-url')).includes('utm_campaign=cartel-local-bb22'));
 const [dl3] = await Promise.all([p.waitForEvent('download'), p.click('#qr-png')]);
 const read3 = await decode(p, fs.readFileSync(await dl3.path()));
 if (jsqr) ok('el QR de la ventana también se lee bien', read3 === 'https://www.upsky.com.ar/?utm_source=qr&utm_campaign=cartel-local-bb22', String(read3));
 await p.click('#qr-close'); await p.close();
+
+// 6b) Diseños: por defecto sin diseño; cuatro formatos con el QR legible y el tamaño exacto
+const SIZES = { wide: [1200, 630], square: [1080, 1080], story: [1080, 1920], a4: [2480, 3508] };
+({ p } = await open(baseCfg()));
+ok('por defecto el diseño es "Sin diseño"', (await p.getAttribute('[data-ml-design=none]', 'aria-pressed')) === 'true');
+await p.click('[data-ml-create]'); await p.waitForTimeout(400);
+ok('un link creado sin tocar el diseño se guarda como "none"', (await insertOf(p)).design === 'none' && (await insertOf(p)).title1 === null);
+await p.click('[data-ml-design=wide]');
+ok('textos por defecto de Inicio: "MÁS ENERGÍA" / "PARA TU DÍA"', (await p.inputValue('#ml-t1')) === 'MÁS ENERGÍA' && (await p.inputValue('#ml-t2')) === 'PARA TU DÍA');
+ok('hay vista previa del banner', (await p.$$('#ml-prev canvas')).length === 1);
+for (const [design, [w, h]] of Object.entries(SIZES)) {
+  await p.click(`[data-ml-design=${design}]`); await p.click('[data-ml-create]'); await p.waitForTimeout(700);
+  const ins = await insertOf(p), url = await p.inputValue('.ml-res input');
+  ok(`${design}: se guarda con su diseño y textos`, ins.design === design && ins.title1 === 'MÁS ENERGÍA' && ins.title2 === 'PARA TU DÍA', JSON.stringify(ins));
+  ok(`${design}: el resultado muestra el banner`, (await p.$$('#ml-resbn canvas')).length === 1);
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-bn]')]);
+  const buf = fs.readFileSync(await d.path());
+  fs.writeFileSync(path.join(root, 'tests', `banner-${design}.png`), buf);
+  ok(`${design}: PNG de ${w} × ${h}`, buf.readUInt32BE(16) === w && buf.readUInt32BE(20) === h && d.suggestedFilename().startsWith(`banner-${design}-`), `${buf.readUInt32BE(16)}×${buf.readUInt32BE(20)} ${d.suggestedFilename()}`);
+  if (jsqr) ok(`${design}: el QR dentro del banner se escanea y da el link`, (await decode(p, buf)) === url);
+}
+const [dq] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-png]')]);
+ok('"Solo el QR" baja el QR sin diseño', fs.readFileSync(await dq.path()).readUInt32BE(16) === fs.readFileSync(await dq.path()).readUInt32BE(20) && dq.suggestedFilename().startsWith('qr-'));
+await p.close();
+
+// 6c) Textos por defecto según lo que se comparte, y los que escribe la persona no se pisan
+({ p } = await open(baseCfg()));
+await p.click('[data-ml-design=square]'); await p.click('[data-ml-kind=producto]');
+ok('producto: "ESCANEÁ" / "Y PEDÍ" y el nombre como texto chico', (await p.inputValue('#ml-t1')) === 'ESCANEÁ' && (await p.inputValue('#ml-t2')) === 'Y PEDÍ' && (await p.inputValue('#ml-sub')) === 'Pack Energía x6');
+await p.click('[data-ml-kind=evento]');
+ok('evento: "SUMATE AL" / "EVENTO" y el nombre con la fecha', (await p.inputValue('#ml-t1')) === 'SUMATE AL' && (await p.inputValue('#ml-sub')).startsWith('Noche UP SKY'));
+await p.fill('#ml-t1', 'NOCHE DE'); await p.dispatchEvent('#ml-t1', 'input'); await p.click('[data-ml-kind=producto]');
+ok('si la persona escribió su título, al cambiar de destino no se pisa', (await p.inputValue('#ml-t1')) === 'NOCHE DE');
+// textos largos: no rompen el banner y el QR sigue leyéndose
+await p.fill('#ml-t1', 'UN TITULAR MUY LARGO PARA PROBAR EL AJUSTE'); await p.dispatchEvent('#ml-t1', 'input');
+await p.fill('#ml-sub', 'Un texto chico bastante largo '.repeat(3)); await p.dispatchEvent('#ml-sub', 'input');
+await p.click('[data-ml-design=story]'); await p.click('[data-ml-create]'); await p.waitForTimeout(700);
+const urlL = await p.inputValue('.ml-res input'); const [dlL] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-bn]')]);
+const bufL = fs.readFileSync(await dlL.path()); fs.writeFileSync(path.join(root, 'tests', 'banner-largo.png'), bufL);
+if (jsqr) ok('con textos largos el QR del banner se sigue leyendo', (await decode(p, bufL)) === urlL);
+await p.close();
+
+// 6d) Ver QR y diseño de un link guardado: cambiar el diseño, descargar y guardar
+({ p } = await open(baseCfg({ tables: { marketing_links: [{ id: 'k1', name: 'Cartel local', kind: 'pagina', ref: 'catalogo', path: '/catalogo.html', channel: 'qr', campaign: 'cartel-local-cc33', archived: false, design: 'none', created_at: new Date().toISOString() }] } })));
+await p.click('[data-ml-qr=k1]'); await p.waitForSelector('#qr-dialog[open]');
+ok('el link guardado sin diseño muestra el QR plano y no ofrece guardar', (await p.$$('#qr-box canvas')).length === 1 && (await p.isHidden('#qr-save')) && (await p.isHidden('#qr-texts')));
+await p.click('[data-qd-design=wide]'); await p.waitForTimeout(500);
+ok('al elegir un diseño aparece el banner, los textos y "Guardar diseño"', (await p.$$('#qr-box canvas')).length === 1 && (await p.isVisible('#qr-texts')) && (await p.isVisible('#qr-save')) && (await p.inputValue('#qd-t1')) === 'ESCANEÁ');
+await p.fill('#qd-t2', 'Y SUMATE'); await p.dispatchEvent('#qd-t2', 'input');
+const [dd] = await Promise.all([p.waitForEvent('download'), p.click('#qr-png')]);
+const bd = fs.readFileSync(await dd.path());
+ok('descarga el banner con el diseño elegido aunque no se haya guardado', bd.readUInt32BE(16) === 1200 && bd.readUInt32BE(20) === 630);
+if (jsqr) ok('y el QR de ese banner da el link del link guardado', (await decode(p, bd)) === 'https://www.upsky.com.ar/catalogo.html?utm_source=qr&utm_campaign=cartel-local-cc33');
+await p.click('#qr-save'); await p.waitForTimeout(400);
+const upd = (await calls(p)).filter(c => c[1] === 'update').pop();
+ok('"Guardar diseño" guarda diseño y textos', upd && JSON.parse(upd[3]).design === 'wide' && JSON.parse(upd[3]).title2 === 'Y SUMATE' && JSON.parse(upd[3]).title1 === 'ESCANEÁ', upd && upd[3]);
+ok('la lista muestra el diseño del link', (await p.textContent('#linksview')).includes('Banner horizontal'));
+await p.click('[data-qd-design=none]'); await p.click('#qr-save'); await p.waitForTimeout(300);
+ok('volver a "Sin diseño" se puede guardar (borra los textos)', JSON.parse((await calls(p)).filter(c => c[1] === 'update').pop()[3]).title1 === null);
+await p.close();
+
+// 6e) Estilo de marca: magenta + redondeado + rayo de UP SKY. Tiene que seguir leyéndose (PNG y SVG).
+async function decodeSvg(p, svg) { // dibuja el SVG como imagen y lo escanea
+  if (!jsqr) return null; await p.addScriptTag({ content: jsqr }).catch(() => {});
+  return p.evaluate(async (s) => { const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await img.decode(); const c = document.createElement('canvas'); c.width = c.height = 1000; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1000, 1000); x.drawImage(img, 0, 0, 1000, 1000); const d = x.getImageData(0, 0, 1000, 1000); const r = jsQR(d.data, 1000, 1000); return r && r.data; }, svg);
+}
+({ p } = await open(baseCfg()));
+ok('por defecto: negro, cuadrado, sin logo', (await p.getAttribute('[data-ml-color=black]', 'aria-pressed')) === 'true' && (await p.getAttribute('[data-ml-shape=square]', 'aria-pressed')) === 'true' && (await p.getAttribute('[data-ml-logo=false]', 'aria-pressed')) === 'true');
+await p.click('[data-ml-color=magenta]'); await p.click('[data-ml-shape=round]'); await p.click('[data-ml-logo=true]');
+await p.click('[data-ml-create]'); await p.waitForTimeout(600);
+const sIns = await insertOf(p), sUrl = await p.inputValue('.ml-res input');
+ok('guarda color, forma y logo', sIns.qr_color === 'magenta' && sIns.qr_shape === 'round' && sIns.qr_logo === true && sIns.design === 'none', JSON.stringify(sIns));
+let [dStyle] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-png]')]);
+const bStyle = fs.readFileSync(await dStyle.path()); fs.writeFileSync(path.join(root, 'tests', 'qr-marca.png'), bStyle);
+ok('PNG de marca de buen tamaño para imprimir (≥ 1200 px)', bStyle.readUInt32BE(16) >= 1200, `${bStyle.readUInt32BE(16)} px`);
+if (jsqr) ok('el QR magenta, redondeado y con rayo se escanea y da el link', (await decode(p, bStyle)) === sUrl);
+const [dSvg] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-svg]')]);
+const svgTxt = fs.readFileSync(await dSvg.path(), 'utf8');
+ok('el SVG es vectorial: color de marca, rayo y módulos redondeados', svgTxt.includes('#d11266') && svgTxt.includes('<polygon') && svgTxt.includes(' a0.34,0.34') === false && svgTxt.includes('a0.34,0.34'), svgTxt.slice(0, 120));
+if (jsqr) ok('el SVG de imprenta también se escanea y da el link', (await decodeSvg(p, svgTxt)) === sUrl);
+ok('el link guardado queda marcado como "QR de marca"', (await p.textContent('#linksview')).includes('QR de marca'));
+await p.close();
+
+// 6f) Los cuatro marcos para imprimir (al doble de tamaño), con el estilo de marca y legibles
+const FR = { label: [2000, 2560], scan: [2000, 2360], phone: [1800, 3120], bubble: [3400, 1280] };
+({ p } = await open(baseCfg()));
+await p.click('[data-ml-color=magenta]'); await p.click('[data-ml-shape=round]'); await p.click('[data-ml-logo=true]');
+for (const [fr, [w, h]] of Object.entries(FR)) {
+  await p.click(`[data-ml-design=${fr}]`);
+  if (fr === 'label') ok('en los marcos el texto por defecto es "ESCANEÁ ME" y hay un solo campo de texto', (await p.inputValue('#ml-t1')) === 'ESCANEÁ ME' && (await p.$$('#ml-t2')).length === 0 && (await p.$$('#ml-sub')).length === 0);
+  await p.click('[data-ml-create]'); await p.waitForTimeout(700);
+  const ins = await insertOf(p), url = await p.inputValue('.ml-res input');
+  ok(`${fr}: se guarda con su marco, texto y estilo`, ins.design === fr && ins.title1 === 'ESCANEÁ ME' && ins.title2 === null && ins.qr_logo === true, JSON.stringify(ins));
+  const [dd] = await Promise.all([p.waitForEvent('download'), p.click('[data-ml-bn]')]);
+  const bb = fs.readFileSync(await dd.path()); fs.writeFileSync(path.join(root, 'tests', `frame-${fr}.png`), bb);
+  ok(`${fr}: PNG de ${w} × ${h}`, bb.readUInt32BE(16) === w && bb.readUInt32BE(20) === h && dd.suggestedFilename().startsWith(`marco-${fr}-`), `${bb.readUInt32BE(16)}×${bb.readUInt32BE(20)} ${dd.suggestedFilename()}`);
+  if (jsqr) ok(`${fr}: el QR dentro del marco se escanea y da el link`, (await decode(p, bb)) === url);
+}
+await p.close();
+
+// 6g) Estilo y marco desde "Ver QR y diseño" de un link ya guardado
+({ p } = await open(baseCfg({ tables: { marketing_links: [{ id: 'k2', name: 'Mesa 4', kind: 'pagina', ref: 'catalogo', path: '/catalogo.html', channel: 'qr', campaign: 'mesa-4-dd44', archived: false, design: 'none', qr_color: 'black', qr_shape: 'square', qr_logo: false, created_at: new Date().toISOString() }] } })));
+await p.click('[data-ml-qr=k2]'); await p.waitForSelector('#qr-dialog[open]');
+await p.click('[data-qd-color=magenta]'); await p.click('[data-qd-logo=true]'); await p.click('[data-qd-design=label]'); await p.waitForTimeout(500);
+ok('en la ventana: estilo y marco con "Guardar diseño" y un solo texto', (await p.isVisible('#qr-save')) && (await p.isHidden('#qd-t2-l')) && (await p.inputValue('#qd-t1')) === 'ESCANEÁ');
+await p.fill('#qd-t1', 'ESCANEÁ ME'); await p.dispatchEvent('#qd-t1', 'input');
+await p.click('#qr-save'); await p.waitForTimeout(400);
+const u6 = JSON.parse((await calls(p)).filter(c => c[1] === 'update').pop()[3]);
+ok('se guardan estilo, marco y texto', u6.design === 'label' && u6.qr_color === 'magenta' && u6.qr_logo === true && u6.qr_shape === 'square' && u6.title1 === 'ESCANEÁ ME' && u6.title2 === null, JSON.stringify(u6));
+const [d7] = await Promise.all([p.waitForEvent('download'), p.click('#qr-png')]);
+const b7 = fs.readFileSync(await d7.path());
+ok('descarga el marco ya guardado', b7.readUInt32BE(16) === 2000 && b7.readUInt32BE(20) === 2560);
+if (jsqr) ok('y se escanea con el link del link guardado', (await decode(p, b7)) === 'https://www.upsky.com.ar/catalogo.html?utm_source=qr&utm_campaign=mesa-4-dd44');
+await p.close();
 
 // 7) Sin productos ni eventos, y celular
 ({ p } = await open(baseCfg({ tables: { items: [] } })));

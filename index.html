@@ -550,8 +550,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .ml-pill{display:inline-block;font:600 .66rem var(--f-u);border-radius:99px;padding:.15rem .55rem;background:var(--vs);color:var(--vt);margin-right:.35rem}
 .ml-row.arch{opacity:.6}
 .ml-small{display:flex;flex-wrap:wrap;gap:.4rem}.ml-small button{font-size:.8rem;padding:.35rem .7rem}
-#qr-box{display:grid;place-items:center;margin:.6rem 0}#qr-box svg{width:min(320px,70vw);height:auto;background:#fff;border-radius:12px}
+#qr-box{display:grid;place-items:center;margin:.6rem 0}#qr-box svg{width:min(320px,70vw);height:auto;background:#fff;border-radius:12px}#qr-box canvas{max-width:100%;max-height:60vh;width:auto;height:auto}
 #qr-url{word-break:break-all;font:.78rem ui-monospace,Menlo,monospace;color:var(--mut)}
+.ml-opts{display:grid;gap:.7rem;margin-top:.2rem}.ml-og{display:grid;gap:.3rem}.ml-og>span{font-size:.8rem;font-weight:600;color:var(--mut)}
+.ml-qr canvas{width:190px;height:190px;display:block;border-radius:10px}.ml-qr{padding:0}
+#qr-style{margin:.6rem 0}
+.ml-card .sx-note,.ml-step .sx-note{text-align:left}
+.ml-designs button{display:grid;gap:.1rem;text-align:left;border-radius:14px;padding:.55rem .9rem}.ml-designs small{font-weight:500;font-size:.72rem;opacity:.8}
+.ml-texts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .8rem;margin-top:.5rem;max-width:620px}.ml-texts label{display:grid;gap:.25rem;font-size:.8rem;font-weight:600}.ml-texts input{max-width:none}.ml-wide{grid-column:1/-1}
+.ml-bnbox{line-height:0;margin-top:.4rem}.ml-bnbox canvas{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--div)}
+.ml-res.ml-resbn{grid-template-columns:minmax(0,520px) 1fr}.ml-pill.alt{background:var(--bg);color:var(--mut)}.ml-dlg{width:min(620px,92vw);max-height:88vh;overflow:auto}
+@media (max-width:860px){.ml-texts{grid-template-columns:1fr}.ml-res.ml-resbn{grid-template-columns:1fr}}
 @media (max-width:860px){.ml-res{grid-template-columns:1fr}.ml-row{grid-template-columns:1fr}}
 /* Estado del sitio */
 .es{display:grid;gap:1.2rem;max-width:980px}
@@ -1044,15 +1053,20 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 </dialog>
 
 <dialog id="qr-dialog" aria-labelledby="qr-title">
-  <div class="confirm-body">
+  <div class="confirm-body ml-dlg">
     <h2 id="qr-title">Código QR</h2>
-    <div id="qr-box"></div>
+    <div id="qr-box" class="ml-bnbox"></div>
+    <div id="qr-style"></div>
+    <div class="ml-chips ml-designs" id="qr-designs" role="group" aria-label="Marco o banner"></div>
+    <div id="qr-texts" class="ml-texts" hidden><label id="qd-t1-l">Título, línea 1 / texto del marco <input type="text" id="qd-t1" maxlength="40"></label><label id="qd-t2-l">Título, línea 2 (en rosa) <input type="text" id="qd-t2" maxlength="40"></label><label class="ml-wide" id="qd-sub-l">Texto chico (opcional) <input type="text" id="qd-sub" maxlength="100"></label></div>
     <p id="qr-url"></p>
     <div class="dialog-actions" style="flex-wrap:wrap">
       <button type="button" class="secondary" id="qr-copy">Copiar link</button>
-      <button type="button" class="secondary" id="qr-png">Descargar PNG</button>
-      <button type="button" class="secondary" id="qr-svg">Descargar SVG</button>
-      <button type="button" class="primary" id="qr-close">Cerrar</button>
+      <button type="button" class="primary" id="qr-png">Descargar PNG</button>
+      <button type="button" class="secondary" id="qr-qonly" hidden>Solo el QR (PNG)</button>
+      <button type="button" class="secondary" id="qr-svg">QR en SVG (imprenta)</button>
+      <button type="button" class="secondary" id="qr-save" hidden>Guardar diseño</button>
+      <button type="button" class="secondary" id="qr-close">Cerrar</button>
     </div>
   </div>
 </dialog>
@@ -2306,7 +2320,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const PLANS = [
     { id: 'completo', name: 'Plan a medida', tag: 'Tu sitio a medida, con el panel completo y el mantenimiento incluidos.', price: 100, features: [
       'Mantenimiento de la página web incluido', 'Editar Catálogo, Para negocios, Eventos, Comunidad y Fotos del sitio', 'Subida de imágenes y videos', 'Vista previa del sitio',
-      'Estadísticas de visitas y clics', 'Publicación programada', 'Historial de cambios con deshacer', 'Promociones con fecha de inicio y fin', 'Links y QR para compartir, con medición de visitas',
+      'Estadísticas de visitas y clics', 'Publicación programada', 'Historial de cambios con deshacer', 'Promociones con fecha de inicio y fin', 'Links y QR de marca (con logo, colores y marcos para imprimir), con medición de visitas',
       'Análisis de competencia con IA (2 por mes)', 'Avisos en el celular y la computadora', 'Hasta 3 usuarios con roles',
       'Siempre en línea, sin pausas por falta de uso', 'Respaldos diarios con 7 días de historial', 'Espacio para hasta 100 GB de fotos y videos',
       'Monitoreo automático del sitio y del panel, con aviso ante cualquier caída', 'Soporte por mail y WhatsApp'] },
@@ -2423,7 +2437,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     ['Cambiar las fotos y el video fijos del sitio', '<ol><li>Entrá a <b>Fotos y videos del sitio</b>.</li><li>Tocá el lugar que querés cambiar (portada del Inicio, banner de Para negocios, video del Producto…).</li><li>Subí la nueva foto y tocá <b>Guardar cambios</b>.</li></ol>', 'sitio', 'Ir a Fotos del sitio'],
     ['Entender las estadísticas', '<p>En <b>Estadísticas</b> ves cuánta gente visitó el sitio, cuántos tocaron el botón de WhatsApp y qué productos se agregan más al carrito. Podés elegir los últimos 7, 30 o 90 días.</p><p class="tip">Se miden sin cookies ni datos personales.</p>', 'stats', 'Ver estadísticas'],
     ['Recibir avisos en el celular', '<ol><li>Tocá la <b>campana</b>, arriba a la derecha.</li><li>Tocá el engranaje y luego <b>Activar notificaciones</b>.</li><li>Aceptá el permiso del navegador.</li></ol><p>Podés elegir qué avisos querés: clics a WhatsApp, productos en el carrito y agenda.</p><p class="tip">En iPhone: abrí el panel en Safari, tocá Compartir → “Agregar a inicio” y abrilo desde ese ícono.</p>', '#push', 'Activar ahora'],
-    ['Crear un link o un QR para compartir', '<ol><li>Entrá a <b>Marketing → Links y QR</b>.</li><li>Elegí qué querés compartir (una sección, un producto o un evento) y dónde lo vas a publicar.</li><li>Tocá <b>Crear link y QR</b>: copiá el link o descargá el QR en PNG (para redes e impresos) o SVG (para imprenta).</li><li>En <b>Tus links</b> ves cuántas visitas y pedidos trajo cada uno. Usá uno distinto por cada publicación para saber cuál funciona mejor.</li></ol>'],
+    ['Crear un link o un QR para compartir', '<ol><li>Entrá a <b>Marketing → Links y QR</b>.</li><li>Elegí qué querés compartir (una sección, un producto o un evento) y dónde lo vas a publicar.</li><li>Si querés, elegí el <b>estilo del QR</b> (color magenta de la marca, forma redondeada y el rayo de UP SKY en el centro) y un <b>marco o banner</b> (etiqueta, marco de escaneo, celular, globo, banner o cartel A4) listo para imprimir; por defecto el QR sale simple. Tocá <b>Crear link y QR</b>: copiá el link o descargá el QR o el banner en PNG (o el QR en SVG para imprenta).</li><li>En <b>Tus links</b> ves cuántas visitas y pedidos trajo cada uno. Usá uno distinto por cada publicación para saber cuál funciona mejor.</li></ol>'],
     ['Analizar a la competencia', '<ol><li>Entrá a <b>Competencia</b> → <b>Agregar competidor</b> (hasta 5) y pegá los links de su web, tienda y redes.</li><li>Para lo que la IA no puede leer sola (Instagram, TikTok, Facebook), tocá <b>Material</b> y pegá textos o subí capturas.</li><li>Tocá <b>Generar análisis</b>. Tarda entre 1 y 3 minutos.</li></ol><p>El informe te cuenta qué comunica cada competidor, qué ofertas y campañas tienen hoy, y qué oportunidades ves para tu marca.</p><p class="tip">Tenés 2 análisis por mes. Si uno falla, no se descuenta.</p>', 'comp', 'Ir a Competencia'],
   ];
   const HOWTO_ADMIN = ['Sumar a alguien del equipo', '<ol><li>Entrá a <b>Equipo</b> → <b>Invitar</b>.</li><li>Escribí su email, elegí el rol y una contraseña inicial.</li><li>Compartile el acceso por WhatsApp: al entrar por primera vez va a elegir la suya.</li></ol><p><b>Administrador:</b> todo, incluido el equipo y el plan. <b>Editor:</b> contenido, imágenes, estadísticas e historial.</p>', 'team', 'Ir a Equipo'];
@@ -2820,76 +2834,283 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   // ── Marketing · Links y QR ───────────────────────────────────────────────────────────────────
   // Cada link lleva ?utm_source=<canal>&utm_campaign=<nombre-código>. El sitio guarda esas dos etiquetas en la primera visita
   // de cada sesión (nunca datos personales), y el panel cuenta cuántas visitas y pedidos trajo cada link.
-  const LK_PAGES = [['inicio', 'Inicio', '/'], ['catalogo', 'Catálogo', '/catalogo.html'], ['negocios', 'Para negocios (mayoristas)', '/negocios.html'], ['eventos', 'Todos los eventos', '/eventos.html'], ['comunidad', 'Comunidad (videos)', '/#lifestyle'], ['contacto', 'Contacto', '/#contacto']];
-  const LK_CH = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['tiktok', 'TikTok'], ['newsletter', 'Newsletter / email'], ['qr', 'QR impreso (cartel, packaging)'], ['otro', 'Otro…']];
-  const ml = { loading: false, loaded: false, rows: [], stats: {}, error: null, kind: 'pagina', ref: 'inicio', channel: 'instagram', other: '', name: '', result: null, busy: false, msg: '', showArch: false };
+  // El QR puede ir solo (por defecto), con los colores y el rayo de UP SKY, y dentro de un marco o un banner de la marca.
+  const ML_PAGES = [['inicio', 'Inicio', '/'], ['catalogo', 'Catálogo', '/catalogo.html'], ['negocios', 'Para negocios (mayoristas)', '/negocios.html'], ['eventos', 'Todos los eventos', '/eventos.html'], ['comunidad', 'Comunidad (videos)', '/#lifestyle'], ['contacto', 'Contacto', '/#contacto']];
+  const ML_CH = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['tiktok', 'TikTok'], ['newsletter', 'Newsletter / email'], ['qr', 'QR impreso (cartel, packaging)'], ['otro', 'Otro…']];
+  // [clave, nombre, detalle, ancho, alto]  (los marcos se exportan al doble de tamaño, para imprimir)
+  const ML_DESIGNS = [
+    ['none', 'Sin marco', 'Solo el código QR'],
+    ['label', 'Etiqueta', 'Fondo negro, logo y “ESCANEÁ ME”', 1000, 1280], ['scan', 'Marco de escaneo', 'Esquinas rosas, para pegar', 1000, 1180],
+    ['phone', 'Celular', 'El QR dentro de un celular', 900, 1560], ['bubble', 'Globo', 'Texto grande y QR al lado', 1700, 640],
+    ['wide', 'Banner horizontal', '1200 × 630 · redes y newsletter', 1200, 630], ['square', 'Cuadrado', '1080 × 1080 · posts', 1080, 1080],
+    ['story', 'Historia / vertical', '1080 × 1920 · stories y estados', 1080, 1920], ['a4', 'Cartel A4', '2480 × 3508 · para imprimir', 2480, 3508]];
+  const ML_FRAMES = ['label', 'scan', 'phone', 'bubble'];
+  const ML_COPY = { inicio: ['MÁS ENERGÍA', 'PARA TU DÍA'], catalogo: ['ESCANEÁ', 'Y PEDÍ'], negocios: ['LLEVÁ UP SKY', 'A TU NEGOCIO'], eventos: ['SUMATE AL', 'MOVIMIENTO'], comunidad: ['SUMATE A', 'LA COMUNIDAD'], contacto: ['ESCRIBINOS', 'POR ACÁ'], producto: ['ESCANEÁ', 'Y PEDÍ'], evento: ['SUMATE AL', 'EVENTO'] };
+  const ML_COLORS = { black: '#0a0a0c', magenta: '#d11266' }; // el magenta del QR es el oscuro de la marca: se lee bien sobre blanco
+  const ML_PINK = '#ec1f7a';
+  const ML_BOLT = [[84, 2], [2, 84], [46, 86], [17, 141], [92, 69], [48, 67]], ML_BOLT_W = 94, ML_BOLT_H = 141; // el rayo del logo, en vector
+  const ml = { loading: false, loaded: false, rows: [], stats: {}, error: null, kind: 'pagina', ref: 'inicio', channel: 'instagram', other: '', name: '', result: null, busy: false, msg: '', showArch: false, design: 'none', t1: '', t2: '', sub: '', touched: false, color: 'black', shape: 'square', logo: false };
   const mlSlug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const mlBase = () => (CFG.siteUrl || '').replace(/\/+$/, '');
-  const mlChannelName = k => (LK_CH.find(c => c[0] === k) || [k, k])[1];
+  const mlChannelName = k => (ML_CH.find(c => c[0] === k) || [k, k])[1];
   const mlChannelKey = () => ml.channel === 'otro' ? mlSlug(ml.other).slice(0, 30) : ml.channel;
+  const mlDesignName = k => (ML_DESIGNS.find(d => d[0] === k) || ML_DESIGNS[0])[1];
+  const mlSpec = (o = ml) => ({ design: o.design || 'none', color: o.color || o.qr_color || 'black', shape: o.shape || o.qr_shape || 'square', logo: !!(o.logo ?? o.qr_logo) });
+  const mlRowSpec = r => ({ design: r.design || 'none', color: r.qr_color || 'black', shape: r.qr_shape || 'square', logo: !!r.qr_logo });
+  const mlHasStyle = s => s.color !== 'black' || s.shape !== 'square' || s.logo;
   function mlOptions() { // qué se puede elegir según el tipo
     if (ml.kind === 'producto') return (cache.productos || []).filter(isLive).map(i => ({ v: i.id, l: i.data.nombre || '(sin nombre)', path: `/p/${mlSlug(i.data.nombre).slice(0, 40)}-${i.id}` }));
     if (ml.kind === 'evento') return (cache.eventos || []).filter(isLive).map(i => ({ v: i.id, l: `${i.data.nombre || '(sin nombre)'}${i.data.fecha ? ' · ' + cfd(i.data.fecha) : ''}`, path: `/evento.html#${encodeURIComponent(i.id)}` }));
-    return LK_PAGES.map(([v, l, path]) => ({ v, l, path }));
+    return ML_PAGES.map(([v, l, path]) => ({ v, l, path }));
   }
   const mlDest = () => mlOptions().find(o => o.v === ml.ref) || mlOptions()[0] || null;
   function mlUrl(row) { // arma el link completo: dirección + etiquetas (el # va siempre al final)
     const [path, hash] = String(row.path).split('#');
     return `${mlBase()}${path}?utm_source=${row.channel}&utm_campaign=${row.campaign}${hash ? '#' + hash : ''}`;
   }
-  function mlQr(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q; }
-  function mlSvg(url, px) {
-    const q = mlQr(url), n = q.getModuleCount(), m = 4, size = n + m * 2; let d = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m},${r + m}h1v1h-1z`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"${px ? ` width="${px}" height="${px}"` : ''} shape-rendering="crispEdges" role="img" aria-label="Código QR"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  // Textos por defecto según lo que se comparte; se pisan solos hasta que la persona escribe los suyos.
+  function mlCopyDefaults() {
+    if (ML_FRAMES.includes(ml.design)) return { t1: 'ESCANEÁ ME', t2: '', sub: '' };
+    const d = mlDest(), c = ML_COPY[ml.kind === 'pagina' ? (d ? d.v : 'inicio') : ml.kind] || ['ESCANEÁ', 'Y ENTRÁ'];
+    return { t1: c[0], t2: c[1], sub: ml.kind === 'pagina' || !d ? '' : d.l.slice(0, 100) };
   }
-  function mlPng(url) {
-    const q = mlQr(url), n = q.getModuleCount(), m = 4, size = n + m * 2, k = Math.max(4, Math.floor(1200 / size));
-    const cv = document.createElement('canvas'); cv.width = cv.height = size * k;
-    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + m) * k, (r + m) * k, k, k);
-    return new Promise(res => cv.toBlob(res, 'image/png'));
+  function mlSyncCopy() { if (!ml.touched) { const c = mlCopyDefaults(); ml.t1 = c.t1; ml.t2 = c.t2; ml.sub = c.sub; } }
+
+  // ── Código QR: colores de la marca, forma y rayo de UP SKY en el centro ──
+  // Con logo se usa la corrección de errores más alta (H) y el rayo tapa solo ~5 % del código, así que siempre se lee.
+  function mlQr(url, logo) { const q = qrcode(0, logo ? 'H' : 'M'); q.addData(url); q.make(); return q; }
+  // Los tres cuadrados de las esquinas se dejan siempre nítidos: son lo que los lectores usan para encontrar el código.
+  const mlFinder = (r, c, n) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+  const ML_RR = 0.34;
+  function mlHole(n, logo) { if (!logo) return null; const lg = Math.max(7, 2 * Math.round((n * 0.21 - 1) / 2) + 1), c0 = (n - lg) / 2; return { c0, c1: c0 + lg, lg }; }
+  // Dibuja los módulos (ya sobre fondo blanco) con módulo de `mod` px a partir de (ox, oy), que es la esquina del código con su margen.
+  function mlDrawQr(x, q, ox, oy, mod, spec) {
+    const n = q.getModuleCount(), hole = mlHole(n, spec.logo), col = ML_COLORS[spec.color] || ML_COLORS.black;
+    x.fillStyle = col; x.beginPath();
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!q.isDark(r, c) || (hole && r >= hole.c0 && r < hole.c1 && c >= hole.c0 && c < hole.c1)) continue;
+      const px = ox + (c + 4) * mod, py = oy + (r + 4) * mod;
+      if (spec.shape === 'round' && x.roundRect && !mlFinder(r, c, n)) x.roundRect(px, py, mod, mod, mod * ML_RR); else x.rect(px, py, mod, mod);
+    }
+    x.fill();
+    if (hole) { // el rayo, sobre un recuadro blanco
+      const s = hole.lg * mod, hx = ox + (hole.c0 + 4) * mod, hy = oy + (hole.c0 + 4) * mod;
+      x.fillStyle = '#fff'; x.beginPath(); if (x.roundRect) x.roundRect(hx, hy, s, s, s * 0.18); else x.rect(hx, hy, s, s); x.fill();
+      const bh = s * 0.7, bw = bh * ML_BOLT_W / ML_BOLT_H, bx = hx + (s - bw) / 2, by = hy + (s - bh) / 2, f = bh / ML_BOLT_H;
+      x.fillStyle = ML_PINK; x.beginPath(); ML_BOLT.forEach(([u, v], i) => (i ? x.lineTo : x.moveTo).call(x, bx + u * f, by + v * f)); x.closePath(); x.fill();
+    }
   }
+  const mlBlob = cv => new Promise(res => cv.toBlob(res, 'image/png'));
+  function mlPlain(url, spec, opts = {}) { // solo el QR, con su margen blanco (por defecto, ≥ 1200 px: sirve para imprimir)
+    const q = mlQr(url, spec.logo), n = q.getModuleCount(), tot = n + 8, mod = Math.max(opts.maxW ? 2 : 8, Math.floor((opts.maxW || 1400) / tot));
+    const cv = document.createElement('canvas'); cv.width = cv.height = tot * mod;
+    const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); mlDrawQr(x, q, 0, 0, mod, spec);
+    return cv;
+  }
+  async function mlSvg(url, spec, px) { // vector, para imprenta: mismos colores, forma y rayo
+    const q = mlQr(url, spec.logo), n = q.getModuleCount(), size = n + 8, hole = mlHole(n, spec.logo), col = ML_COLORS[spec.color] || ML_COLORS.black;
+    const rr = ML_RR, a = 1 - 2 * rr; let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (!q.isDark(r, c) || (hole && r >= hole.c0 && r < hole.c1 && c >= hole.c0 && c < hole.c1)) continue;
+      const X = c + 4, Y = r + 4;
+      d += spec.shape === 'round' && !mlFinder(r, c, n)
+        ? `M${X + rr},${Y}h${a}a${rr},${rr} 0 0 1 ${rr},${rr}v${a}a${rr},${rr} 0 0 1 ${-rr},${rr}h${-a}a${rr},${rr} 0 0 1 ${-rr},${-rr}v${-a}a${rr},${rr} 0 0 1 ${rr},${-rr}z`
+        : `M${X},${Y}h1v1h-1z`;
+    }
+    let logo = '';
+    if (hole) {
+      const s = hole.lg, hx = hole.c0 + 4, hy = hole.c0 + 4, bh = s * 0.7, bw = bh * ML_BOLT_W / ML_BOLT_H, bx = hx + (s - bw) / 2, by = hy + (s - bh) / 2, f = bh / ML_BOLT_H;
+      logo = `<rect x="${hx}" y="${hy}" width="${s}" height="${s}" rx="${(s * 0.18).toFixed(2)}" fill="#fff"/><polygon points="${ML_BOLT.map(([u, v]) => `${(bx + u * f).toFixed(2)},${(by + v * f).toFixed(2)}`).join(' ')}" fill="${ML_PINK}"/>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"${px ? ` width="${px}" height="${px}"` : ''} shape-rendering="${spec.shape === 'round' ? 'geometricPrecision' : 'crispEdges'}" role="img" aria-label="Código QR"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="${col}"/>${logo}</svg>`;
+  }
+  let mlLogoP = null;
+  const mlLogo = () => mlLogoP || (mlLogoP = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/upsky-logo.png'; }));
+  // Marcos y banners con la identidad de UP SKY (fondo negro con degradé magenta, logo, titular blanco y rosa y el QR en una tarjeta
+  // blanca, como las portadas para compartir del sitio). tx = { t1, t2, sub }. opts.maxW achica el dibujo para las vistas previas.
+  async function mlRender(url, spec, tx, opts = {}) {
+    if (spec.design === 'none') return mlPlain(url, spec, opts);
+    const d = ML_DESIGNS.find(z => z[0] === spec.design); if (!d || !d[3]) return null;
+    await Promise.all([document.fonts.load('700 100px Oswald'), document.fonts.load('500 30px Manrope'), document.fonts.load('700 30px Manrope')].map(p => p.catch(() => {})));
+    const logo = await mlLogo(), frame = ML_FRAMES.includes(spec.design);
+    const sc = opts.maxW ? Math.min(1, opts.maxW / d[3]) : frame ? 2 : 1;
+    const W = Math.round(d[3] * sc), H = Math.round(d[4] * sc), wide = d[3] > d[4] && !frame, k = frame ? sc : wide ? H / 630 : W / 1080;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    const OSW = "Oswald, Impact, 'Arial Narrow', sans-serif", MAN = "Manrope, system-ui, sans-serif";
+    const t1 = String(tx.t1 || '').toUpperCase(), t2 = String(tx.t2 || '').toUpperCase(), sub = String(tx.sub || '').trim();
+    const q = mlQr(url, spec.logo), n = q.getModuleCount(), tot = n + 8, host = (() => { try { return new URL(url).host; } catch (e) { return ''; } })();
+    const rrect = (a, b, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); };
+    const fit = (txt, maxW, size, weight, fam) => { let s = size; x.font = `${weight} ${s}px ${fam}`; while (x.measureText(txt).width > maxW && s > size * 0.4) { s -= Math.max(1, 2 * k); x.font = `${weight} ${s}px ${fam}`; } return s; };
+    const wrap = (txt, maxW, size, weight, fam, maxLines) => {
+      x.font = `${weight} ${size}px ${fam}`; const words = txt.split(/\s+/).filter(Boolean), lines = []; let cur = '';
+      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+      if (cur) lines.push(cur);
+      if (lines.length > maxLines) { lines.length = maxLines; let l = lines[maxLines - 1]; while (l.length > 1 && x.measureText(l + '…').width > maxW) l = l.slice(0, -1); lines[maxLines - 1] = l + '…'; }
+      return lines;
+    };
+    const cardSide = target => { const mod = Math.max(2, Math.floor(target / tot)); return mod * tot; };
+    const card = (cx, cy, side) => { // tarjeta blanca con el QR y su margen de silencio
+      x.fillStyle = '#fff'; rrect(cx, cy, side, side, side * 0.05); x.fill();
+      mlDrawQr(x, q, Math.round(cx), Math.round(cy), side / tot, spec);
+    };
+    const center = (txt, cxm, y, maxW, F, color, weight = 700, fam = OSW) => { const s = fit(txt, maxW, F, weight, fam); x.font = `${weight} ${s}px ${fam}`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(txt, cxm, y); };
+    const headline = (xp, y0, maxW, F, align) => {
+      x.textAlign = align; x.textBaseline = 'alphabetic';
+      const s1 = fit(t1, maxW, F, 700, OSW); x.fillStyle = '#fff'; x.font = `700 ${s1}px ${OSW}`; x.fillText(t1, xp, y0);
+      const s2 = fit(t2, maxW, F, 700, OSW); x.fillStyle = ML_PINK; x.font = `700 ${s2}px ${OSW}`; x.fillText(t2, xp, y0 + F * 1.06);
+      return y0 + F * 1.06;
+    };
+    const fondo = () => { // fondo de banner: negro con degradé magenta
+      x.fillStyle = '#0a0a0c'; x.fillRect(0, 0, W, H);
+      let g = x.createRadialGradient(W * (wide ? 0.72 : 0.5), H * (wide ? 0.5 : 0.6), 0, W * (wide ? 0.72 : 0.5), H * (wide ? 0.5 : 0.6), Math.max(W, H) * 0.62);
+      g.addColorStop(0, 'rgba(209,18,102,.50)'); g.addColorStop(1, 'rgba(209,18,102,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      g = x.createRadialGradient(0, H, 0, 0, H, Math.max(W, H) * 0.5); g.addColorStop(0, 'rgba(209,18,102,.20)'); g.addColorStop(1, 'rgba(209,18,102,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    };
+    const bolt = (bx, by, bh, color) => { const f = bh / ML_BOLT_H; x.fillStyle = color; x.beginPath(); ML_BOLT.forEach(([u, v], i) => (i ? x.lineTo : x.moveTo).call(x, bx + u * f, by + v * f)); x.closePath(); x.fill(); };
+    const label = t1 || 'ESCANEÁ ME';
+
+    if (spec.design === 'label') { // etiqueta negra con logo, QR y barra rosa
+      x.fillStyle = '#0a0a0c'; rrect(0, 0, W, H, 80 * k); x.fill();
+      if (logo) { const lh = 150 * k; x.drawImage(logo, (W - lh * logo.width / logo.height) / 2, 52 * k, lh * logo.width / logo.height, lh); }
+      const side = cardSide(780 * k), cx = (W - side) / 2, cy = 250 * k; card(cx, cy, side);
+      x.fillStyle = ML_PINK; rrect(cx, cy + side + 40 * k, side, 130 * k, 65 * k); x.fill();
+      center(label, W / 2, cy + side + 40 * k + 92 * k, side - 100 * k, 72 * k, '#fff');
+    } else if (spec.design === 'scan') { // blanco con esquinas rosas de “escaneo”
+      x.fillStyle = '#fff'; rrect(0, 0, W, H, 70 * k); x.fill(); x.strokeStyle = '#e6e6ea'; x.lineWidth = 6 * k; rrect(3 * k, 3 * k, W - 6 * k, H - 6 * k, 68 * k); x.stroke();
+      const side = cardSide(640 * k), cx = (W - side) / 2, cy = 190 * k; card(cx, cy, side);
+      const m = 64 * k, L = 140 * k, x0 = cx - m, y0 = cy - m, x1 = cx + side + m, y1 = cy + side + m;
+      x.strokeStyle = ML_PINK; x.lineWidth = 22 * k; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
+      x.moveTo(x0, y0 + L); x.lineTo(x0, y0); x.lineTo(x0 + L, y0); x.moveTo(x1 - L, y0); x.lineTo(x1, y0); x.lineTo(x1, y0 + L);
+      x.moveTo(x0, y1 - L); x.lineTo(x0, y1); x.lineTo(x0 + L, y1); x.moveTo(x1 - L, y1); x.lineTo(x1, y1); x.lineTo(x1, y1 - L); x.stroke();
+      center(label, W / 2, y1 + 130 * k, W - 160 * k, 96 * k, '#0a0a0c');
+      if (host) center(host, W / 2, H - 56 * k, W - 160 * k, 30 * k, ML_COLORS.magenta, 700, MAN);
+    } else if (spec.design === 'phone') { // celular negro con el QR en pantalla
+      x.fillStyle = '#0a0a0c'; rrect(30 * k, 30 * k, W - 60 * k, H - 60 * k, 130 * k); x.fill();
+      x.fillStyle = '#fff'; rrect(64 * k, 64 * k, W - 128 * k, H - 128 * k, 98 * k); x.fill();
+      x.fillStyle = '#0a0a0c'; rrect((W - 210 * k) / 2, 84 * k, 210 * k, 40 * k, 20 * k); x.fill();
+      bolt((W - 90 * k * ML_BOLT_W / ML_BOLT_H) / 2, 170 * k, 90 * k, ML_PINK);
+      const side = cardSide(600 * k), cx = (W - side) / 2, cy = 310 * k; card(cx, cy, side);
+      x.strokeStyle = '#e6e6ea'; x.lineWidth = 4 * k; rrect(cx, cy, side, side, side * 0.05); x.stroke();
+      x.fillStyle = ML_PINK; rrect(cx, cy + side + 60 * k, side, 124 * k, 62 * k); x.fill();
+      center(label, W / 2, cy + side + 60 * k + 88 * k, side - 90 * k, 70 * k, '#fff');
+      x.fillStyle = '#0a0a0c'; rrect((W - 220 * k) / 2, H - 120 * k, 220 * k, 12 * k, 6 * k); x.fill();
+    } else if (spec.design === 'bubble') { // globo negro con titular y el QR al lado
+      const bw = 1080 * k;
+      x.fillStyle = '#0a0a0c'; rrect(0, 0, bw, H, 90 * k); x.fill();
+      x.beginPath(); x.moveTo(bw - 2 * k, H / 2 - 80 * k); x.lineTo(bw + 100 * k, H / 2); x.lineTo(bw - 2 * k, H / 2 + 80 * k); x.closePath(); x.fill();
+      const words = label.split(/\s+/), l1 = words.length > 1 ? words[0] : label, l2 = words.length > 1 ? words.slice(1).join(' ') : '';
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      const s1 = fit(l1, bw - 160 * k, 150 * k, 700, OSW); x.fillStyle = '#fff'; x.font = `700 ${s1}px ${OSW}`; x.fillText(l1, 80 * k, 215 * k);
+      if (l2) { const s2 = fit(l2, bw - 160 * k, 150 * k, 700, OSW); x.fillStyle = ML_PINK; x.font = `700 ${s2}px ${OSW}`; x.fillText(l2, 80 * k, 215 * k + 150 * 1.02 * k); }
+      if (logo) { const lh = 120 * k; x.drawImage(logo, 80 * k, H - lh - 56 * k, lh * logo.width / logo.height, lh); }
+      const side = cardSide(560 * k); card(W - side - 4 * k, (H - side) / 2, side);
+    } else if (wide) { // banner horizontal
+      fondo();
+      const m = 64 * k, side = cardSide(400 * k), cx = W - m - side, cy = (H - side) / 2 - 14 * k, lh = 150 * k;
+      if (logo) x.drawImage(logo, m, 38 * k, lh * logo.width / logo.height, lh);
+      const maxW = cx - m * 2, y2 = headline(m, 360 * k, maxW, 86 * k, 'left');
+      if (sub) { const fs = 28 * k; x.fillStyle = '#d6d6dc'; x.textAlign = 'left'; wrap(sub, maxW, fs, 500, MAN, 2).forEach((l, i) => { x.font = `500 ${fs}px ${MAN}`; x.fillText(l, m, y2 + 58 * k + i * fs * 1.3); }); }
+      if (host) { x.font = `700 ${26 * k}px ${MAN}`; x.fillStyle = '#ff8fc2'; x.textAlign = 'left'; x.fillText(host, m, H - 46 * k); }
+      card(cx, cy, side);
+      x.font = `500 ${22 * k}px ${MAN}`; x.fillStyle = '#b9b9c2'; x.textAlign = 'center'; x.fillText('Escaneá con la cámara del celular', cx + side / 2, cy + side + 40 * k);
+    } else { // cuadrado, historia y cartel A4
+      fondo();
+      const P = { square: { L: 110, F: 78, Q: 400, S: 30 }, story: { L: 230, F: 128, Q: 660, S: 44 }, a4: { L: 200, F: 120, Q: 600, S: 40 } }[spec.design];
+      const side = cardSide(P.Q * k), sideU = side / k, subLines = sub ? wrap(sub, 940 * k, P.S * k, 500, MAN, 2) : [];
+      const subH = subLines.length ? 20 + subLines.length * P.S * 1.3 : 0;
+      const total = P.L + 46 + P.F * 2.12 + subH + 44 + sideU + 34 + 30 + 40 + 34, hu = H / k;
+      let y = Math.max(28, (hu - total) / 2);
+      if (logo) { const lh = P.L * k; x.drawImage(logo, (W - lh * logo.width / logo.height) / 2, y * k, lh * logo.width / logo.height, lh); }
+      y += P.L + 46;
+      const yEnd = headline(W / 2, (y + P.F * 0.86) * k, 940 * k, P.F * k, 'center') / k;
+      y = yEnd + P.F * 0.2;
+      if (subLines.length) { x.fillStyle = '#d6d6dc'; x.textAlign = 'center'; subLines.forEach((l, i) => { x.font = `500 ${P.S * k}px ${MAN}`; x.fillText(l, W / 2, (y + 20 + (i + 1) * P.S * 1.3 - P.S * 0.3) * k); }); y += subH; }
+      y += 44; card((W - side) / 2, y * k, side); y += sideU + 34;
+      x.font = `500 ${24 * k * (P.S / 30)}px ${MAN}`; x.fillStyle = '#b9b9c2'; x.textAlign = 'center'; x.fillText('Escaneá con la cámara del celular', W / 2, (y + 24) * k);
+      if (host) { x.font = `700 ${32 * k * (P.S / 30)}px ${MAN}`; x.fillStyle = '#ff8fc2'; x.fillText(host, W / 2, (y + 30 + 40 + 26) * k); }
+    }
+    return cv;
+  }
+  const mlRenderBlob = async (url, spec, tx) => mlBlob(await mlRender(url, spec, tx));
   function mlSave(blob, name) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   async function mlCopy(text) { try { await navigator.clipboard.writeText(text); toast('Link copiado'); } catch (e) { toast('No se pudo copiar; seleccionalo a mano.', true); } }
   const mlDestLabel = r => r.kind === 'producto' ? 'Producto' : r.kind === 'evento' ? 'Evento' : 'Sección';
+  const mlTx = r => ({ t1: r.title1 || '', t2: r.title2 || '', sub: r.subtitle || '' });
+  const mlFile = (r, what) => `${what}-${mlSlug(r.name) || 'link'}`;
+  async function mlDownload(r, spec, tx, only) { // only: 'qr' (solo el QR en PNG) o 'svg'; si no, el diseño elegido
+    const url = mlUrl(r), plain = { ...spec, design: 'none' };
+    if (only === 'svg') return mlSave(new Blob([await mlSvg(url, plain, 1024)], { type: 'image/svg+xml' }), `${mlFile(r, 'qr')}.svg`);
+    if (only === 'qr' || spec.design === 'none') return mlSave(await mlRenderBlob(url, plain, tx), `${mlFile(r, 'qr')}.png`);
+    mlSave(await mlRenderBlob(url, spec, tx), `${mlFile(r, (ML_FRAMES.includes(spec.design) ? 'marco-' : 'banner-') + spec.design)}.png`);
+  }
+  const chipDesign = (attr, on, d) => `<button type="button" ${attr}="${d[0]}" aria-pressed="${on}"><span>${d[1]}</span><small>${d[2]}</small></button>`;
+  // Estilo del QR (color de la marca, forma y rayo en el centro). p = prefijo de los atributos ('ml' en el formulario, 'qd' en la ventana).
+  function mlStyleHtml(p, st) {
+    const g = (title, key, opts) => `<div class="ml-og"><span>${title}</span><div class="ml-chips" role="group" aria-label="${title}">${opts.map(([v, l]) => `<button type="button" data-${p}-${key}="${v}" aria-pressed="${String(st[key]) === String(v)}">${l}</button>`).join('')}</div></div>`;
+    return `<div class="ml-opts">${g('Color', 'color', [['black', 'Negro'], ['magenta', 'Magenta UP SKY']])}${g('Forma', 'shape', [['square', 'Cuadrada'], ['round', 'Redondeada']])}${g('Logo en el centro', 'logo', [[false, 'Sin logo'], [true, 'Rayo de UP SKY']])}</div>`;
+  }
 
   async function loadLinks() {
     ml.loading = true; renderLinks();
     try {
       const [a, b] = await Promise.all([sb.from('marketing_links').select('*').order('created_at', { ascending: false }).limit(200), sb.rpc('links_stats', { p_days: 365 })]);
       ml.error = a.error ? a.error.message : null; ml.rows = a.data || [];
-      ml.stats = {}; ((b && !b.error && b.data) || []).forEach(x => { ml.stats[x.campaign] = x; });
+      ml.stats = {}; ((b && !b.error && b.data) || []).forEach(z => { ml.stats[z.campaign] = z; });
     } catch (e) { ml.error = e.message || String(e); }
     ml.loading = false; ml.loaded = true; renderLinks();
+  }
+  let mlPrevTok = 0;
+  const mlPaint = (host, cv, label) => { if (!host || !cv) return; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', label); host.replaceChildren(cv); };
+  async function mlDrawPreview() { // vista previa mientras se arma el link
+    const host = $('#ml-prev'); if (!host) return;
+    const d = mlDest(); if (!d) return;
+    const tok = ++mlPrevTok, path = d.path.split('#')[0];
+    const cv = await mlRender(`${mlBase()}${path}?utm_source=${mlChannelKey() || 'canal'}&utm_campaign=vista-previa`, mlSpec(), { t1: ml.t1, t2: ml.t2, sub: ml.sub }, { maxW: ml.design === 'none' ? 220 : 560 });
+    if (tok === mlPrevTok) mlPaint(host, cv, 'Vista previa del código QR');
+  }
+  async function mlDrawResult() {
+    const host = $('#ml-resbn'); if (!host || !ml.result) return;
+    const sp = mlRowSpec(ml.result);
+    mlPaint(host, await mlRender(mlUrl(ml.result), sp, mlTx(ml.result), { maxW: sp.design === 'none' ? 220 : 520 }), 'Código QR');
   }
   function renderLinks() {
     const el = $('#linksview'); if (!el) return;
     el.className = 'ml' + (ml.loading ? ' loading' : '');
     const opts = mlOptions(), dest = mlDest(), chip = (attr, key, label, on) => `<button type="button" ${attr}="${key}" aria-pressed="${on}">${label}</button>`;
     const shown = ml.rows.filter(r => ml.showArch || !r.archived), nArch = ml.rows.filter(r => r.archived).length;
-    const stat = r => { const x = ml.stats[r.campaign]; return x && x.visits ? `<b>${nf.format(x.visits)}</b> ${x.visits === 1 ? 'visita' : 'visitas'} · <b>${Math.round(x.acted / x.visits * 100)}%</b> pidieron o agregaron al carrito` : 'Todavía sin visitas'; };
-    const res = ml.result ? (() => { const u = mlUrl(ml.result); return `<section class="ml-card ml-res" aria-live="polite"><div class="ml-qr">${mlSvg(u)}</div><div>
-        <h2>¡Listo! Tu link y tu QR</h2><p class="sub" style="margin-bottom:.2rem">${esc(ml.result.name)} · ya quedó guardado abajo</p>
-        <div class="ml-url"><input type="text" readonly value="${esc(u)}" aria-label="Link para compartir" data-ml-select><button type="button" class="primary" data-ml-copy="${ml.result.id}">Copiar link</button></div>
-        <div class="ml-acts"><button type="button" class="secondary" data-ml-png="${ml.result.id}">Descargar PNG</button><button type="button" class="secondary" data-ml-svg="${ml.result.id}">Descargar SVG</button></div>
+    const stat = r => { const z = ml.stats[r.campaign]; return z && z.visits ? `<b>${nf.format(z.visits)}</b> ${z.visits === 1 ? 'visita' : 'visitas'} · <b>${Math.round(z.acted / z.visits * 100)}%</b> pidieron o agregaron al carrito` : 'Todavía sin visitas'; };
+    const res = ml.result ? (() => {
+      const u = mlUrl(ml.result), sp = mlRowSpec(ml.result), bn = sp.design !== 'none', fr = ML_FRAMES.includes(sp.design), id = ml.result.id;
+      return `<section class="ml-card ml-res${bn ? ' ml-resbn' : ''}" aria-live="polite"><div class="${bn ? 'ml-bnbox' : 'ml-qr'}" id="ml-resbn"></div><div>
+        <h2>¡Listo! Tu link y tu ${bn ? (fr ? 'marco' : 'banner') : 'QR'}</h2><p class="sub" style="margin-bottom:.2rem">${esc(ml.result.name)} · ya quedó guardado abajo</p>
+        <div class="ml-url"><input type="text" readonly value="${esc(u)}" aria-label="Link para compartir" data-ml-select><button type="button" class="primary" data-ml-copy="${id}">Copiar link</button></div>
+        <div class="ml-acts">${bn ? `<button type="button" class="primary" data-ml-bn="${id}">Descargar ${fr ? 'marco' : 'banner'} (PNG)</button><button type="button" class="secondary" data-ml-png="${id}">Solo el QR (PNG)</button>` : `<button type="button" class="primary" data-ml-png="${id}">Descargar PNG</button>`}<button type="button" class="secondary" data-ml-svg="${id}">QR en SVG (imprenta)</button></div>
         <p class="sx-note" style="margin-top:.8rem">Cuando alguien entre por este link o escanee el QR, vas a ver las visitas y los pedidos en “Tus links”.</p></div></section>`; })() : '';
+    const tfield = ML_FRAMES.includes(ml.design)
+      ? `<div class="ml-texts"><label class="ml-wide">Texto del marco <input type="text" id="ml-t1" maxlength="40" value="${esc(ml.t1)}"></label></div>`
+      : ml.design === 'none' ? '' : `<div class="ml-texts"><label>Título, línea 1 <input type="text" id="ml-t1" maxlength="40" value="${esc(ml.t1)}"></label><label>Título, línea 2 (en rosa) <input type="text" id="ml-t2" maxlength="40" value="${esc(ml.t2)}"></label><label class="ml-wide">Texto chico (opcional) <input type="text" id="ml-sub" maxlength="100" value="${esc(ml.sub)}"></label></div>`;
     el.innerHTML = `
       <header class="admin-top"><span class="top-label">MARKETING</span><h1>Links y QR</h1><p>Generá un link o un QR para compartir una sección, un producto o un evento. Cada uno queda guardado y cuenta cuántas visitas y pedidos trae.</p></header>
-      <section class="ml-card"><h2>Nuevo link</h2><p class="sub">Tres pasos y listo.</p>
+      <section class="ml-card"><h2>Nuevo link</h2><p class="sub">Elegí qué compartir y dónde. El estilo y el marco del QR son opcionales: por defecto sale un QR simple.</p>
         <div class="ml-step"><b id="ml-s1">1. ¿Qué querés compartir?</b>
           <div class="ml-chips" role="group" aria-labelledby="ml-s1">${[['pagina', 'Una sección del sitio'], ['producto', 'Un producto'], ['evento', 'Un evento']].map(([k, l]) => chip('data-ml-kind', k, l, ml.kind === k)).join('')}</div>
           ${opts.length ? `<select id="ml-ref" aria-label="Elegí cuál">${opts.map(o => `<option value="${esc(o.v)}" ${dest && o.v === dest.v ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>` : `<p class="sx-note">${ml.kind === 'producto' ? 'No hay productos visibles todavía.' : 'No hay eventos visibles todavía.'}</p>`}
         </div>
         <div class="ml-step"><b id="ml-s2">2. ¿Dónde lo vas a compartir?</b>
-          <div class="ml-chips" role="group" aria-labelledby="ml-s2">${LK_CH.map(([k, l]) => chip('data-ml-ch', k, l, ml.channel === k)).join('')}</div>
+          <div class="ml-chips" role="group" aria-labelledby="ml-s2">${ML_CH.map(([k, l]) => chip('data-ml-ch', k, l, ml.channel === k)).join('')}</div>
           ${ml.channel === 'otro' ? '<input type="text" id="ml-other" maxlength="30" placeholder="Por ejemplo: Revista, Flyer, Radio" aria-label="Nombre del canal" value="' + esc(ml.other) + '">' : ''}
         </div>
         <div class="ml-step"><label for="ml-name"><b>3. Nombre para reconocerlo</b> (opcional)</label>
           <input type="text" id="ml-name" maxlength="80" placeholder="${esc(mlAutoName() || 'Se arma solo')}" value="${esc(ml.name)}"></div>
+        <div class="ml-step"><b>4. Estilo del QR</b>${mlStyleHtml('ml', { color: ml.color, shape: ml.shape, logo: ml.logo })}
+          <p class="sx-note">Con logo el código usa la máxima corrección de errores, así que se lee igual. El magenta es el de la marca.</p></div>
+        <div class="ml-step"><b id="ml-s5">5. Marco o banner</b>
+          <div class="ml-chips ml-designs" role="group" aria-labelledby="ml-s5">${ML_DESIGNS.map(d => chipDesign('data-ml-design', ml.design === d[0], d)).join('')}</div>
+          ${tfield}</div>
+        <div class="ml-step"><p class="sx-note" style="margin:0">Vista previa (el QR final lleva su código propio):</p><div class="ml-bnbox" id="ml-prev"></div></div>
         ${ml.msg ? `<p role="alert" style="color:#b91c1c">${esc(ml.msg)}</p>` : ''}
         <button type="button" class="primary" data-ml-create ${ml.busy || !dest ? 'disabled' : ''}>${ml.busy ? 'Creando…' : 'Crear link y QR'}</button>
       </section>
@@ -2897,12 +3118,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       <section class="ml-card"><h2>Tus links</h2><p class="sub">Las visitas se cuentan desde que se crea cada link.</p>
         ${ml.error ? `<p role="alert" style="color:#b91c1c">No se pudieron cargar: ${esc(ml.error)}</p>` : ''}
         ${shown.length ? shown.map(r => `<div class="ml-row${r.archived ? ' arch' : ''}"><div>
-            <h3>${esc(r.name)}</h3><div class="ml-meta"><span class="ml-pill">${esc(mlChannelName(r.channel))}</span>${mlDestLabel(r)} · creado ${esc(ago(r.created_at))}${r.archived ? ' · archivado' : ''}</div>
+            <h3>${esc(r.name)}</h3><div class="ml-meta"><span class="ml-pill">${esc(mlChannelName(r.channel))}</span>${r.design && r.design !== 'none' ? `<span class="ml-pill alt">${esc(mlDesignName(r.design))}</span>` : ''}${mlHasStyle(mlRowSpec(r)) ? '<span class="ml-pill alt">QR de marca</span>' : ''}${mlDestLabel(r)} · creado ${esc(ago(r.created_at))}${r.archived ? ' · archivado' : ''}</div>
             <div class="ml-stat">${stat(r)}</div></div>
-          <div class="ml-small"><button type="button" class="secondary" data-ml-copy="${r.id}">Copiar link</button><button type="button" class="secondary" data-ml-qr="${r.id}">Ver QR</button><button type="button" class="secondary" data-ml-arch="${r.id}">${r.archived ? 'Restaurar' : 'Archivar'}</button><button type="button" class="secondary" data-ml-del="${r.id}">Eliminar</button></div></div>`).join('')
+          <div class="ml-small"><button type="button" class="secondary" data-ml-copy="${r.id}">Copiar link</button><button type="button" class="secondary" data-ml-qr="${r.id}">Ver QR y diseño</button><button type="button" class="secondary" data-ml-arch="${r.id}">${r.archived ? 'Restaurar' : 'Archivar'}</button><button type="button" class="secondary" data-ml-del="${r.id}">Eliminar</button></div></div>`).join('')
           : `<p class="sx-note">${ml.loaded ? 'Todavía no creaste ningún link. Armá el primero arriba.' : ''}</p>`}
         ${nArch ? `<button type="button" class="sx-link" data-ml-showarch style="margin-top:.8rem">${ml.showArch ? 'Ocultar archivados' : `Ver archivados (${nArch})`}</button>` : ''}
       </section>`;
+    mlDrawPreview();
+    if (ml.result) mlDrawResult();
   }
   function mlAutoName() { const d = mlDest(); return d ? `${d.l} · ${mlChannelName(ml.channel === 'otro' ? (ml.other || 'Otro') : ml.channel)}`.slice(0, 80) : ''; }
   async function mlCreate() {
@@ -2910,12 +3133,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (!d) return;
     if (!ch) { ml.msg = 'Escribí el nombre del canal (por ejemplo: Revista).'; return renderLinks(); }
     ml.busy = true; ml.msg = ''; renderLinks();
-    const name = (ml.name.trim() || mlAutoName()).slice(0, 80);
+    const name = (ml.name.trim() || mlAutoName()).slice(0, 80), dsg = ml.design !== 'none', fr = ML_FRAMES.includes(ml.design);
     let data = null, error = null;
     for (let tries = 0; tries < 3; tries++) { // el código al final del nombre es al azar; si justo se repite, se prueba otro
       const code = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
       const campaign = `${mlSlug(name).slice(0, 26).replace(/-$/, '') || 'link'}-${code}`;
-      ({ data, error } = await sb.from('marketing_links').insert({ name, kind: ml.kind, ref: ml.kind === 'pagina' ? d.v : String(d.v), path: d.path, channel: ch, campaign }).select().single());
+      ({ data, error } = await sb.from('marketing_links').insert({ name, kind: ml.kind, ref: ml.kind === 'pagina' ? d.v : String(d.v), path: d.path, channel: ch, campaign, design: ml.design,
+        title1: dsg ? ml.t1.trim() || null : null, title2: dsg && !fr ? ml.t2.trim() || null : null, subtitle: dsg && !fr ? ml.sub.trim() || null : null,
+        qr_color: ml.color, qr_shape: ml.shape, qr_logo: ml.logo }).select().single());
       if (!error || !/duplicate|unique/i.test(error.message || '')) break;
     }
     ml.busy = false;
@@ -2924,44 +3149,90 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#linksview .ml-res')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   const mlRow = id => ml.rows.find(r => r.id === id) || (ml.result && ml.result.id === id ? ml.result : null);
-  let qrCurrent = null;
-  function mlOpenQr(r) {
-    qrCurrent = r; const u = mlUrl(r);
-    $('#qr-title').textContent = r.name; $('#qr-box').innerHTML = mlSvg(u); $('#qr-url').textContent = u; $('#qr-dialog').showModal();
+
+  // Ventana de un link guardado: ver el QR, cambiarle el estilo y el marco, y descargarlo
+  let qd = null; // { row, design, color, shape, logo, t1, t2, sub, dirty }
+  const qdSpec = () => ({ design: qd.design, color: qd.color, shape: qd.shape, logo: qd.logo });
+  function mlDlgPaint() {
+    const r = qd.row, u = mlUrl(r), fr = ML_FRAMES.includes(qd.design);
+    $('#qr-title').textContent = r.name; $('#qr-url').textContent = u;
+    $('#qr-style').innerHTML = mlStyleHtml('qd', qd);
+    $('#qr-designs').innerHTML = ML_DESIGNS.map(d => chipDesign('data-qd-design', qd.design === d[0], d)).join('');
+    $('#qr-texts').hidden = qd.design === 'none'; $('#qd-t2-l').hidden = fr; $('#qd-sub-l').hidden = fr;
+    $('#qd-t1').value = qd.t1; $('#qd-t2').value = qd.t2; $('#qd-sub').value = qd.sub;
+    $('#qr-png').textContent = qd.design === 'none' ? 'Descargar PNG' : `Descargar ${fr ? 'marco' : 'banner'} (PNG)`;
+    $('#qr-qonly').hidden = qd.design === 'none'; $('#qr-save').hidden = !qd.dirty;
+    mlDlgPreview();
   }
+  async function mlDlgPreview() {
+    const tok = ++mlPrevTok, cv = await mlRender(mlUrl(qd.row), qdSpec(), { t1: qd.t1, t2: qd.t2, sub: qd.sub }, { maxW: qd.design === 'none' ? 300 : 520 });
+    if (tok === mlPrevTok) mlPaint($('#qr-box'), cv, 'Código QR');
+  }
+  function mlOpenQr(r) {
+    const sp = mlRowSpec(r), c = ML_FRAMES.includes(sp.design) ? ['ESCANEÁ ME', ''] : ML_COPY[r.kind === 'pagina' ? r.ref : r.kind] || ['ESCANEÁ', 'Y ENTRÁ'];
+    qd = { row: r, ...sp, t1: r.title1 || c[0], t2: r.title2 || c[1], sub: r.subtitle || '', dirty: false };
+    $('#qr-dialog').showModal(); mlDlgPaint();
+  }
+  const mlOptVal = (v) => v === 'true' ? true : v === 'false' ? false : v;
   $('#linksview').addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.mlKind) { ml.kind = t.dataset.mlKind; ml.ref = (mlOptions()[0] || {}).v; return renderLinks(); }
-    if (t.dataset.mlCh) { ml.channel = t.dataset.mlCh; renderLinks(); return $('#ml-other')?.focus(); }
-    if ('mlCreate' in t.dataset) return mlCreate();
-    if ('mlShowarch' in t.dataset) { ml.showArch = !ml.showArch; return renderLinks(); }
-    const r = mlRow(t.dataset.mlCopy || t.dataset.mlQr || t.dataset.mlArch || t.dataset.mlDel || t.dataset.mlPng || t.dataset.mlSvg); if (!r) return;
-    if (t.dataset.mlCopy) return mlCopy(mlUrl(r));
-    if (t.dataset.mlQr) return mlOpenQr(r);
-    if (t.dataset.mlPng) return mlSave(await mlPng(mlUrl(r)), `qr-${mlSlug(r.name) || 'link'}.png`);
-    if (t.dataset.mlSvg) return mlSave(new Blob([mlSvg(mlUrl(r), 1024)], { type: 'image/svg+xml' }), `qr-${mlSlug(r.name) || 'link'}.svg`);
-    if (t.dataset.mlArch) {
+    const D = t.dataset;
+    if (D.mlKind) { ml.kind = D.mlKind; ml.ref = (mlOptions()[0] || {}).v; mlSyncCopy(); return renderLinks(); }
+    if (D.mlCh) { ml.channel = D.mlCh; renderLinks(); return $('#ml-other')?.focus(); }
+    if (D.mlDesign) { ml.design = D.mlDesign; mlSyncCopy(); return renderLinks(); }
+    for (const k of ['color', 'shape', 'logo']) { const v = D['ml' + k[0].toUpperCase() + k.slice(1)]; if (v !== undefined) { ml[k] = mlOptVal(v); return renderLinks(); } }
+    if ('mlCreate' in D) return mlCreate();
+    if ('mlShowarch' in D) { ml.showArch = !ml.showArch; return renderLinks(); }
+    const r = mlRow(D.mlCopy || D.mlQr || D.mlArch || D.mlDel || D.mlPng || D.mlSvg || D.mlBn); if (!r) return;
+    if (D.mlCopy) return mlCopy(mlUrl(r));
+    if (D.mlQr) return mlOpenQr(r);
+    if (D.mlPng) return mlDownload(r, mlRowSpec(r), null, 'qr');
+    if (D.mlSvg) return mlDownload(r, mlRowSpec(r), null, 'svg');
+    if (D.mlBn) return mlDownload(r, mlRowSpec(r), mlTx(r));
+    if (D.mlArch) {
       const { error } = await sb.from('marketing_links').update({ archived: !r.archived }).eq('id', r.id);
       if (error) return toast('No se pudo cambiar: ' + error.message, true);
       r.archived = !r.archived; return renderLinks();
     }
-    if (t.dataset.mlDel) {
+    if (D.mlDel) {
       if (!(await askConfirm({ title: '¿Eliminar este link?', text: 'El link y el QR que ya compartiste van a seguir funcionando, pero dejás de ver sus visitas acá. Si solo querés ordenarlo, mejor archivalo.', ok: 'Eliminar' }))) return;
       const { error } = await sb.from('marketing_links').delete().eq('id', r.id);
       if (error) return toast('No se pudo eliminar: ' + error.message, true);
-      ml.rows = ml.rows.filter(x => x.id !== r.id); if (ml.result && ml.result.id === r.id) ml.result = null; renderLinks();
+      ml.rows = ml.rows.filter(z => z.id !== r.id); if (ml.result && ml.result.id === r.id) ml.result = null; renderLinks();
     }
   });
-  $('#linksview').addEventListener('change', e => { if (e.target.id === 'ml-ref') ml.ref = e.target.value; });
+  $('#linksview').addEventListener('change', e => { if (e.target.id === 'ml-ref') { ml.ref = e.target.value; mlSyncCopy(); renderLinks(); } });
+  let mlPrevT = null;
   $('#linksview').addEventListener('input', e => {
-    if (e.target.id === 'ml-name') ml.name = e.target.value;
-    if (e.target.id === 'ml-other') { ml.other = e.target.value; const n = $('#ml-name'); if (n && !ml.name) n.placeholder = mlAutoName(); }
+    const id = e.target.id;
+    if (id === 'ml-name') ml.name = e.target.value;
+    if (id === 'ml-other') { ml.other = e.target.value; const n = $('#ml-name'); if (n && !ml.name) n.placeholder = mlAutoName(); }
+    if (id === 'ml-t1' || id === 'ml-t2' || id === 'ml-sub') { ml[id.slice(3)] = e.target.value; ml.touched = true; clearTimeout(mlPrevT); mlPrevT = setTimeout(mlDrawPreview, 120); }
   });
   $('#linksview').addEventListener('focusin', e => { if (e.target.matches('[data-ml-select]')) e.target.select(); });
+  // ventana del QR
+  $('#qr-dialog').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t || !qd) return; const D = t.dataset;
+    if (D.qdDesign) { qd.design = D.qdDesign; qd.dirty = true; return mlDlgPaint(); }
+    for (const k of ['color', 'shape', 'logo']) { const v = D['qd' + k[0].toUpperCase() + k.slice(1)]; if (v !== undefined) { qd[k] = mlOptVal(v); qd.dirty = true; return mlDlgPaint(); } }
+  });
+  $('#qr-dialog').addEventListener('input', e => {
+    if (!qd || !/^qd-(t1|t2|sub)$/.test(e.target.id)) return;
+    qd[e.target.id.slice(3)] = e.target.value; qd.dirty = true; $('#qr-save').hidden = false; clearTimeout(mlPrevT); mlPrevT = setTimeout(mlDlgPreview, 120);
+  });
   $('#qr-close').addEventListener('click', () => $('#qr-dialog').close());
-  $('#qr-copy').addEventListener('click', () => qrCurrent && mlCopy(mlUrl(qrCurrent)));
-  $('#qr-png').addEventListener('click', async () => qrCurrent && mlSave(await mlPng(mlUrl(qrCurrent)), `qr-${mlSlug(qrCurrent.name) || 'link'}.png`));
-  $('#qr-svg').addEventListener('click', () => qrCurrent && mlSave(new Blob([mlSvg(mlUrl(qrCurrent), 1024)], { type: 'image/svg+xml' }), `qr-${mlSlug(qrCurrent.name) || 'link'}.svg`));
+  $('#qr-copy').addEventListener('click', () => qd && mlCopy(mlUrl(qd.row)));
+  $('#qr-png').addEventListener('click', () => qd && mlDownload(qd.row, qdSpec(), { t1: qd.t1, t2: qd.t2, sub: qd.sub }));
+  $('#qr-qonly').addEventListener('click', () => qd && mlDownload(qd.row, qdSpec(), null, 'qr'));
+  $('#qr-svg').addEventListener('click', () => qd && mlDownload(qd.row, qdSpec(), null, 'svg'));
+  $('#qr-save').addEventListener('click', async () => {
+    if (!qd) return; const dsg = qd.design !== 'none', fr = ML_FRAMES.includes(qd.design);
+    const patch = { design: qd.design, qr_color: qd.color, qr_shape: qd.shape, qr_logo: qd.logo, title1: dsg ? qd.t1.trim() || null : null, title2: dsg && !fr ? qd.t2.trim() || null : null, subtitle: dsg && !fr ? qd.sub.trim() || null : null };
+    const { error } = await sb.from('marketing_links').update(patch).eq('id', qd.row.id);
+    if (error) return toast('No se pudo guardar el diseño: ' + error.message, true);
+    Object.assign(qd.row, patch); if (ml.result && ml.result.id === qd.row.id) Object.assign(ml.result, patch);
+    qd.dirty = false; $('#qr-save').hidden = true; toast('Diseño guardado'); renderLinks();
+  });
 
   // Errores de JavaScript del panel → se registran para que el soporte se entere antes que el cliente
   const errSeen = new Set(); let errSent = 0;

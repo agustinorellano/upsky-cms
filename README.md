@@ -115,3 +115,12 @@ Genera links (y su QR) para compartir una sección, un producto o un evento en I
 - QR generado en el navegador con `vendor/qrcode-generator-1.4.4.js` (MIT, copia local). Se descarga en PNG o SVG.
 - Requiere la versión del sitio que registra `utm_campaign` (rama `analytics-campana`); hasta entonces los links funcionan pero no suman visitas.
 - Pruebas: `NODE_PATH=<playwright>:<jsqr> node tests/panel-links.test.mjs` (`jsqr` solo se usa para comprobar que el QR descargado se lee y apunta al link correcto).
+
+### Estilo del QR, marcos y banners (migraciones `017`)
+
+- **Estilo de marca:** el QR puede ser negro o magenta de UP SKY (`#d11266`, el oscuro de la marca, que se lee bien sobre blanco), con módulos cuadrados o redondeados (los tres cuadrados de las esquinas quedan siempre nítidos) y el rayo del logo en el centro. Con logo se usa la corrección de errores más alta (H) y el rayo tapa ~5 % del código. El rayo está dibujado en vector (`ML_BOLT`), así que sale perfecto a cualquier tamaño.
+- **Marcos para imprimir** (PNG al doble de tamaño, con fondo transparente fuera del marco): Etiqueta, Marco de escaneo, Celular y Globo. **Banners:** horizontal 1200×630, cuadrado, historia 1080×1920 y cartel A4 2480×3508, con la identidad de las portadas para compartir del sitio.
+- **Salidas:** PNG del QR (≥ 1200 px), PNG del marco o banner, y **SVG vectorial del QR** (con color, forma y rayo) para imprenta. Por defecto: sin marco, negro, cuadrado y sin logo.
+- Cada link guarda su estilo, marco y textos (tabla `marketing_links`); se pueden cambiar después desde “Ver QR y diseño”.
+- Assets: `assets/upsky-logo.png` (logo completo, para los fondos oscuros) y `vendor/qrcode-generator-1.4.4.js` (MIT).
+- Las pruebas decodifican los QR descargados (PNG y SVG) con `jsqr` para comprobar que, con cualquier combinación de estilo y marco, se leen y apuntan al link correcto. Antes de una impresión grande conviene escanear una prueba impresa con un celular.
