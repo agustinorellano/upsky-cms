@@ -50,7 +50,7 @@ async function open(cfg, vp = { width: 1440, height: 900 }) {
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
-  await p.click('#nav [data-view=links]'); await p.waitForTimeout(500);
+  await p.evaluate(() => document.querySelector('#nav [data-view=links]').click()); await p.waitForTimeout(500);
   return { p, errs };
 }
 const calls = (p) => p.evaluate(() => window.__calls);

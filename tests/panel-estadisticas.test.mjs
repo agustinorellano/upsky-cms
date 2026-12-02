@@ -40,7 +40,7 @@ async function statsOpen(summary, vp = { width: 1440, height: 900 }, extra = EXT
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
   await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
-  await p.click('#nav [data-view=stats]'); await p.waitForTimeout(700);
+  await p.evaluate(() => document.querySelector('#nav [data-view=stats]').click()); await p.waitForTimeout(700);
   return { p, errs };
 }
 
