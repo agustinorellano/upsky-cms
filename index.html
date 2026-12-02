@@ -577,6 +577,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .pg-ico{display:grid;place-items:center;width:132px;height:132px;border-radius:32px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);color:#ff8fc2;transform:rotate(3deg);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .pg-ico svg{width:58px;height:58px;stroke-width:1.6}
 @media (max-width:860px){.pg-ico{width:84px;height:84px;border-radius:22px;justify-self:start;order:-1;margin-bottom:.2rem}.pg-ico svg{width:38px;height:38px}}
+/* Portadas más compactas y con el ícono pegado al texto (en escritorio) */
+@media (min-width:861px){
+.ml-hero{padding:1.25rem 1.7rem}.ml-hero h1{font-size:2.25rem}.ml-hero h1::after{margin-top:.4rem}.ml-hero p{margin-bottom:.85rem}
+.ml-kpis{gap:.55rem}.ml-kpis div{padding:.45rem .8rem;min-width:6.4rem;border-radius:14px}.ml-kpis b{font-size:1.4rem}.ml-kpis span{font-size:.72rem}
+.pg-hero{grid-template-columns:auto minmax(0,1fr);gap:1.5rem;align-items:center}
+.pg-hero .pg-ico{order:-1;width:100px;height:100px;border-radius:26px;transform:rotate(-3deg)}.pg-hero .pg-ico svg{width:44px;height:44px}
+.sx-lead{margin-top:.75rem!important}
+}
 .ml-card .sx-note,.ml-step .sx-note{text-align:left}
 .ml-designs button{display:grid;gap:.1rem;text-align:left;border-radius:14px;padding:.55rem .9rem}.ml-designs small{font-weight:500;font-size:.72rem;opacity:.8}
 .ml-texts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .8rem;margin-top:.5rem;max-width:620px}.ml-texts label{display:grid;gap:.25rem;font-size:.8rem;font-weight:600}.ml-texts input{max-width:none}.ml-wide{grid-column:1/-1}
@@ -1560,7 +1568,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // Portada de las secciones de contenido: grupo del menú, ícono y cuántos elementos hay (visibles u ocultos)
   function paintSectionHero(k) {
-    const S = SECTIONS[k], all = cache[k] || [], vis = all.filter(isLive).length, g = navTree().find(x => x.items.some(i => i.k === k));
+    const S = SECTIONS[k], all = cache[k] || [], vis = all.filter(isLive).length, g = navTree().find(x => x.items.some(i => i.k === k || (i.views || []).includes(k)));
     $('#view-kick').textContent = (g ? g.g : 'Panel').toUpperCase();
     $('#view-icon').innerHTML = S.icon || '';
     $('#view-kpis').innerHTML = [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');

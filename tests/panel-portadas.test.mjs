@@ -52,6 +52,7 @@ const um = (k) => async p => { await p.click('#um-btn'); await p.click(`[data-um
 const VIEWS = [
   ['productos', nav('productos'), 'Catálogo', 'CONTENIDO', ['3elementos', '2visibles en el sitio', '1ocultos o programados']],
   ['eventos', nav('eventos'), 'Eventos', 'CONTENIDO', ['1elemento', '1visible en el sitio']],
+  ['negocios', async p => { await p.evaluate(() => (document.querySelector('#nav [data-view=mayorista]') || document.querySelector('#nav [data-view=negocios]') || document.querySelector('#nav [data-nk=negocios]')).click()); }, 'Para negocios · Precios', 'CONTENIDO', ['0elementos']],
   ['comunidad', nav('comunidad'), 'Comunidad', 'CONTENIDO', ['0elementos']],
   ['promos', nav('promos'), 'Promociones', 'MARKETING', ['0elementos']],
   ['links', nav('links'), 'Links y QR', 'MARKETING', ['0links activos']],
@@ -72,6 +73,10 @@ for (const [vp, label] of [[{ width: 1440, height: 900 }, 'escritorio'], [{ widt
     ok(`${label} · ${key}: portada "${title}" (${kick})`, (await p.locator('.ml-hero:visible').count()) === 1 && h1 === title && k === kick, `${h1} / ${k}`);
     if (kpis.length) ok(`${label} · ${key}: números ${kpis.join(', ')}`, kpis.every(x => nums.includes(x.replace(/\s+/g, ''))), nums);
     ok(`${label} · ${key}: sin scroll horizontal`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+    if (label === 'escritorio' && (await hero.locator('.pg-ico').count())) {
+      const g = await p.evaluate(() => { const h = document.querySelector('.ml-hero:not([hidden])') && [...document.querySelectorAll('.ml-hero')].find(x => x.offsetParent); const i = h.querySelector('.pg-ico').getBoundingClientRect(), t = h.querySelector('h1').getBoundingClientRect(), r = h.getBoundingClientRect(); return { gap: t.left - i.right, iconLeft: i.left - r.left, h: r.height }; });
+      ok(`escritorio · ${key}: el ícono está a la izquierda, pegado al texto y la portada es baja`, g.gap >= 0 && g.gap < 60 && g.iconLeft < 60 && g.h < (key === 'comp' ? 320 : 270), JSON.stringify(g));
+    }
     if (label === 'escritorio') await hero.screenshot({ path: path.join(root, 'tests', `portada-${key}.png`) });
   }
   ok(`${label}: ninguna pantalla dio errores de JavaScript`, errs.length === 0, errs.join(' | '));
