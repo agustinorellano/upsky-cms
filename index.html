@@ -157,7 +157,20 @@ main{padding:1.75rem clamp(1rem,3vw,2.5rem);max-width:1480px;width:100%;margin-i
 /* Lista */
 .admin-list{display:grid;gap:.65rem}
 .admin-row{display:grid;grid-template-columns:132px 1fr auto;gap:1.1rem;align-items:center;background:var(--w);border:1px solid var(--div);border-radius:var(--rl);padding:.7rem;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s}
-.admin-row{cursor:pointer}
+.admin-row{cursor:pointer;position:relative}
+.rsel{position:absolute;left:.7rem;top:.7rem;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin:-11px;cursor:pointer}
+.rsel input{width:20px;height:20px;margin:0;accent-color:var(--v);cursor:pointer}
+.admin-row.picked{border-color:var(--v);background:var(--vs)}
+.admin-row:has(.rowmenu:not([hidden])){z-index:10} /* la fila con el menú abierto queda por encima de las de abajo */
+.selall{display:inline-flex;align-items:center;gap:.5rem;margin:.1rem 0 .5rem;font-size:.85rem;font-weight:600;color:var(--mut);cursor:pointer}.selall input{width:18px;height:18px;margin:0;accent-color:var(--v)}
+.bulkbar{position:sticky;top:.5rem;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:var(--ink);color:#fff;border-radius:16px;padding:.6rem .8rem;margin:0 0 .7rem;box-shadow:var(--shh)}
+.bulkbar[hidden]{display:none}.bulkbar b{margin-right:auto;font-size:.9rem}
+.bulkbar button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.4rem .9rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;min-height:36px}.bulkbar button:hover{background:rgba(255,255,255,.2)}
+.bulkbar .remove{background:#b42318;border-color:#b42318}.bulkbar .remove:hover{background:#951d14}
+:root[data-theme=dark] .bulkbar{background:#2a2a33}
+.drag{border:1px dashed var(--div);background:var(--w);color:var(--mut);border-radius:10px;min-width:36px;min-height:36px;padding:0 .4rem;cursor:grab;touch-action:none;font-size:1.05rem;line-height:1;letter-spacing:-.15em}
+.admin-list.sorting{user-select:none;-webkit-user-select:none}.admin-list.sorting .admin-row{cursor:grabbing}
+.admin-row.dragging{box-shadow:0 14px 38px rgba(209,18,102,.28);border-color:var(--v);transform:scale(1.01);z-index:3;position:relative}
 .admin-row:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .admin-row:focus-visible{outline:2px solid var(--v);outline-offset:2px}
 .admin-row.off .thumb{opacity:.55}.admin-row.off .admin-row-body .meta,.admin-row.off .admin-row-body h2,.admin-row.off .admin-row-body p{color:var(--mut)}
@@ -1040,6 +1053,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       </div>
     </div>
     <div class="admin-count" id="count" role="status"></div>
+    <label class="selall" id="selall-wrap" hidden><input type="checkbox" id="sel-all"><span>Seleccionar todo</span></label>
+    <div id="bulkbar" class="bulkbar" hidden role="region" aria-label="Acciones sobre lo seleccionado"></div>
     <div id="list" class="admin-list"></div>
     </div>
   </main>
@@ -1377,6 +1392,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // ── Estado ──────────────────────────────────────────────────────────────────
   let sb, current = 'inicio', filter = 'todos', query = '', editing = null, deleting = null;
+  const sel = new Set(); let curItems = []; // elementos tildados para actuar en lote
   const cache = {};            // section → items[]
   const counts = {};
 
@@ -1624,7 +1640,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   });
   function setView(k) {
     if ((k === 'plan' || k === 'team' || k === 'estado') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
-    current = k; filter = 'todos'; query = ''; $('#search').value = '';
+    current = k; filter = 'todos'; query = ''; $('#search').value = ''; sel.clear();
     if (k === 'stats') guideSeen('stats');
     navSeen(k);
     if (k === 'comp' && comp.loaded) loadComp().then(() => { if (current === 'comp') { renderComp(); compPoll(); } });
@@ -1672,6 +1688,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const items = all.filter(it =>
       (filter === 'todos' || (filter === 'visibles') === isLive(it)) &&
       (!query || tkey(Object.values(it.data).join(' ')).includes(query)));
+    curItems = items; { const ids = new Set(all.map(x => x.id)); sel.forEach(id => { if (!ids.has(id)) sel.delete(id); }); }
     const pub = all.filter(isLive).length;
     $('#count').innerHTML = `<span>${items.length} ${items.length === 1 ? 'elemento' : 'elementos'} en esta vista</span>
       <span class="pub-pill">● ${pub} publicado${pub === 1 ? '' : 's'} en el sitio</span>${all.length - pub ? `<span class="pub-pill off">${all.length - pub} oculto${all.length - pub === 1 ? '' : 's'}</span>` : ''}`;
@@ -1682,11 +1699,13 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       const minis = imgsOf(d).length > 1 ? `<div class="minis">${imgsOf(d).map(u => `<img src="${esc(imgUrl(u))}" alt="" loading="lazy" ${BAD}>`).join('')}</div>` : '';
       const canMove = filter === 'todos' && !query && !S.fixed;
       const idx = all.indexOf(it);
-      return `<article class="admin-row${['oculto', 'vencido'].includes(itemState(it)) ? ' off' : ''}" data-open-row="${it.id}">
+      return `<article class="admin-row${['oculto', 'vencido'].includes(itemState(it)) ? ' off' : ''}${sel.has(it.id) ? ' picked' : ''}" data-open-row="${it.id}">
+        ${S.fixed ? '' : `<label class="rsel"><input type="checkbox" data-sel="${it.id}" aria-label="Seleccionar: ${esc(S.title(d) || 'elemento')}" ${sel.has(it.id) ? 'checked' : ''}></label>`}
         <div>${thumbHtml(it, S, idx)}${minis}</div>
         <div class="admin-row-body"><span class="meta">${esc(S.meta(d) || '')}</span><h2><button type="button" class="rt" data-a="edit" data-id="${it.id}">${esc(S.title(d) || '(sin nombre)')}</button></h2><p>${esc(S.sub(d) || '')}</p>${chips ? `<div class="chips">${chips}</div>` : ''}</div>
         <div class="admin-actions">
           <span class="status st-${itemState(it)}">${STATE_L[itemState(it)]}</span>
+          ${canMove ? `<button type="button" class="drag" data-drag="${it.id}" aria-label="Arrastrar para ordenar: ${esc(S.title(d) || 'elemento')}" title="Arrastrá para cambiar el orden">⠿</button>` : ''}
           ${canMove ? `<button class="mv" data-a="up" data-id="${it.id}" aria-label="Subir" ${idx === 0 ? 'disabled' : ''}>↑</button>
           <button class="mv" data-a="down" data-id="${it.id}" aria-label="Bajar" ${idx === all.length - 1 ? 'disabled' : ''}>↓</button>` : ''}
           ${S.fixed ? '' : `<button data-a="toggle" data-id="${it.id}">${it.active ? 'Ocultar' : 'Mostrar'}</button>`}
@@ -1695,7 +1714,56 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           <div class="menu rowmenu" hidden role="menu">${DUP_OK.includes(current) ? `<button type="button" role="menuitem" data-a="dup" data-id="${it.id}">${svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>')}Duplicar</button>` : ''}<button type="button" role="menuitem" class="remove" data-a="delete" data-id="${it.id}">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}Eliminar…</button></div></span>`}
         </div></article>`;
     }).join('') : `<div class="empty">${all.length ? 'No hay resultados con ese filtro.' : 'Todavía no hay nada acá. Usá “+ Agregar” para crear el primero.'}</div>`;
+    paintBulk();
   }
+
+  // ── Acciones en lote ───────────────────────────────────────────────────────
+  function paintBulk() {
+    const S = SECTIONS[current], n = sel.size, wrap = $('#selall-wrap'), bar = $('#bulkbar');
+    if (!S || S.fixed || !curItems.length) { wrap.hidden = true; bar.hidden = true; return; }
+    wrap.hidden = false;
+    const all = $('#sel-all'), inView = curItems.filter(x => sel.has(x.id)).length;
+    all.checked = inView > 0 && inView === curItems.length; all.indeterminate = inView > 0 && inView < curItems.length;
+    bar.hidden = n === 0;
+    if (n) bar.innerHTML = `<b>${n} ${n === 1 ? 'seleccionado' : 'seleccionados'}</b><button type="button" data-bulk="show">Mostrar</button><button type="button" data-bulk="hide">Ocultar</button><button type="button" class="remove" data-bulk="del">Eliminar…</button><button type="button" data-bulk="clear">Cancelar</button>`;
+  }
+  $('#list').addEventListener('change', e => {
+    const c = e.target.closest('[data-sel]'); if (!c) return;
+    c.checked ? sel.add(c.dataset.sel) : sel.delete(c.dataset.sel);
+    c.closest('.admin-row').classList.toggle('picked', c.checked); paintBulk();
+  });
+  $('#sel-all').addEventListener('change', e => {
+    curItems.forEach(x => e.target.checked ? sel.add(x.id) : sel.delete(x.id)); render();
+  });
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  $('#bulkbar').addEventListener('click', async e => {
+    const b = e.target.closest('[data-bulk]'); if (!b) return;
+    const k = b.dataset.bulk, sec = current, rows = (cache[sec] || []).filter(x => sel.has(x.id)); if (k === 'clear') { sel.clear(); return render(); } if (!rows.length) return;
+    const ids = rows.map(x => x.id);
+    if (k === 'show' || k === 'hide') {
+      const to = k === 'show', prev = rows.map(r => [r.id, r.active]);
+      const { error } = await sb.from('items').update({ active: to }).in('id', ids);
+      if (error) return toast(error.message, true);
+      rows.forEach(r => (r.active = to)); sel.clear(); render();
+      return toast(`${plural(rows.length, 'elemento', 'elementos')} ${to ? 'ahora ' + (rows.length === 1 ? 'visible' : 'visibles') + ' en la web' : (rows.length === 1 ? 'ocultado' : 'ocultados') + ' de la web'}`, false, { label: 'Deshacer', fn: async () => {
+        for (const v of [true, false]) { const g = prev.filter(x => x[1] === v).map(x => x[0]); if (!g.length) continue; const r = await sb.from('items').update({ active: v }).in('id', g); if (r.error) return toast('No se pudo deshacer: ' + r.error.message, true); }
+        prev.forEach(([id, a]) => { const r = (cache[sec] || []).find(x => x.id === id); if (r) r.active = a; }); if (current === sec) render(); toast('Cambio deshecho');
+      } });
+    }
+    if (k === 'del') {
+      if (!(await askConfirm({ title: `¿Eliminar ${plural(rows.length, 'elemento', 'elementos')}?`, text: 'Se borran de la web. Después podés tocar “Deshacer” unos segundos, o recuperarlos desde el Historial. Si solo querés sacarlos un tiempo, usá Ocultar.', ok: 'Eliminar' }))) return;
+      const { error } = await sb.from('items').delete().in('id', ids);
+      if (error) return toast(error.message, true);
+      cache[sec] = (cache[sec] || []).filter(x => !sel.has(x.id)); counts[sec] = cache[sec].length; sel.clear(); buildNav(); render();
+      let undone = false; const drop = () => { if (!undone && sec === 'comunidad') rows.forEach(r => dropVideoFiles(r.data)); };
+      toast(`${plural(rows.length, 'elemento eliminado', 'elementos eliminados')}`, false, { label: 'Deshacer', expire: drop, fn: async () => {
+        undone = true;
+        const { error: e2 } = await sb.from('items').insert(rows.map(r => ({ id: r.id, section: r.section, data: r.data, active: r.active, position: r.position })));
+        if (e2) { undone = false; drop(); return toast('No se pudo deshacer: ' + e2.message, true); }
+        await load(sec); buildNav(); if (current === sec) render(); toast(rows.length === 1 ? 'Elemento restaurado' : 'Elementos restaurados');
+      } });
+    }
+  });
 
   const closeRowMenus = except => document.querySelectorAll('.rowmenu').forEach(m => { if (m !== except && !m.hidden) { m.hidden = true; m.previousElementSibling.setAttribute('aria-expanded', 'false'); } });
   document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) closeRowMenus(); });
@@ -1708,6 +1776,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       if (open) m.querySelector('button').focus(); return;
     }
     if (b && (b.dataset.a === 'delete' || b.dataset.a === 'dup')) closeRowMenus();
+    if (e.target.closest('.rsel') || e.target.closest('[data-drag]')) return;
     if (!b) { // clic en cualquier parte de la tarjeta = editar
       const row = e.target.closest('[data-open-row]'); const it = row && (cache[current] || []).find(x => x.id === row.dataset.openRow);
       return it ? openForm(it) : undefined;
@@ -1751,6 +1820,46 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     buildNav(); if (current === sec) render();
     toast('Copia creada (oculta hasta que la publiques)', false, { label: 'Editar', fn: () => { const c = (cache[sec] || []).find(x => x.id === row.id); if (c && current === sec) openForm(c); } });
   }
+
+  // Guarda un orden nuevo (ids de arriba hacia abajo). Con prevIds ofrece "Deshacer".
+  async function reorder(sec, ids, prevIds) {
+    const all = cache[sec] || [], by = new Map(all.map(x => [x.id, x])), order = ids.map(id => by.get(id)).filter(Boolean);
+    if (order.length !== all.length) return render();
+    order.forEach((x, n) => (x.position = n)); cache[sec] = order; if (current === sec) render();
+    const { error } = await sb.from('items').upsert(order.map(x => ({ id: x.id, section: x.section, data: x.data, active: x.active, position: x.position })));
+    if (error) { toast(error.message, true); await load(sec); if (current === sec) render(); return; }
+    if (prevIds) toast('Orden guardado', false, { label: 'Deshacer', fn: () => reorder(sec, prevIds, null) });
+  }
+  let drag = null;
+  const dragIds = () => [...$('#list').children].map(r => r.dataset.openRow).filter(Boolean);
+  function dragPlace() {
+    const list = $('#list'), row = drag.row, others = [...list.children].filter(r => r !== row);
+    for (const r of others) { const b = r.getBoundingClientRect(); if (drag.y < b.top + b.height / 2) { if (row.nextElementSibling !== r) list.insertBefore(row, r); return; } }
+    if (list.lastElementChild !== row) list.append(row);
+  }
+  function dragTick() {
+    if (!drag) return;
+    const edge = 70, y = drag.y; if (y < edge) window.scrollBy(0, -Math.ceil((edge - y) / 5)); else if (y > innerHeight - edge) window.scrollBy(0, Math.ceil((y - (innerHeight - edge)) / 5));
+    dragPlace(); drag.raf = requestAnimationFrame(dragTick);
+  }
+  function dragEnd(commit) {
+    if (!drag) return; const d = drag; drag = null; cancelAnimationFrame(d.raf);
+    d.row.classList.remove('dragging'); $('#list').classList.remove('sorting');
+    try { d.h.releasePointerCapture(d.pid); } catch (e) {}
+    const now = dragIds(); if (!commit || now.join() === d.start.join()) return render();
+    reorder(current, now, d.start);
+  }
+  $('#list').addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-drag]'); if (!h || (e.button && e.button !== 0)) return;
+    e.preventDefault(); closeRowMenus();
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    const row = h.closest('.admin-row'); row.classList.add('dragging'); $('#list').classList.add('sorting');
+    drag = { row, h, pid: e.pointerId, y: e.clientY, start: dragIds(), raf: 0 }; drag.raf = requestAnimationFrame(dragTick);
+  });
+  $('#list').addEventListener('pointermove', e => { if (drag) drag.y = e.clientY; });
+  $('#list').addEventListener('pointerup', () => dragEnd(true));
+  $('#list').addEventListener('pointercancel', () => dragEnd(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drag) dragEnd(false); });
 
   async function move(it, dir) {
     const all = cache[current], i = all.indexOf(it), j = i + dir;
