@@ -90,7 +90,7 @@ for (const refreshFails of [false, true]) {
   const st = await p.evaluate(async () => { const r = await window.__opts.global.fetch('https://stwyjbxmkwgwjwmctpki.supabase.co/rest/v1/prueba', { headers: { Authorization: 'Bearer viejo' } }); return r.status; });
   await p.waitForTimeout(200);
   if (!refreshFails) ok('sesión vencida: renueva y repite el pedido con el token nuevo', st === 200 && seen.length === 2 && seen[1].includes('NUEVO'), JSON.stringify(seen));
-  else ok('sesión que no se puede renovar: vuelve al ingreso con aviso', !(await p.$eval('#login', e => e.hidden)) && (await p.textContent('#login-error')).includes('sesión venció'));
+  else ok('sesión que no se puede renovar: vuelve al ingreso con aviso', !(await p.$eval('#login', e => e.hidden)) && (await p.textContent('#login-error')).includes('Por seguridad, tu sesión se cerró'));
   await p.close();
 }
 await browser.close();

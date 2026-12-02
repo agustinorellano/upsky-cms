@@ -467,6 +467,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .lg-forgot{background:none;border:0;color:var(--mut);font-size:.85rem;text-decoration:underline;justify-self:center;padding:.2rem}
 .lg-forgot:hover{color:var(--vt)}
 .form-error.info{background:var(--okbg);color:var(--ok)}
+.form-error.warn{background:rgba(217,119,6,.14);color:#92400e;line-height:1.45}:root[data-theme=dark] .form-error.warn{color:#fbbf24}
 .me{font-size:.76rem;color:#b9b9c2;text-align:center;line-height:1.3;word-break:break-word}.me b{display:block;color:#fff;font-weight:600}
 .tm{display:grid;gap:1.2rem}
 .tm-count{display:flex;align-items:center;gap:.7rem;color:var(--mut);font-size:.9rem}
@@ -1271,7 +1272,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   function sessionExpired() {
     if (!me) return;
     showLogin();
-    const err = $('#login-error'); err.textContent = 'Tu sesión venció. Ingresá de nuevo para seguir.'; err.classList.remove('info'); err.hidden = false;
+    const err = $('#login-error'); err.classList.remove('info'); err.classList.add('warn');
+    err.innerHTML = '<b>Por seguridad, tu sesión se cerró.</b><br>Pasó un rato sin actividad, así que hay que volver a iniciar sesión. Ingresá de nuevo y seguís trabajando.'; err.hidden = false;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sb && me) sb.auth.getSession().catch(() => {}); }); // al volver a la pestaña se renueva la sesión
 
@@ -1325,7 +1327,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#login-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!sb) return;
-    const err = $('#login-error'); err.hidden = true; err.classList.remove('info');
+    const err = $('#login-error'); err.hidden = true; err.classList.remove('info', 'warn');
     const email = $('#login-email').value.trim().toLowerCase();
     const { error } = await sb.auth.signInWithPassword({ email, password: $('#login-pass').value });
     if (error) { err.textContent = 'Email o contraseña incorrectos.'; err.hidden = false; return; }
@@ -1337,7 +1339,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#forgot').addEventListener('click', async () => {
     const err = $('#login-error'), email = $('#login-email').value.trim().toLowerCase();
     err.hidden = false; err.classList.add('info');
-    if (!email) { err.classList.remove('info'); err.textContent = 'Escribí tu email arriba y volvé a tocar “¿Olvidaste tu contraseña?”.'; return; }
+    if (!email) { err.classList.remove('info', 'warn'); err.textContent = 'Escribí tu email arriba y volvé a tocar “¿Olvidaste tu contraseña?”.'; return; }
     await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     err.textContent = 'Si ese email tiene acceso, te enviamos un enlace para elegir una contraseña nueva. Si no llega, pedile a un administrador que te genere una.';
   });
