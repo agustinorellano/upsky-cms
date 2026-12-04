@@ -85,7 +85,7 @@ Migración `012_estado_del_sistema.sql` y función `salud` (`supabase functions 
 - **Quién**: solo administradores. El plan (nombre y monto) se lee de Mercado Pago: lo que cambies allá se ve acá.
 - **Estado real**: tablas `billing_subscriptions` y `billing_payments` (solo las escribe la función; los administradores las leen). "Mi plan" muestra estado, próximo cobro e historial; permite cancelar.
 - **Avisos**: si un cobro se rechaza, o la suscripción queda pausada o cancelada, llega una notificación a la cuenta de soporte.
-- **Seguridad**: el token de acceso de Mercado Pago vive solo en los secretos de la función. Los avisos (webhooks) no se creen: la función toma el id y consulta a Mercado Pago. `vercel.json` permite solo los dominios de Mercado Pago que necesita el formulario.
+- **Seguridad**: el token de acceso de Mercado Pago vive solo en los secretos de la función. De los avisos (webhooks) la función solo toma el id y vuelve a consultar a Mercado Pago, así que un aviso falso no cambia nada. `vercel.json` permite solo los dominios de Mercado Pago que necesita el formulario.
 
 **Puesta en marcha**
 1. En Mercado Pago → *Tus integraciones* → tu aplicación: copiá la **Public Key** y el **Access Token** (de producción).
