@@ -527,6 +527,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 /* Mi plan */
 .nav-sep{margin-top:.7rem;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 12px 12px;padding-top:.95rem}
 .plan{display:grid;gap:1.2rem}
+.lab-pill{display:inline-block;margin-left:.5rem;padding:.1rem .5rem;border-radius:99px;background:rgba(255,200,87,.2);color:#ffd27a;font:700 .6rem var(--f-u);font-style:normal;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.more-sheet .lab-pill{background:#fff1d1;color:#7a4b00}.lab-pill.big{margin:0;background:#fff1d1;color:#7a4b00}
+:root[data-theme=dark] .lab-pill.big{background:rgba(255,200,87,.18);color:#ffd27a}
+.lab-card h2{margin:.7rem 0 .5rem;font:600 1.15rem var(--f-u)}.lab-card ul{margin:0 0 1rem;padding-left:1.2rem;display:grid;gap:.4rem;color:var(--txt)}.lab-card p{margin:0;color:var(--mut)}
+.lab-note{margin:0 0 .8rem;padding:.7rem 1rem;border-radius:14px;background:#fff1d1;color:#5c3a00;font-size:.85rem}.lab-note code{background:rgba(0,0,0,.08);border-radius:6px;padding:.05rem .35rem}
+:root[data-theme=dark] .lab-note{background:rgba(255,200,87,.16);color:#ffd9a0}:root[data-theme=dark] .lab-note code{background:rgba(255,255,255,.12)}
 .pl-pill.warn{background:rgba(245,166,35,.2);color:#ffd28a}.pl-pill.warn::before{background:#f5a623}.pl-pill.off{background:rgba(255,255,255,.14);color:#d0d0d8}.pl-pill.off::before{background:#9a9aa5}
 .bl-btns{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.bl-btns .pl-ghost{padding:.5rem 1rem;font-size:.85rem;text-decoration:none;display:inline-block}.pl-ghost.danger{border-color:rgba(255,120,120,.55);color:#ffb4b4}
 .bl-note{margin:0 0 1rem;color:var(--mut);font-size:.88rem;line-height:1.5}.bl-load{color:var(--mut);font-size:.85rem}
@@ -1182,6 +1188,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 // UP SKY · Panel de administración (CMS)
 (() => {
   const CFG = window.UPSKY_SUPABASE || {};
+  // Funciones en preparación (supabase-config.js → labs): 'activo' = todos la usan · 'fabrica' = el cliente la ve bloqueada con la marca "En fábrica"
+  // · 'oculto' = el cliente no la ve. La cuenta de soporte siempre ve la función completa, con la marca "En pruebas", para poder trabajarla.
+  const labCfg = k => (CFG.labs || {})[k] || 'activo';
+  const labMode = k => (typeof me !== 'undefined' && me && me.is_support) ? 'activo' : labCfg(k);
+  const labTag = k => (typeof me !== 'undefined' && me && me.is_support && labCfg(k) !== 'activo') ? 'En pruebas' : labMode(k) === 'fabrica' ? 'En fábrica' : '';
   const configured = CFG.url && !CFG.url.includes('PEGAR') && CFG.anonKey && !CFG.anonKey.includes('PEGAR');
 
   // ── Definición de secciones y campos ────────────────────────────────────────
@@ -1481,7 +1492,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     notifLoad();
     if (location.hash === '#estado' && isAdmin()) setView('estado');
     if (location.hash === '#estadisticas') setView('stats');
-    loadComp().then(() => { pushPaint(); if (current === 'comp') renderComp(); });
+    (labMode('competencia') === 'activo' ? loadComp() : Promise.resolve()).then(() => { pushPaint(); if (current === 'comp') renderComp(); }); // en fábrica no se consulta nada
   }
 
   $('#login-form').addEventListener('submit', async e => {
@@ -1541,7 +1552,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, { k: 'comp', l: 'Competencia', icon: ICON.scale }] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1555,7 +1566,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   }
   function buildNav() {
     const closed = nget().closed || {};
-    const btn = it => `<button class="admin-nav${isIn(it, current) ? ' active' : ''}" data-view="${it.go || it.k}" data-nk="${it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span><i class="nd" hidden></i></button>`;
+    const btn = it => `<button class="admin-nav${isIn(it, current) ? ' active' : ''}" data-view="${it.go || it.k}" data-nk="${it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}<i class="nd" hidden></i></button>`;
     $('#nav').innerHTML = btn({ k: 'inicio', l: 'Inicio', icon: ICON.home }) + navTree().map(g => {
       const hasActive = g.items.some(it => isIn(it, current)), open = hasActive || !closed[g.id];
       return `<div class="nav-grp"><button type="button" class="nav-g" data-g="${g.id}" aria-expanded="${open}" aria-controls="ng-${g.id}"><span>${g.g}</span><i class="nd" hidden></i>${CHEV}</button><div class="nav-items" id="ng-${g.id}" ${open ? '' : 'hidden'}>${g.items.map(btn).join('')}</div></div>`;
@@ -1574,7 +1585,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const inBar = all.some(it => BAR.includes(it.k) && isIn(it, current));
     const moreHot = all.some(it => !BAR.includes(it.k) && hot(it.k));
     $('#bnav').innerHTML = BAR.map(bt).join('') + `<button type="button" data-more aria-haspopup="dialog" aria-expanded="false" ${!inBar ? 'aria-current="page"' : ''}>${svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>Más</span><i class="nd" ${moreHot ? '' : 'hidden'}></i></button>`;
-    const item = it => `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span><i class="nd" ${hot(it.k) ? '' : 'hidden'}></i></button>`;
+    const item = it => `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}<i class="nd" ${hot(it.k) ? '' : 'hidden'}></i></button>`;
     const acc = (v, ic, l, c = '') => `<button type="button" data-um="${v}" class="${c}">${ic}<span>${l}</span></button>`;
     $('#more-sheet').innerHTML = '<div class="grab"></div>' + navTree().map(g => `<h2>${g.g}</h2><div class="mg">${g.items.map(item).join('')}</div>`).join('') +
       `<h2>Cuenta</h2><div class="mg">${acc('help', ICON.help, 'Ayuda')}${isAdmin() ? acc('team', ICON.users, 'Equipo') + acc('estado', ICON.pulse, 'Estado del sitio') + acc('plan', ICON.card, 'Mi plan') : ''}${acc('out', svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), 'Cerrar sesión', 'out')}</div>`;
@@ -1649,6 +1660,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   });
   function setView(k) {
     if ((k === 'plan' || k === 'team' || k === 'estado') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
+    if (k === 'comp' && labMode('competencia') === 'oculto') k = 'inicio'; // función oculta para el cliente
     current = k; filter = 'todos'; query = ''; $('#search').value = ''; sel.clear(); if (k === 'plan') bill.loaded = false;
     if (k === 'stats') guideSeen('stats');
     navSeen(k);
@@ -2688,7 +2700,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (!bill.loaded && !bill.loading) { loadBill(); return; }
     const sub = bill.sub, live = sub && sub.status !== 'cancelled', st = sub ? (BILL_ST[sub.status] || [sub.status, 'warn']) : null;
     const pf = bill.cfg && bill.cfg.plan, price = live ? sub.amount : pf && pf.amount, cur = live ? sub.currency : pf && pf.currency;
-    const feats = `<ul class="pl-feat">${PLAN_FEATURES.map(f => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join('')}</ul>`;
+    const lm = labMode('competencia'), feats = `<ul class="pl-feat">${PLAN_FEATURES.filter(f => !(lm === 'oculto' && /competencia/i.test(f))).map(f => lm === 'fabrica' && /competencia/i.test(f) ? 'Análisis de competencia con IA (próximamente)' : f).map(f => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join('')}</ul>`;
     const left = bill.loading ? '<span class="k">Plan actual</span><p class="pl-lead">Cargando…</p>' : `
           <span class="k">${live ? 'Plan actual' : 'Plan'}</span>
           <h2 id="pl-name">Plan a medida ${st ? `<span class="pl-pill ${st[1]}">${st[0]}</span>` : ''}</h2>
@@ -2770,7 +2782,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { id: 'prev', t: 'Mirá cómo queda tu sitio', d: 'Abrí la vista previa antes de publicar algo grande.', done: !!seen.preview, go: '#preview', b: 'Abrir vista previa' },
       { id: 'promo', t: 'Creá tu primera promoción', d: 'Banner y descuento en los precios, con fecha de inicio y fin.', done: (cache.promos || []).length > 0, go: 'promos', b: 'Ir a Promociones' },
       { id: 'push', t: 'Activá las notificaciones', d: 'Recibí avisos en el celular o la computadora.', done: !!push.sub, go: '#push', b: 'Activar' },
-      { id: 'comp', t: 'Generá tu primer análisis de competencia', d: 'Cargá hasta 5 competidores y la IA te cuenta qué están haciendo hoy.', done: doneReps().length > 0, go: 'comp', b: 'Ir a Competencia' },
+      ...(labMode('competencia') === 'activo' ? [{ id: 'comp', t: 'Generá tu primer análisis de competencia', d: 'Cargá hasta 5 competidores y la IA te cuenta qué están haciendo hoy.', done: doneReps().length > 0, go: 'comp', b: 'Ir a Competencia' }] : []),
       { id: 'stats', t: 'Mirá tus estadísticas', d: 'Visitas, clics a WhatsApp y productos más agregados al carrito.', done: !!seen.stats, go: 'stats', b: 'Ver estadísticas' },
     ];
     if (isAdmin() && helpTeam != null) steps.push({ id: 'team', t: 'Sumá a quien te ayude a cargar contenido', d: 'Hasta 3 personas, como Editor o Administrador.', done: helpTeam >= 2, go: 'team', b: 'Ir a Equipo' });
@@ -2813,7 +2825,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   function renderHelp() {
     guideLoadTeam();
     const st = guideSteps(), n = st.filter(x => x.done).length, support = CFG.support || {};
-    const how = isAdmin() ? [...HOWTO, HOWTO_ADMIN] : HOWTO;
+    const how0 = labMode('competencia') === 'activo' ? HOWTO : HOWTO.filter(h => !/competencia/i.test(h[0]));
+    const how = isAdmin() ? [...how0, HOWTO_ADMIN] : how0;
     const goBtn = (go, b, cls) => go ? `<button type="button" class="${cls}" data-hg="${esc(go)}">${esc(b)}</button>` : '';
     const contact = support.whatsapp || support.email ? `<div class="sx-card"><h2>¿Necesitás ayuda?</h2><p class="sub">Escribinos y te damos una mano.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap">${support.whatsapp ? `<a class="primary" style="text-decoration:none;display:inline-block" href="https://wa.me/${esc(String(support.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>` : ''}${support.email ? `<a class="secondary" style="text-decoration:none;display:inline-block;padding:.6rem 1.1rem;border:1px solid var(--div);border-radius:var(--r);font-weight:600" href="mailto:${esc(support.email)}">${esc(support.email)}</a>` : ''}</div></div>` : '';
     $('#helpview').innerHTML = `
@@ -2897,7 +2910,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       <p class="cp-note" style="margin-top:1rem">Informe generado con IA a partir de lo que se pudo leer. Verificá los datos importantes antes de decidir.</p></div>`;
   }
 
+  function renderCompLab() {
+    $('#compview').innerHTML = `
+      ${pgHero({ kick: 'MARKETING', title: 'Competencia', desc: 'Estamos terminando esta función: la IA va a analizar qué comunican tus competidores y qué están haciendo hoy.', icon: ICON.scale })}
+      <section class="sx-card lab-card" aria-labelledby="lab-h"><span class="lab-pill big">En fábrica</span>
+        <h2 id="lab-h">Lo que viene</h2>
+        <ul><li>Cargás hasta 5 competidores con los links de su web, tienda y redes.</li><li>La IA lee lo que publican y arma un informe: qué comunican, qué promociones y novedades tienen.</li><li>Los informes quedan guardados para compararlos mes a mes.</li></ul>
+        <p>Todavía la estamos probando. Cuando esté lista te avisamos y la vas a encontrar acá, sin que tengas que hacer nada.</p>
+      </section>`;
+  }
   function renderComp() {
+    if (labMode('competencia') !== 'activo') return renderCompLab();
     const host = $('#compview');
     if (!comp.loaded) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; loadComp().then(() => { renderComp(); compPoll(); pushPaint(); }); return; }
     if (comp.err) { host.innerHTML = `<div class="sx-card"><p class="cp-empty">No se pudo cargar la competencia: ${esc(comp.err)}</p></div>`; return; }
@@ -2914,6 +2937,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const sel = comp.reports.find(r => r.id === comp.sel && r.status === 'done');
     const runBtn = `<button type="button" class="primary" data-ca="run" ${!others.length || run || !left ? 'disabled' : ''}>Generar análisis</button>`;
     host.innerHTML = `
+      ${labCfg('competencia') !== 'activo' ? `<p class="lab-note" role="note"><b>Área de pruebas (solo soporte).</b> El cliente ${labCfg('competencia') === 'oculto' ? 'no ve esta sección' : 'la ve bloqueada, con la marca “En fábrica”'}. Para abrirla a todos: <code>labs: { competencia: 'activo' }</code> en supabase-config.js.</p>` : ''}
       ${pgHero({ kick: 'MARKETING', title: 'Competencia', desc: 'Cargá hasta 5 competidores y la IA analiza qué comunican y qué están haciendo hoy.', icon: ICON.scale,
         actions: `<button type="button" class="secondary" data-ca="new" ${others.length >= 5 ? 'disabled' : ''}>+ Agregar competidor</button>${runBtn}`,
         kpis: [[`${others.length} de 5`, 'competidores cargados'], [`${left} de ${AI_LIMIT}`, 'análisis disponibles este mes'], [sel ? esc(cfd(sel.finished_at || sel.created_at)) : '—', 'último informe']] })}
