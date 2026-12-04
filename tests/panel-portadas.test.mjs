@@ -56,7 +56,7 @@ const VIEWS = [
   ['comunidad', nav('comunidad'), 'Comunidad', 'CONTENIDO', ['0elementos']],
   ['promos', nav('promos'), 'Promociones', 'MARKETING', ['0elementos']],
   ['links', nav('links'), 'Links y QR', 'MARKETING', ['0links activos']],
-  ['comp', nav('comp'), 'Competencia', 'MARKETING', ['0 de 5competidores cargados', '2 de 2análisis disponibles este mes']],
+  ['comp', nav('comp'), 'Competencia', 'MARKETING', []], // en fábrica para el cliente (ver panel-labs.test.mjs)
   ['stats', nav('stats'), 'Estadísticas', 'MÉTRICAS', []],
   ['hist', nav('hist'), 'Historial', 'REGISTRO', ['3cambios registrados', '3cambios hoy']],
   ['equipo', um('team'), 'Equipo del sitio', 'AJUSTES', ['2 de 3usuarios', '1administrador', '1editor']],

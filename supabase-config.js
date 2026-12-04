@@ -9,4 +9,7 @@ window.UPSKY_SUPABASE = {
   siteUrl:    'https://www.upsky.com.ar/',    // la URL final de la web
   brand:      { name: 'UP SKY', logo: '' },                // marca del cliente que se muestra arriba del menú (logo: URL de una imagen; vacío = solo el nombre)
   support:    { whatsapp: '', email: '' },                // contacto que se muestra en "Ayuda" (dejar vacío para ocultarlo)
+  // Funciones en preparación. 'fabrica' = el cliente la ve bloqueada con la marca "En fábrica"; 'oculto' = no la ve; 'activo' = todos la usan.
+  // La cuenta de soporte siempre ve la función completa (con la marca "En pruebas") para poder trabajarla.
+  labs:       { competencia: 'fabrica' },
 };

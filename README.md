@@ -69,6 +69,14 @@ Se cargan hasta 5 competidores con sus links. La función `supabase/functions/co
 - **Despliegue:** `supabase functions deploy competencia --no-verify-jwt`. `migrations/011_competencia_ia.sql` ya está aplicada.
 - La tabla `competitor_snapshots` (números cargados a mano) quedó sin uso en el panel.
 
+### Estado de la función: "En fábrica" y área de pruebas
+Mientras Competencia se termina de probar, se controla desde `supabase-config.js` → `labs: { competencia: '…' }`:
+- `'fabrica'` (por defecto hoy): el cliente ve Competencia en el menú con la marca **En fábrica** y una pantalla que explica lo que viene. No se consulta ningún dato ni se puede generar nada. También se ajustan los "primeros pasos", la ayuda y "Mi plan" ("próximamente").
+- `'oculto'`: el cliente no ve nada de Competencia.
+- `'activo'` (o sin la línea): todos la usan.
+
+La cuenta de **soporte** siempre ve la función completa, con la marca **En pruebas** y una nota, para trabajarla sin que el cliente la vea. Prueba: `node tests/panel-labs.test.mjs`.
+
 ## Estado del sitio (monitoreo y errores)
 
 Migración `012_estado_del_sistema.sql` y función `salud` (`supabase functions deploy salud --no-verify-jwt`).
