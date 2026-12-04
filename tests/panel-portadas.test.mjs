@@ -31,7 +31,7 @@ const cfg = { email: 'x@up.com', tables: {
   team_members: [{ email: 'x@up.com', role: 'admin', name: 'Cliente', is_support: false }, { email: 'ed@up.com', role: 'editor', name: 'Ed', is_support: false }, { email: 'sop@c.com', role: 'admin', name: 'Soporte', is_support: true }],
   items: [item('p1', 'productos', true, { nombre: 'Pack x6', precio: 9000 }), item('p2', 'productos', true, { nombre: 'Pack x12', precio: 17000 }), item('p3', 'productos', false, { nombre: 'Vaso', precio: 3000 }),
           item('e1', 'eventos', true, { nombre: 'Noche UP SKY', fecha: '2026-12-20' })],
-  item_history: [1, 2, 3].map(i => ({ id: i, item_id: 'p1', section: 'productos', action: 'update', changed_at: ago(i * 30), changed_by: 'x@up.com', data: { nombre: 'Pack x6' }, prev: null })),
+  item_history: [1, 2, 3].map(i => ({ id: i, item_id: 'p1', section: 'productos', action: 'update', changed_at: ago(Math.max(i, Math.min(i * 30, Math.floor((Date.now() - new Date().setHours(0, 0, 0, 0)) / 60e3) - 1))), changed_by: 'x@up.com', data: { nombre: 'Pack x6' }, prev: null })),
   health_checks: ['sitio', 'panel', 'base', 'contenido', 'archivos'].flatMap((t) => [1, 6, 11].map(m => ({ target: t, ok: true, ms: 100, checked_at: ago(m) }))), app_errors: [], marketing_links: [] },
   rpc: { analytics_summary: { days: 30, views: 10, visitors: 5, whatsapp: 1, cart: 1, daily: [], pages: [], products: [], devices: [] }, links_stats: [] } };
 

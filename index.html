@@ -527,7 +527,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 /* Mi plan */
 .nav-sep{margin-top:.7rem;border-top:1px solid rgba(255,255,255,.08);border-radius:0 0 12px 12px;padding-top:.95rem}
 .plan{display:grid;gap:1.2rem}
-.pl-demo{background:var(--vs);color:var(--vt);border:1px solid rgba(236,31,122,.25);border-radius:14px;padding:.7rem 1rem;font-size:.85rem;font-weight:600}
+.pl-pill.warn{background:rgba(245,166,35,.2);color:#ffd28a}.pl-pill.warn::before{background:#f5a623}.pl-pill.off{background:rgba(255,255,255,.14);color:#d0d0d8}.pl-pill.off::before{background:#9a9aa5}
+.bl-btns{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.bl-btns .pl-ghost{padding:.5rem 1rem;font-size:.85rem;text-decoration:none;display:inline-block}.pl-ghost.danger{border-color:rgba(255,120,120,.55);color:#ffb4b4}
+.bl-note{margin:0 0 1rem;color:var(--mut);font-size:.88rem;line-height:1.5}.bl-load{color:var(--mut);font-size:.85rem}
+.bl-msg{margin:.8rem 0 0;padding:.7rem 1rem;border-radius:14px;background:var(--vs);color:var(--vt);font-size:.88rem;font-weight:600}.bl-msg.err{background:var(--dangerbg);color:var(--danger)}
+.pl-link{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.pl-inc{background:var(--w);border:1px solid var(--div);border-radius:22px;padding:1.5rem 1.8rem;margin-top:1rem}.pl-inc h2{margin:0 0 1rem;font:600 1.1rem var(--f-u)}.pl-inc .pl-feat{border:0;padding:0;grid-template-columns:1fr 1fr;gap:.85rem 1.6rem}
+@media (max-width:860px){.pl-inc .pl-feat{grid-template-columns:1fr}}
+.bl-tbl{width:100%;border-collapse:collapse;font-size:.9rem}.bl-tbl th{text-align:left;color:var(--mut);font-weight:600;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:.5rem .6rem}.bl-tbl td{padding:.65rem .6rem;border-top:1px solid var(--div)}.bl-tbl small{color:var(--mut)}
+.bl-st{display:inline-block;border-radius:99px;padding:.15rem .6rem;font-size:.75rem;font-weight:700;background:rgba(47,191,113,.16);color:#0b5f35}.bl-st.warn{background:rgba(245,166,35,.18);color:#8a5a00}.bl-st.bad{background:var(--dangerbg);color:var(--danger)}.bl-st.off{background:var(--bg);color:var(--mut)}
+:root[data-theme=dark] .bl-st{color:#6ee7a0}:root[data-theme=dark] .bl-st.warn{color:#ffd28a}:root[data-theme=dark] .bl-st.bad{color:#fca5a5}
 .pl-current{display:grid;grid-template-columns:1.3fr 1fr auto;gap:1.4rem;align-items:center;border-radius:22px;color:#fff;padding:1.6rem 1.8rem;background:radial-gradient(34% 90% at 85% 40%,rgba(236,31,122,.38),transparent 100%),linear-gradient(115deg,#0a0a0c 35%,#1c0816 100%)}
 .pl-current .k{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#ff8fc2;font-weight:700}
 .pl-current h2{margin:.25rem 0 .5rem;font:700 2.2rem/1 var(--f-d);display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
@@ -1640,7 +1649,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   });
   function setView(k) {
     if ((k === 'plan' || k === 'team' || k === 'estado') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
-    current = k; filter = 'todos'; query = ''; $('#search').value = ''; sel.clear();
+    current = k; filter = 'todos'; query = ''; $('#search').value = ''; sel.clear(); if (k === 'plan') bill.loaded = false;
     if (k === 'stats') guideSeen('stats');
     navSeen(k);
     if (k === 'comp' && comp.loaded) loadComp().then(() => { if (current === 'comp') { renderComp(); compPoll(); } });
@@ -2616,54 +2625,105 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // ── Mi plan (suscripción) · DEMOSTRACIÓN: precios de ejemplo y estado simulado ──
   // Cuando se conecte la pasarela de cobro, "estado" saldrá de la base y los botones abrirán el pago / el portal.
-  const PLAN_CFG = { currency: 'USD', locale: 'es-AR', annualDiscount: 0.15 };
-  // Un solo plan: el sitio es a medida y el panel incluye todo lo que ya está construido.
-  const PLANS = [
-    { id: 'completo', name: 'Plan a medida', tag: 'Tu sitio a medida, con el panel completo y el mantenimiento incluidos.', price: 100, features: [
+  // ── Mi plan: cobro con Mercado Pago, sin salir del panel ───────────────────────
+  // El formulario de tarjeta es el de Mercado Pago (Card Payment Brick): los datos de la tarjeta no pasan por este panel ni por nuestro servidor.
+  const PLAN_FEATURES = [
       'Mantenimiento de la página web incluido', 'Editar Catálogo, Para negocios, Eventos, Comunidad y Fotos del sitio', 'Subida de imágenes y videos', 'Vista previa del sitio',
       'Estadísticas de visitas y clics', 'Publicación programada', 'Historial de cambios con deshacer', 'Promociones con fecha de inicio y fin', 'Links y QR de marca (con logo, colores y marcos para imprimir), con medición de visitas',
       'Análisis de competencia con IA (2 por mes)', 'Avisos en el celular y la computadora', 'Hasta 3 usuarios con roles',
       'Siempre en línea, sin pausas por falta de uso', 'Respaldos diarios con 7 días de historial', 'Espacio para hasta 100 GB de fotos y videos',
-      'Monitoreo automático del sitio y del panel, con aviso ante cualquier caída', 'Soporte por mail y WhatsApp'] },
+      'Monitoreo automático del sitio y del panel, con aviso ante cualquier caída', 'Soporte por mail y WhatsApp'
   ];
-  let planState = { plan: 'completo', period: 'mes' };
-  try { Object.assign(planState, JSON.parse(localStorage.getItem('upsky-cms-plan') || '{}')); } catch (e) {}
-  if ((PLANS.find(x => x.id === planState.plan) || {}).soon || !PLANS.some(x => x.id === planState.plan)) planState.plan = PLANS[0].id; // un plan "próximamente" no puede ser el actual
-  const savePlan = () => { try { localStorage.setItem('upsky-cms-plan', JSON.stringify(planState)); } catch (e) {} };
-  const money = n => new Intl.NumberFormat(PLAN_CFG.locale, { style: 'currency', currency: PLAN_CFG.currency, maximumFractionDigits: 0 }).format(n);
-  const perMonth = pl => planState.period === 'anio' ? Math.round(pl.price * (1 - PLAN_CFG.annualDiscount)) : pl.price;
-  const nextCharge = () => { const d = new Date(); d.setMonth(d.getMonth() + (planState.period === 'anio' ? 12 : 1), 1); return d.toLocaleDateString(PLAN_CFG.locale, { day: 'numeric', month: 'long', year: 'numeric' }); };
-
-  function renderPlan() {
-    const cur = PLANS.find(x => x.id === planState.plan) || PLANS[0], anual = planState.period === 'anio';
-    const total = anual ? perMonth(cur) * 12 : cur.price;
-    $('#plan').innerHTML = `
-      <div class="pl-demo">Vista de demostración: el precio es de ejemplo hasta definirlo. Todavía no se cobra nada. El cobro real se conecta en el siguiente paso.</div>
-      ${pgHero({ kick: 'SUSCRIPCIÓN', title: 'Mi plan', desc: 'Mirá qué incluye tu plan, tu próximo cobro y administrá tu suscripción.', icon: ICON.card })}
-      <section class="pl-one" aria-labelledby="pl-name">
-        <div class="pl-left">
-          <span class="k">Plan actual</span>
-          <h2 id="pl-name">${esc(cur.name)} <span class="pl-pill">Activo</span></h2>
-          <p class="pl-lead">${esc(cur.tag)}</p>
-          <div class="pl-bigprice"><b>${money(perMonth(cur))}</b><span>por mes</span>${anual ? `<em>−${Math.round(PLAN_CFG.annualDiscount * 100)}%</em>` : ''}</div>
-          <p class="pl-lead" style="margin:0">${anual ? `Se cobra ${money(total)} por año` : 'Facturación mensual'}</p>
-          <div class="seg" role="group" aria-label="Periodicidad"><button data-period="mes" aria-pressed="${!anual}">Mensual</button><button data-period="anio" aria-pressed="${anual}">Anual</button></div>
-          <div class="pl-meta"><span>Próximo cobro</span><b>${nextCharge()}</b></div>
-          <button type="button" class="pl-ghost" data-plan-manage>Administrar suscripción</button>
-        </div>
-        <div class="pl-right">
-          <h2>Qué incluye</h2>
-          <ul class="pl-feat">${cur.features.map(f => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join('')}</ul>
-        </div>
-      </section>
-      <p class="pl-note">Si más adelante sumamos funciones nuevas (por ejemplo, pedidos dentro del panel), se avisa antes de cualquier cambio de precio.</p>
-      <div class="pl-hist"><h2>Historial de pagos</h2><div class="pl-empty">Todavía no hay pagos registrados. Cuando se conecte el cobro, acá vas a ver cada pago y su factura.</div></div>`;
+  const BILL_ST = { authorized: ['Activa', ''], pending: ['Pendiente', 'warn'], paused: ['Pausada', 'warn'], cancelled: ['Cancelada', 'off'] };
+  const PAY_ST = { paid: ['Pagado', 'ok'], pending: ['Pendiente', 'warn'], rejected: ['Rechazado', 'bad'], cancelled: ['Cancelado', 'off'] };
+  let bill = { loaded: false, loading: false, error: null, cfg: null, cfgErr: '', sub: null, pays: [], brick: null };
+  const billMoney = (n, c) => n == null ? '—' : new Intl.NumberFormat('es-AR', { style: 'currency', currency: c || 'ARS', maximumFractionDigits: 0 }).format(n);
+  const billDate = d => d ? new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+  async function callPagos(body) {
+    const { data, error } = await sb.functions.invoke('pagos', { body });
+    if (error) { let msg = 'No se pudo completar la acción.'; try { const j = await error.context.json(); msg = j.error || msg; } catch (e) { msg = error.message || msg; } return { ok: false, error: msg }; }
+    return data || { ok: false, error: 'Respuesta vacía.' };
   }
-  $('#plan').addEventListener('click', e => {
-    const per = e.target.closest('[data-period]'); if (per) { planState.period = per.dataset.period; savePlan(); return renderPlan(); }
-    const ch = e.target.closest('[data-choose]');
-    if (ch && !(PLANS.find(x => x.id === ch.dataset.choose) || {}).soon) { planState.plan = ch.dataset.choose; savePlan(); renderPlan(); return toast(`Simulación: ahora estás en el plan ${PLANS.find(x => x.id === planState.plan).name}. No se cobró nada.`); }
-    if (e.target.closest('[data-plan-manage]')) toast('Disponible cuando se conecte el cobro (portal de facturación).');
+  async function loadBill() {
+    if (bill.loading) return; bill.loading = true; bill.error = null; renderPlan();
+    try {
+      const r = await sb.from('billing_subscriptions').select('*').order('created_at', { ascending: false }).limit(1);
+      if (r.error) throw r.error;
+      bill.sub = (r.data || [])[0] || null;
+      bill.pays = bill.sub ? ((await sb.from('billing_payments').select('*').eq('preapproval_id', bill.sub.id).order('created_at', { ascending: false }).limit(24)).data || []) : [];
+      bill.cfg = null; bill.cfgErr = '';
+      if (!bill.sub || bill.sub.status === 'cancelled') { const c = await callPagos({ action: 'config' }); if (c.ok && c.plan) bill.cfg = c; else bill.cfgErr = c.error || 'No se pudo leer el plan de suscripción.'; }
+    } catch (e) { bill.error = 'No se pudo cargar el estado del cobro. Probá de nuevo en un rato.'; }
+    bill.loading = false; bill.loaded = true; renderPlan();
+  }
+  const plMsg = (t, err) => { const el = $('#pl-msg'); if (el) { el.textContent = t || ''; el.className = 'bl-msg' + (err ? ' err' : ''); el.hidden = !t; } };
+  function loadMpSdk() {
+    if (window.MercadoPago) return Promise.resolve();
+    return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://sdk.mercadopago.com/js/v2'; sc.onload = ok; sc.onerror = () => no(new Error('sdk')); document.head.append(sc); });
+  }
+  async function mountBrick() {
+    const box = $('#pl-brick'); if (!box || !bill.cfg) return;
+    if (!bill.cfg.publicKey) return plMsg('El cobro todavía no está conectado (falta la clave pública de Mercado Pago).', true);
+    try {
+      await loadMpSdk();
+      const mp = new window.MercadoPago(bill.cfg.publicKey, { locale: 'es-AR' });
+      bill.brick = await mp.bricks().create('cardPayment', 'pl-brick', {
+        initialization: { amount: Number(bill.cfg.plan.amount) || 0, payer: { email: (me && me.email) || '' } },
+        customization: { paymentMethods: { maxInstallments: 1 } },
+        callbacks: {
+          onReady: () => { const l = $('#pl-brick-load'); if (l) l.hidden = true; },
+          onSubmit: async d => {
+            plMsg('Procesando el pago…');
+            const r = await callPagos({ action: 'subscribe', card_token_id: d.token, payer_email: (d.payer && d.payer.email) || (me && me.email) });
+            if (!r.ok) { plMsg(r.error, true); throw new Error(r.error); }
+            toast('¡Listo! Tu suscripción está activa.'); await loadBill();
+          },
+          onError: () => plMsg('Revisá los datos de la tarjeta e intentá de nuevo.', true),
+        },
+      });
+    } catch (e) { plMsg('No se pudo cargar el formulario de pago. Revisá tu conexión e intentá de nuevo.', true); }
+  }
+  function renderPlan() {
+    try { bill.brick && bill.brick.unmount(); } catch (e) {} bill.brick = null;
+    if (!bill.loaded && !bill.loading) { loadBill(); return; }
+    const sub = bill.sub, live = sub && sub.status !== 'cancelled', st = sub ? (BILL_ST[sub.status] || [sub.status, 'warn']) : null;
+    const pf = bill.cfg && bill.cfg.plan, price = live ? sub.amount : pf && pf.amount, cur = live ? sub.currency : pf && pf.currency;
+    const feats = `<ul class="pl-feat">${PLAN_FEATURES.map(f => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join('')}</ul>`;
+    const left = bill.loading ? '<span class="k">Plan actual</span><p class="pl-lead">Cargando…</p>' : `
+          <span class="k">${live ? 'Plan actual' : 'Plan'}</span>
+          <h2 id="pl-name">Plan a medida ${st ? `<span class="pl-pill ${st[1]}">${st[0]}</span>` : ''}</h2>
+          <p class="pl-lead">Tu sitio a medida, con el panel completo y el mantenimiento incluidos.</p>
+          ${price != null ? `<div class="pl-bigprice"><b>${billMoney(price, cur)}</b><span>por mes</span></div><p class="pl-lead" style="margin:0">Facturación mensual con Mercado Pago</p>` : ''}
+          ${live ? `<div class="pl-meta"><span>Próximo cobro</span><b>${sub.status === 'authorized' ? billDate(sub.next_payment_date) : '—'}</b></div>
+            <div class="bl-btns"><button type="button" class="pl-ghost" data-bill="sync">Actualizar</button><a class="pl-ghost" href="https://www.mercadopago.com.ar/subscriptions" target="_blank" rel="noopener">Ver en Mercado Pago ↗</a><button type="button" class="pl-ghost danger" data-bill="cancel">Cancelar suscripción</button></div>` : ''}`;
+    let right;
+    if (bill.loading) right = '<p class="pl-lead" style="color:var(--mut)">Cargando…</p>';
+    else if (live) right = `<h2>Qué incluye</h2>${feats}`;
+    else right = `<h2>${sub ? 'Volver a suscribirte' : 'Pagá tu suscripción'}</h2>
+          ${sub ? '<p class="bl-note">Tu suscripción anterior se canceló. Podés suscribirte de nuevo cuando quieras.</p>' : ''}
+          ${bill.cfg ? `<p class="bl-note">Pagás con tu tarjeta sin salir del panel. Se cobra ${billMoney(pf.amount, pf.currency)} por mes y podés cancelar cuando quieras. Los datos de la tarjeta los procesa Mercado Pago: nosotros no los vemos.</p>
+            <div id="pl-brick"></div><p class="bl-load" id="pl-brick-load">Cargando el formulario de pago…</p>`
+            : `<p class="bl-msg err">${esc(bill.cfgErr || 'El cobro todavía no está conectado.')}</p>`}
+          <p class="bl-msg" id="pl-msg" hidden role="status"></p>`;
+    const pays = bill.pays.length ? `<table class="bl-tbl"><thead><tr><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody>${bill.pays.map(x => { const t = PAY_ST[x.status] || [x.status, 'warn']; return `<tr><td>${billDate(x.paid_at || x.created_at)}</td><td>${billMoney(x.amount, x.currency)}</td><td><span class="bl-st ${t[1]}">${t[0]}</span>${x.status === 'rejected' && x.detail ? ` <small>${esc(x.detail)}</small>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '<div class="pl-empty">Todavía no hay pagos registrados.</div>';
+    $('#plan').innerHTML = `
+      ${pgHero({ kick: 'SUSCRIPCIÓN', title: 'Mi plan', desc: 'Pagá tu suscripción, mirá tu próximo cobro y administrala desde acá.', icon: ICON.card })}
+      ${bill.error ? `<p class="bl-msg err" role="alert">${esc(bill.error)} <button type="button" class="pl-link" data-bill="sync">Reintentar</button></p>` : ''}
+      ${live && sub.status === 'paused' ? '<p class="bl-msg err" role="alert">Tu suscripción está pausada porque Mercado Pago no pudo cobrar. Revisá tu medio de pago en Mercado Pago.</p>' : ''}
+      <section class="pl-one" aria-labelledby="pl-name"><div class="pl-left">${left}</div><div class="pl-right">${right}</div></section>
+      ${!live && !bill.loading ? `<section class="pl-inc"><h2>Qué incluye</h2>${feats}</section>` : ''}
+      <p class="pl-note">Si más adelante sumamos funciones nuevas (por ejemplo, pedidos dentro del panel), se avisa antes de cualquier cambio de precio.</p>
+      <div class="pl-hist"><h2>Historial de pagos</h2>${pays}</div>`;
+    if (!bill.loading && !live && bill.cfg) mountBrick();
+  }
+  $('#plan').addEventListener('click', async e => {
+    const b = e.target.closest('[data-bill]'); if (!b) return;
+    if (b.dataset.bill === 'sync') { b.disabled = true; await callPagos({ action: 'sync' }); bill.loaded = false; return renderPlan(); }
+    if (b.dataset.bill === 'cancel') {
+      if (!(await askConfirm({ title: '¿Cancelar la suscripción?', text: 'Se deja de cobrar y no se puede reactivar: para volver tendrías que suscribirte de nuevo.', ok: 'Cancelar suscripción' }))) return;
+      const r = await callPagos({ action: 'cancel' }); if (!r.ok) return toast(r.error, true);
+      toast('Suscripción cancelada'); bill.loaded = false; renderPlan();
+    }
   });
 
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
