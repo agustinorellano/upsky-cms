@@ -112,6 +112,16 @@ El cliente edita desde el panel lo que antes estaba fijo en la web. Todo se guar
 - **Marketing → Aviso del sitio**: una cinta con un mensaje corto arriba de todas las páginas, con botón opcional (Catálogo, Eventos, Para negocios, Producto, Contacto o WhatsApp), vista previa en vivo y fechas de inicio y fin. Un solo registro: se enciende y se apaga.
 - **En el sitio** (repo `upsky-energydrink`, `prototype/site-config.js`): aplica los textos marcados con `data-txt="pagina.clave"`, los datos de contacto (`data-contact` y los links de WhatsApp, mail e Instagram) y la cinta. Todo entra como texto, nunca como HTML. Guarda lo último recibido para no parpadear y, si no hay conexión, deja la página como está.
 
+### Editor del sitio (vista previa en vivo)
+**Contenido → Editor del sitio** muestra la web real a un lado y los textos al otro, para editar viéndola:
+- Páginas: Inicio, Catálogo, Eventos, Para negocios y Términos; vista de escritorio o celular.
+- Al escribir, la web cambia al instante (sin guardar). Al tocar un texto de la web, se abre su campo; al entrar a un campo, se marca ese lugar en la web.
+- Tres pestañas: **Esta página**, **Aviso** (la cinta de arriba de la web) y **Contacto**. Todo queda como borrador hasta **Publicar cambios**, que valida, pide la confirmación de los Términos y guarda; **Descartar** vuelve a lo publicado. Salir con cambios pide confirmación.
+- En celular se alterna entre **Ver** y **Editar**.
+- Si la web no puede mostrarse en el marco (todavía no tiene publicada la versión con el editor), se avisa y se puede editar igual desde los campos.
+
+Cómo funciona: la web se carga con `?editor=1` dentro de un marco con `sandbox`; panel y web se hablan por `postMessage` y cada uno solo acepta mensajes del otro (la web, solo del panel `https://upsky-cms.vercel.app`). Para que esto funcione, **el sitio debe permitir ser enmarcado solo por el panel** (`frame-ancestors` en su `vercel.json`) y el panel debe permitir la web en `frame-src` (ya está en su `vercel.json`). La web enmarcada no cuenta visitas. Prueba: `node tests/panel-editor.test.mjs` (necesita el repo de la web al lado, o `SITE_DIR`).
+
 Pruebas: `node tests/panel-textos.test.mjs` (panel) y, en el repo del sitio, `node tests/site-config.test.mjs`.
 
 ## Pruebas
