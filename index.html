@@ -162,6 +162,22 @@ main{padding:1.75rem clamp(1rem,3vw,2.5rem);max-width:1480px;width:100%;margin-i
 .rsel input{width:20px;height:20px;margin:0;accent-color:var(--v);cursor:pointer}
 .admin-row.picked{border-color:var(--v);background:var(--vs)}
 .thumb.sys{display:grid;place-items:center;background:var(--vs);color:var(--vt)}.thumb.sys svg{width:34px;height:34px}
+.ed{display:flex;flex-direction:column;gap:.7rem;height:calc(100dvh - 130px);min-height:560px}.ed[hidden]{display:none}
+.ed-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.ed-seg{display:inline-flex;flex-wrap:wrap;gap:.15rem;padding:.2rem;border-radius:99px;background:var(--w);border:1px solid var(--div)}
+.ed-seg button{border:0;background:transparent;border-radius:99px;padding:.4rem .85rem;min-height:36px;font:inherit;font-size:.85rem;font-weight:600;color:var(--txt);cursor:pointer}.ed-seg button[aria-pressed=true]{background:var(--v);color:#fff}
+.ed-state{margin-left:auto;font-size:.85rem;color:var(--mut)}.ed-state.dirty{color:var(--vt);font-weight:700}
+.ed-err{margin:0;padding:.6rem .9rem;border-radius:12px;background:var(--dangerbg);color:var(--danger);font-weight:600;font-size:.88rem}.ed-err[hidden]{display:none}
+.ed-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:.8rem}
+.ed-stage{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--div);background:#1b1b22;min-height:0}
+.ed-frame-wrap{position:absolute;top:0;left:50%;transform:translateX(-50%);overflow:hidden}.ed-frame-wrap iframe{border:0;display:block;background:#0a0a0c;transform-origin:top left}
+.ed-fail{position:absolute;inset:0;display:grid;place-content:center;gap:.8rem;justify-items:center;padding:2rem;text-align:center;background:var(--w);color:var(--txt);font-size:.9rem}.ed-fail[hidden]{display:none}.ed-fail p{max-width:46ch;margin:0}
+.ed-side{overflow:auto;border-radius:18px;border:1px solid var(--div);background:var(--w);padding:1rem;min-height:0}
+.ed-ctx{margin-bottom:1rem;width:100%}.ed-ctx button{flex:1}
+.ed-grid{display:grid;gap:.8rem}.ed-form .av-prev{display:none}
+.ed-flash{animation:edflash 1.4s ease-out}@keyframes edflash{0%{box-shadow:0 0 0 3px rgba(209,18,102,.55)}100%{box-shadow:0 0 0 3px rgba(209,18,102,0)}}
+.ed-mtabs{display:none}
+@media (max-width:900px){.ed{height:auto;min-height:0}.ed-main{grid-template-columns:1fr}.ed-stage{height:68dvh}.ed-side{max-height:none;overflow:visible}.ed-mtabs{display:inline-flex}.ed-dev{display:none}.ed[data-view=ver] .ed-side{display:none}.ed[data-view=editar] .ed-stage{display:none}.ed-state{margin-left:0;width:100%}}
 .fld-group{grid-column:1/-1;margin:1rem 0 .1rem;padding-top:.9rem;border-top:1px solid var(--div);font:700 .78rem var(--f-u);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.fld-group:first-child{margin-top:0;padding-top:0;border:0}
 .fx-help{margin:0 0 1rem;padding:.85rem 1rem;border-radius:14px;background:var(--vs);color:var(--txt);font-size:.88rem;line-height:1.55}
 .fx-list{margin:.5rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem;font-size:.85rem}.fx-list code,.fx-help code{background:rgba(0,0,0,.07);border-radius:6px;padding:.05rem .35rem;font-size:.82em}
@@ -170,7 +186,7 @@ main{padding:1.75rem clamp(1rem,3vw,2.5rem);max-width:1480px;width:100%;margin-i
 .fx-cnt{display:block;text-align:right;color:var(--mut);font-size:.72rem;font-variant-numeric:tabular-nums}
 .fx-note{display:block;color:var(--vt);font-size:.82rem;font-weight:600}
 .fld.acc{border-left:3px solid var(--v);padding-left:.7rem}.acc-b{font-style:normal;margin-left:.4rem;padding:.05rem .5rem;border-radius:99px;background:var(--vs);color:var(--vt);font-size:.68rem;font-weight:700;letter-spacing:.04em}
-.tx-prev{display:block;margin-top:.4rem;padding:.6rem .8rem;border-radius:12px;background:#0d0d11;color:#fff;font:700 1.05rem var(--f-d);text-transform:uppercase}.tx-prev small,.sheet .fld .tx-prev small{display:block;color:#c4c4cc;font:500 .7rem var(--f-u);text-transform:none;margin-bottom:.15rem}.tx-prev span,.sheet .fld .tx-prev span{color:#ff5fa8}.tx-prev b{color:#fff}
+.tx-prev{display:block;margin-top:.4rem;padding:.6rem .8rem;border-radius:12px;background:#0d0d11;color:#fff;font:700 1.05rem var(--f-d);text-transform:uppercase}.tx-prev small,.fld .tx-prev small,.sheet .fld .tx-prev small{display:block;color:#c4c4cc;font:500 .7rem var(--f-u);text-transform:none;margin-bottom:.15rem}.tx-prev span,.fld .tx-prev span,.sheet .fld .tx-prev span{color:#ff5fa8}.tx-prev b{color:#fff}
 .av-prev{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:center;margin:0 0 1rem;padding:.6rem 1rem;border-radius:12px;background:#d11266;color:#fff;font-weight:600;font-size:.88rem;text-align:center}.av-b{background:#fff;color:#d11266;border-radius:99px;padding:.1rem .8rem;font-weight:800}.av-b[hidden]{display:none}
 .admin-row:has(.rowmenu:not([hidden])){z-index:10} /* la fila con el menú abierto queda por encima de las de abajo */
 .selall{display:inline-flex;align-items:center;gap:.5rem;margin:.1rem 0 .5rem;font-size:.85rem;font-weight:600;color:var(--mut);cursor:pointer}.selall input{width:18px;height:18px;margin:0;accent-color:var(--v)}
@@ -1048,6 +1064,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="linksview" class="ml" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
+    <section id="editorview" class="ed" hidden></section>
     <section id="helpview" class="hp" hidden></section>
     <section id="hist" class="hx" hidden></section>
 
@@ -1217,6 +1234,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     steps: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>'),
     star:  svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>'),
     home:  svg('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+    pen:   svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/>'),
     text:  svg('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
     mega:  svg('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
     phone: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
@@ -1677,6 +1695,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const nset = o => { try { localStorage.setItem(NAVKEY, JSON.stringify(o)); } catch (e) {} };
   const navTree = () => [
     { g: 'Contenido', id: 'contenido', items: [
+      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen },
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'textos', l: 'Textos del sitio', icon: SECTIONS.textos.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
@@ -1787,6 +1806,10 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     setView(b.dataset.view);
   });
   function setView(k) {
+    if (current === 'editor' && k !== 'editor' && typeof edDirty === 'function' && edDirty()) {
+      askConfirm({ title: '¿Salir sin publicar?', text: 'Tenés cambios sin publicar en el editor. Si salís ahora, se pierden.', ok: 'Salir sin publicar' }).then(ok => { if (ok) { ed.drafts = {}; setView(k); } });
+      return;
+    }
     if ((k === 'plan' || k === 'team' || k === 'estado') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
     if (k === 'comp' && labMode('competencia') === 'oculto') k = 'inicio'; // función oculta para el cliente
     current = k; filter = 'todos'; query = ''; $('#search').value = ''; sel.clear(); if (k === 'plan') bill.loaded = false;
@@ -1814,13 +1837,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-kpis').innerHTML = (S.kpis ? S.kpis(all) : [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
     if (current === 'plan') return renderPlan();
     if (current === 'stats') return loadStats();
     if (current === 'comp') return renderComp();
+    if (current === 'editor') return renderEditor();
     if (current === 'help') return renderHelp();
     if (current === 'hist') return loadHist();
     if (current === 'team') return loadTeam();
@@ -2125,8 +2149,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   }
   const PAGES_TX_FLAT = {}; Object.values(PAGES_TX).flat().forEach(f => { PAGES_TX_FLAT[f.key] = PAGES_TX_FLAT[f.key] || f; });
   // Actualiza lo que depende de lo escrito: contadores, vista del título, número de WhatsApp y vista del aviso
-  function fxUpdate() {
-    const form = $('#item-form'); if (!form) return;
+  function fxUpdate(form = $('#item-form')) {
+    if (!form) return;
     const v = k => (form.elements[k] ? String(form.elements[k].value || '') : '');
     form.querySelectorAll('[data-fx]').forEach(el => {
       const t = el.dataset.fx;
@@ -2898,6 +2922,178 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       toast('Suscripción cancelada'); bill.loaded = false; renderPlan();
     }
   });
+
+
+  // ── Editor del sitio: la web a un lado (en vivo) y los textos al otro ─────────────────────────────
+  // La web se muestra en un marco con ?editor=1; el panel y la web se hablan con postMessage (solo entre estos dos orígenes).
+  // Lo que se escribe se ve enseguida en la vista previa y queda como borrador hasta tocar "Publicar cambios".
+  const ED_PAGES = [['inicio', 'Inicio', 'index.html'], ['catalogo', 'Catálogo', 'catalogo.html'], ['eventos', 'Eventos', 'eventos.html'], ['negocios', 'Para negocios', 'negocios.html'], ['terminos', 'Términos', 'terminos.html']];
+  const ed = { page: 'inicio', ctx: 'page', dev: 'desk', view: 'ver', drafts: {}, ready: false, timer: 0, built: false, push: 0 };
+  const siteOrigin = () => { try { return new URL(siteBase()).origin; } catch (e) { return ''; } };
+  const edFrame = () => $('#ed-frame');
+  const edRowFor = ctx => ctx === 'aviso' ? (cache.aviso || [])[0] : ctx === 'contacto' ? (cache.contacto || [])[0] : (cache.textos || []).find(r => r.data.slot === 'textos_' + ed.page);
+  const edData = r => (r && ed.drafts[r.id] ? ed.drafts[r.id].data : r ? r.data : {});
+  const edActive = r => (r && ed.drafts[r.id] && ed.drafts[r.id].active !== undefined ? ed.drafts[r.id].active : r ? r.active : false);
+  const edDirty = () => Object.keys(ed.drafts).length > 0;
+  const edNorm = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+
+  function readFields(form, fields) {
+    const fd = new FormData(form), data = {};
+    fields.forEach(f => {
+      const v = f.type === 'switch' ? (fd.get(f.key) === 'SI' ? 'SI' : 'NO') : f.type === 'datetime' ? toIso(fd.get(f.key)) : (fd.get(f.key) ?? '').toString().trim();
+      if (v === '') return;
+      data[f.key] = f.type === 'number' ? Number(v) : v;
+    });
+    return data;
+  }
+  const edIdentity = d => ({ ...(d.slot ? { slot: d.slot } : {}), ...(d.nombre ? { nombre: d.nombre } : {}), ...(d.donde ? { donde: d.donde } : {}) });
+
+  function renderEditor() {
+    const host = $('#editorview');
+    if (!ed.built) {
+      ed.built = true;
+      host.innerHTML = `
+        <div class="ed-bar">
+          <div class="ed-seg" role="group" aria-label="Página de la web">${ED_PAGES.map(([k, l]) => `<button type="button" data-edpage="${k}">${l}</button>`).join('')}</div>
+          <div class="ed-seg ed-dev" role="group" aria-label="Cómo se ve"><button type="button" data-eddev="desk">Escritorio</button><button type="button" data-eddev="mob">Celular</button></div>
+          <div class="ed-seg ed-mtabs" role="group" aria-label="Qué ver"><button type="button" data-edview="ver">Ver</button><button type="button" data-edview="editar">Editar</button></div>
+          <span class="ed-state" id="ed-state" role="status"></span>
+          <button type="button" class="secondary" id="ed-discard">Descartar</button>
+          <button type="button" class="primary" id="ed-save">Publicar cambios</button>
+        </div>
+        <p class="ed-err" id="ed-err" role="alert" hidden></p>
+        <div class="ed-main">
+          <div class="ed-stage" id="ed-stage">
+            <div class="ed-frame-wrap" id="ed-wrap"><iframe id="ed-frame" title="Vista previa de la web" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+            <div class="ed-fail" id="ed-fail" hidden><p><b>No se pudo cargar la vista previa.</b> Es posible que la web todavía no tenga activado el editor (hay que publicar su última versión), o que no haya conexión. Igual podés escribir los textos acá al costado: se guardan cuando toques “Publicar cambios”.</p><button type="button" class="secondary" id="ed-retry">Reintentar</button></div>
+          </div>
+          <aside class="ed-side" aria-label="Qué editar">
+            <div class="ed-seg ed-ctx" role="group" aria-label="Qué editar"><button type="button" data-edctx="page">Esta página</button><button type="button" data-edctx="aviso">Aviso</button><button type="button" data-edctx="contacto">Contacto</button></div>
+            <div id="ed-forms"></div>
+          </aside>
+        </div>`;
+    }
+    host.dataset.view = ed.view;
+    edPaint(); edSide(); edLoadFrame(); edLayout();
+  }
+  function edPaint() {
+    document.querySelectorAll('[data-edpage]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.edpage === ed.page)));
+    document.querySelectorAll('[data-eddev]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.eddev === ed.dev)));
+    document.querySelectorAll('[data-edview]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.edview === ed.view)));
+    document.querySelectorAll('[data-edctx]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.edctx === ed.ctx)));
+    const n = Object.keys(ed.drafts).length, st = $('#ed-state');
+    st.textContent = n ? (n === 1 ? 'Hay cambios sin publicar' : `Hay cambios sin publicar en ${n} secciones`) : 'Todo publicado'; st.classList.toggle('dirty', n > 0);
+    $('#ed-save').disabled = !n; $('#ed-discard').disabled = !n;
+    $('#editorview').dataset.view = ed.view;
+  }
+  function edLoadFrame() {
+    const fr = edFrame(), file = ED_PAGES.find(x => x[0] === ed.page)[2], url = `${siteBase()}${file}?editor=1`;
+    ed.ready = false; $('#ed-fail').hidden = true; clearTimeout(ed.timer);
+    if (fr.dataset.url !== url) { fr.dataset.url = url; fr.src = url; }
+    ed.timer = setTimeout(() => { if (!ed.ready) $('#ed-fail').hidden = false; }, 9000);
+  }
+  // Escritorio: la web se dibuja a 1280 px y se achica para que entre; celular: 390 px
+  function edLayout() {
+    const stage = $('#ed-stage'), wrap = $('#ed-wrap'), fr = edFrame(); if (!stage || !fr) return;
+    const W = stage.clientWidth, H = stage.clientHeight || 600, w = ed.dev === 'mob' ? 390 : 1280, k = Math.min(1, W / w);
+    fr.style.width = w + 'px'; fr.style.height = Math.round(H / k) + 'px'; fr.style.transform = `scale(${k})`;
+    wrap.style.width = Math.round(w * k) + 'px'; wrap.style.height = H + 'px';
+  }
+  window.addEventListener('resize', () => { if (current === 'editor') edLayout(); });
+
+  // Panel lateral: los campos de lo que se está editando (esta página, el aviso o los datos de contacto)
+  function edSide() {
+    const box = $('#ed-forms'), row = edRowFor(ed.ctx);
+    if (!row) { box.innerHTML = '<p class="fx-help">Todavía no está creado. Usá la sección correspondiente del menú para crearlo.</p>'; return; }
+    const S = SECTIONS[row.section], d = edData(row), FL = fieldsOf(S, row.data);
+    const basic = FL.filter(f => f.type !== 'switch' && !f.sched), sch = FL.filter(f => f.sched);
+    const extra = ed.ctx === 'aviso' ? `<label class="sw-row"><span><b>Mostrar en la web</b><small>Si lo apagás, queda guardado pero oculto. En esta vista previa se ve siempre.</small></span><input class="sw" type="checkbox" name="__active" ${edActive(row) ? 'checked' : ''}></label>
+      <details class="more"><summary>Programar publicación</summary><div class="ed-grid">${sch.map(f => fieldHtml(f, d[f.key])).join('')}</div></details>` : '';
+    box.innerHTML = `<form class="ed-form" id="ed-form" autocomplete="off" novalidate data-row="${row.id}">${S.intro ? S.intro(d) : ''}<div class="ed-grid">${basic.map((f, i) => (f.group && f.group !== (basic[i - 1] || {}).group ? `<h3 class="fld-group">${esc(f.group)}</h3>` : '') + fieldHtml(f, d[f.key])).join('')}</div>${extra}</form>`;
+    fxUpdate($('#ed-form'));
+  }
+  // Lee el formulario, lo compara con lo guardado y deja (o saca) el borrador
+  function edCollect() {
+    const form = $('#ed-form'); if (!form) return;
+    const row = (cache.textos || []).concat(cache.contacto || [], cache.aviso || []).find(r => r.id === form.dataset.row); if (!row) return;
+    const S = SECTIONS[row.section], data = { ...edIdentity(row.data), ...readFields(form, fieldsOf(S, row.data).filter(f => f.type !== 'switch' || f.sched)) };
+    const active = form.elements.__active ? form.elements.__active.checked : row.active;
+    if (edNorm(data) === edNorm(row.data) && active === row.active) delete ed.drafts[row.id]; else ed.drafts[row.id] = { data, active };
+    fxUpdate(form); edPaint(); edPushSoon();
+  }
+  const edPushSoon = () => { clearTimeout(ed.push); ed.push = setTimeout(edPush, 120); };
+  function edPush() {
+    const fr = edFrame(); if (!fr || !fr.contentWindow || !ed.ready) return;
+    const texts = {}; (cache.textos || []).forEach(r => { texts[String(r.data.slot).replace(/^textos_/, '')] = edData(r); });
+    const c = (cache.contacto || [])[0], a = (cache.aviso || [])[0];
+    fr.contentWindow.postMessage({ t: 'set', texts, contact: c ? edData(c) : null, aviso: a ? edData(a) : null }, siteOrigin());
+  }
+  // Lo que avisa la web: que cargó, o que se tocó un texto
+  window.addEventListener('message', e => {
+    if (current !== 'editor' || e.origin !== siteOrigin() || e.source !== (edFrame() || {}).contentWindow) return;
+    const m = e.data || {};
+    if (m.t === 'ready') { ed.ready = true; $('#ed-fail').hidden = true; edPush(); edLayout(); }
+    else if (m.t === 'select' && typeof m.key === 'string') edSelect(m.key);
+  });
+  function edSelect(key) {
+    let ctx = ed.ctx, name = '';
+    if (key === 'aviso') { ctx = 'aviso'; name = 'texto'; }
+    else if (key === 'contacto') { ctx = 'contacto'; name = 'whatsapp'; }
+    else if (/^txt:[a-z]+\.[a-z_0-9]+$/.test(key)) { const [pg, nm] = key.slice(4).split('.'); if (pg !== ed.page) return; ctx = 'page'; name = nm; }
+    else return;
+    if (ctx !== ed.ctx) { ed.ctx = ctx; edSide(); }
+    ed.view = 'editar'; edPaint();
+    const inp = $('#ed-form') && $('#ed-form').elements[name];
+    if (inp) { const box = inp.closest('.fld') || inp; box.scrollIntoView({ block: 'center', behavior: 'smooth' }); inp.focus({ preventScroll: true }); box.classList.add('ed-flash'); setTimeout(() => box.classList.remove('ed-flash'), 1400); }
+  }
+  // Al entrar a un campo, se marca ese lugar en la web
+  $('#editorview').addEventListener('focusin', e => {
+    const n = e.target.name; if (!n || !e.target.closest('#ed-form') || !ed.ready) return;
+    const key = ed.ctx === 'aviso' ? 'aviso' : ed.ctx === 'contacto' ? 'contacto' : `txt:${ed.page}.${n}`;
+    const fr = edFrame(); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ t: 'hl', key }, siteOrigin());
+  });
+  $('#editorview').addEventListener('input', e => { if (e.target.closest('#ed-form')) edCollect(); });
+  $('#editorview').addEventListener('change', e => { if (e.target.closest('#ed-form')) edCollect(); });
+  $('#editorview').addEventListener('click', async e => {
+    const pg = e.target.closest('[data-edpage]'), dv = e.target.closest('[data-eddev]'), vw = e.target.closest('[data-edview]'), cx = e.target.closest('[data-edctx]'), ob = e.target.closest('[data-orig]');
+    if (pg) { ed.page = pg.dataset.edpage; if (ed.ctx === 'page') edSide(); else { ed.ctx = 'page'; edSide(); } edPaint(); edLoadFrame(); return; }
+    if (dv) { ed.dev = dv.dataset.eddev; edPaint(); return edLayout(); }
+    if (vw) { ed.view = vw.dataset.edview; edPaint(); return edLayout(); }
+    if (cx) { ed.ctx = cx.dataset.edctx; edSide(); return edPaint(); }
+    if (ob) { const inp = $('#ed-form').elements[ob.dataset.orig]; if (inp) { inp.value = ob.dataset.val; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); } return; }
+    if (e.target.closest('#ed-retry')) return edLoadFrame();
+    if (e.target.closest('#ed-discard')) {
+      if (!(await askConfirm({ title: '¿Descartar los cambios?', text: 'Se pierde lo que escribiste y no se publicó.', ok: 'Descartar' }))) return;
+      ed.drafts = {}; edSide(); edPaint(); return edPush();
+    }
+    if (e.target.closest('#ed-save')) return edSave();
+  });
+  const edError = t => { const el = $('#ed-err'); el.textContent = t || ''; el.hidden = !t; };
+  // Publicar: valida cada borrador, pide las confirmaciones (Términos) y guarda
+  async function edSave() {
+    edError('');
+    const ids = Object.keys(ed.drafts); if (!ids.length) return;
+    const rows = ids.map(id => (cache.textos || []).concat(cache.contacto || [], cache.aviso || []).find(r => r.id === id)).filter(Boolean);
+    const out = [];
+    for (const row of rows) {
+      const S = SECTIONS[row.section], dr = ed.drafts[row.id], data = { ...dr.data }, active = S.fixed ? true : !!dr.active;
+      if (row.section === 'aviso') { data.slot = 'aviso'; data.nombre = 'Aviso del sitio'; }
+      const bad = S.validate && S.validate(data, active);
+      if (bad) { ed.ctx = row.section === 'textos' ? 'page' : row.section; if (row.section === 'textos') ed.page = String(row.data.slot).replace('textos_', ''); edSide(); edPaint(); edLoadFrame(); return edError(bad); }
+      if (S.beforeSave) S.beforeSave(data, row);
+      const m = S.confirmSave && S.confirmSave(data, row);
+      if (m && !(await askConfirm(m))) return;
+      out.push({ row, data, active });
+    }
+    $('#ed-save').disabled = true;
+    for (const o of out) {
+      const { error } = await sb.from('items').update({ data: o.data, active: o.active }).eq('id', o.row.id);
+      if (error) { edPaint(); return edError('No se pudo publicar: ' + error.message); }
+    }
+    await Promise.all(['textos', 'contacto', 'aviso'].map(load));
+    ed.drafts = {}; edSide(); edPaint(); edPush(); toast('Cambios publicados · ya se ven en la web');
+  }
+  window.addEventListener('beforeunload', e => { if (current === 'editor' && edDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {
