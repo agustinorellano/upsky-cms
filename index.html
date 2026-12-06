@@ -120,8 +120,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--v)}
 .nav-g:hover{color:#c9c9d2}.nav-g svg{width:12px;height:12px;transition:transform .15s;flex:none}.nav-g[aria-expanded=false] svg{transform:rotate(-90deg)}
 .nav-g .nd{margin-left:auto;margin-right:.5rem}
 .nav-items{display:grid;gap:.1rem}
-.nd{width:8px;height:8px;border-radius:50%;background:var(--v);flex:none;box-shadow:0 0 0 3px rgba(236,31,122,.22)}
-.admin-nav .nd{margin-left:auto}
+.nd{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:var(--v);color:#fff;font:700 .68rem/1 var(--f-u);font-variant-numeric:tabular-nums;flex:none;box-shadow:0 0 0 3px rgba(236,31,122,.22)}
+.nd[hidden]{display:none}
+.admin-nav .nd,.rowmenu .nd{margin-left:auto}.um-menu button .nd{margin-left:auto}
+.um-btn{position:relative}.um-nd{position:absolute;left:30px;top:2px;box-shadow:0 0 0 2px #17171c}
+#nav{overflow-x:hidden;grid-template-columns:minmax(0,1fr)}.nav-grp,.nav-items{min-width:0}.nav-items{grid-template-columns:minmax(0,1fr)}.admin-nav{min-width:0}.admin-nav>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .um-btn{display:flex;align-items:center;gap:.65rem;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:.55rem .65rem;color:#fff;text-align:left}
 .um-btn:hover,.um-btn[aria-expanded=true]{background:rgba(255,255,255,.12)}
 .um-av{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ec1f7a,#7c3aed);display:grid;place-items:center;font:700 .8rem var(--f-u);color:#fff}
@@ -159,8 +162,26 @@ main{padding:1.75rem clamp(1rem,3vw,2.5rem);max-width:1480px;width:100%;margin-i
 .admin-row{display:grid;grid-template-columns:132px 1fr auto;gap:1.1rem;align-items:center;background:var(--w);border:1px solid var(--div);border-radius:var(--rl);padding:.7rem;box-shadow:var(--sh);transition:box-shadow .15s,transform .15s}
 .admin-row{cursor:pointer;position:relative}
 .rsel{position:absolute;left:.7rem;top:.7rem;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin:-11px;cursor:pointer}
-.rsel input{width:20px;height:20px;margin:0;accent-color:var(--v);cursor:pointer}
+/* Selector de las listas: redondeado, de la marca, se ve sobre cualquier foto */
+.rsel input,.selall input{-webkit-appearance:none;appearance:none;flex:none;width:24px;height:24px;margin:0;border-radius:8px;cursor:pointer;display:grid;place-content:center;transition:background .15s,border-color .15s,transform .12s,box-shadow .15s}
+.rsel input{border:2px solid rgba(255,255,255,.95);background:rgba(18,18,24,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.selall input{border:2px solid var(--mut);background:var(--w)}
+.rsel input:hover{transform:scale(1.08);background:rgba(18,18,24,.55)}.selall input:hover{border-color:var(--v)}
+.rsel input:checked,.selall input:checked,.selall input:indeterminate{background-color:var(--v);border-color:var(--v);box-shadow:0 2px 8px rgba(209,18,102,.45)}
+.rsel input:checked,.selall input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");background-size:16px;background-position:center;background-repeat:no-repeat}
+.selall input:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");background-size:16px;background-position:center;background-repeat:no-repeat}
+.rsel input:focus-visible,.selall input:focus-visible{outline:3px solid var(--vt);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.rsel input,.selall input{transition:none}}
 .admin-row.picked{border-color:var(--v);background:var(--vs)}
+.pp-prev{display:grid;grid-template-columns:90px 1fr;margin:0 0 1rem;border-radius:14px;overflow:hidden;background:#121216;color:#f5f5f7}
+.pp-i{background:linear-gradient(135deg,#1c1c22,#d11266)}.pp-b{display:grid;gap:.35rem;padding:.9rem 1rem;text-align:center}.pp-t{font:800 1rem/1.1 var(--f-d);text-transform:uppercase}.pp-s{font-size:.78rem;color:#c9c9d1}
+.pp-f{border:1.5px solid rgba(255,255,255,.35);border-radius:99px;padding:.35rem .8rem;font-size:.78rem;color:#a3a3ad;text-align:left}.pp-btn{background:#d11266;border-radius:99px;padding:.4rem;font-weight:800;font-size:.8rem}.pp-l{color:#a9a9b3;font-size:.64rem;line-height:1.35}
+.ed-form .pp-prev{display:none}
+.nw-note{margin-top:.8rem}.nw-tools{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:.2rem 0 .7rem}.nw-search{max-width:360px;flex:1 1 240px}.nw-count{color:var(--mut);font-size:.85rem}
+.nw-list{display:grid;gap:.5rem}.nw-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:.8rem;align-items:center;background:var(--w);border:1px solid var(--div);border-radius:14px;padding:.7rem 1rem}
+.nw-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nw-meta{color:var(--mut);font-size:.82rem}
+.nw-del{border:1px solid #f1c5c0;background:var(--w);color:var(--danger);border-radius:99px;padding:.35rem .9rem;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;min-height:36px}.nw-del:hover{background:var(--dangerbg)}
+@media (max-width:700px){.nw-row{grid-template-columns:1fr auto}.nw-meta{grid-column:1;grid-row:2}.nw-del{grid-column:2;grid-row:1 / span 2}}
 .thumb.sys{display:grid;place-items:center;background:var(--vs);color:var(--vt)}.thumb.sys svg{width:34px;height:34px}
 .ed{display:flex;flex-direction:column;gap:.7rem;height:calc(100dvh - 130px);min-height:560px}.ed[hidden]{display:none}
 .ed-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
@@ -189,7 +210,7 @@ main{padding:1.75rem clamp(1rem,3vw,2.5rem);max-width:1480px;width:100%;margin-i
 .tx-prev{display:block;margin-top:.4rem;padding:.6rem .8rem;border-radius:12px;background:#0d0d11;color:#fff;font:700 1.05rem var(--f-d);text-transform:uppercase}.tx-prev small,.fld .tx-prev small,.sheet .fld .tx-prev small{display:block;color:#c4c4cc;font:500 .7rem var(--f-u);text-transform:none;margin-bottom:.15rem}.tx-prev span,.fld .tx-prev span,.sheet .fld .tx-prev span{color:#ff5fa8}.tx-prev b{color:#fff}
 .av-prev{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:center;margin:0 0 1rem;padding:.6rem 1rem;border-radius:12px;background:#d11266;color:#fff;font-weight:600;font-size:.88rem;text-align:center}.av-b{background:#fff;color:#d11266;border-radius:99px;padding:.1rem .8rem;font-weight:800}.av-b[hidden]{display:none}
 .admin-row:has(.rowmenu:not([hidden])){z-index:10} /* la fila con el menú abierto queda por encima de las de abajo */
-.selall{display:inline-flex;align-items:center;gap:.5rem;margin:.1rem 0 .5rem;font-size:.85rem;font-weight:600;color:var(--mut);cursor:pointer}.selall input{width:18px;height:18px;margin:0;accent-color:var(--v)}
+.selall{display:inline-flex;align-items:center;gap:.5rem;margin:.1rem 0 .5rem;font-size:.85rem;font-weight:600;color:var(--mut);cursor:pointer}
 .bulkbar{position:sticky;top:.5rem;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:var(--ink);color:#fff;border-radius:16px;padding:.6rem .8rem;margin:0 0 .7rem;box-shadow:var(--shh)}
 .bulkbar[hidden]{display:none}.bulkbar b{margin-right:auto;font-size:.9rem}
 .bulkbar button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.4rem .9rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;min-height:36px}.bulkbar button:hover{background:rgba(255,255,255,.2)}
@@ -889,7 +910,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   .bnav button{position:relative;display:grid;justify-items:center;align-content:center;gap:.15rem;min-height:56px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:.68rem;font-weight:600;border-radius:14px;cursor:pointer}
   .bnav button svg{width:22px;height:22px}
   .bnav button[aria-current=page]{color:var(--vt);background:var(--vs)}
-  .bnav .nd{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--v)}
+  .bnav .nd{position:absolute;top:4px;left:calc(50% + 4px);box-shadow:0 0 0 2px var(--w)}
   .bnav .nd[hidden]{display:none}
   #main-content{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -902,7 +923,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   .more-sheet .mg button svg{width:20px;height:20px;flex:none;color:var(--vt)}
   .more-sheet .mg button[aria-current=page]{background:var(--vs);border-color:var(--v)}
   .more-sheet .mg button.out,.more-sheet .mg button.out svg{color:var(--danger)}
-  .more-sheet .mg .nd{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--v)}
+  .more-sheet .mg .nd{position:absolute;top:-6px;right:-4px;box-shadow:0 0 0 2px var(--w)}
   .admin-shell{grid-template-columns:1fr}
   .admin-sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.75rem;margin:10px 10px 0;border-radius:22px}
   #nav{order:3;width:100%;flex:none;overflow:visible;margin-right:0;padding-right:0}
@@ -1065,6 +1086,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="editorview" class="ed" hidden></section>
+    <section id="newsview" class="nw" hidden></section>
     <section id="helpview" class="hp" hidden></section>
     <section id="hist" class="hx" hidden></section>
 
@@ -1235,6 +1257,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     star:  svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/>'),
     home:  svg('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
     pen:   svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/>'),
+    mail:  svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
     text:  svg('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
     mega:  svg('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
     phone: svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
@@ -1475,6 +1498,33 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
         { key: 'respuesta', label: 'Respuesta', type: 'textarea', required: true, max: 600, rows: 6, full: true, placeholder: 'No. UP SKY es una bebida analcohólica…' },
       ],
     },
+    popup: {
+      label: 'Popup de newsletter', icon: ICON.mail, sys: true, single: true,
+      desc: 'La ventana que invita a dejar el mail para recibir novedades. Aparece una sola vez, a los pocos segundos o cuando la persona está por irse, y los mails se guardan en Suscriptores.',
+      title: i => i.nombre || 'Popup de newsletter', meta: () => 'Ventana emergente en la web', sub: i => i.titulo ? `“${i.titulo}”` : 'Todavía sin título',
+      kpis: all => [[all[0] && isLive(all[0]) ? 'Sí' : 'No', 'se está mostrando en la web']],
+      intro: () => `<div class="fx-help"><b>¿Cómo funciona?</b> Cuando está encendido, aparece una ventana sobre la web con tu título, un texto, un campo para el mail y el aviso legal. Cada mail que dejan se guarda en <b>Suscriptores</b>. Aparece una vez: si la persona la cierra, no vuelve por unos días, y si se suscribe, no vuelve nunca más.<br><b>Para encenderlo</b> hace falta el título y el aviso legal. Se prende y se apaga con “Mostrar en la web”, y en “Programar publicación” elegís desde y hasta qué día aparece.</div>
+        <div class="pp-prev" data-fx="popup" role="img" aria-label="Vista previa del popup"><div class="pp-i" aria-hidden="true"></div><div class="pp-b"><b class="pp-t"></b><span class="pp-s"></span><span class="pp-f">Tu email</span><span class="pp-btn"></span><small class="pp-l"></small></div></div>`,
+      fields: [
+        { key: 'titulo', label: 'Título', max: 80, full: true, placeholder: 'Sumate a la comunidad UP SKY' },
+        { key: 'bajada', label: 'Texto de apoyo', type: 'textarea', max: 200, rows: 3, full: true, placeholder: 'Enterate primero de las novedades, los eventos y las promos.' },
+        { key: 'boton', label: 'Texto del botón', max: 40, placeholder: 'Quiero suscribirme' },
+        { key: 'exito', label: 'Mensaje al suscribirse', max: 160, full: true, placeholder: '¡Listo! Ya estás suscripto.' },
+        { key: 'consentimiento', label: 'Aviso legal (consentimiento)', type: 'textarea', max: 500, rows: 4, full: true, hint: 'Es obligatorio: tiene que decir para qué se usa el mail y que pueden pedir la baja. Podés poner un link así: [Términos y condiciones](terminos.html).' },
+        { key: 'aparece', label: 'Cuándo aparece', type: 'select', native: true, default: 'ambos', options: [['ambos', 'A los pocos segundos o cuando la persona se va'], ['tiempo', 'Solo a los pocos segundos'], ['salida', 'Solo cuando la persona se va (en el celular, a los 20 segundos)']] },
+        { key: 'segundos', label: 'Segundos de espera', type: 'number', min: 5, max: 60, suf: 's', hint: 'Entre 5 y 60.' },
+        { key: 'repetir_dias', label: 'Si lo cierra, no mostrarlo por', type: 'number', min: 1, max: 365, suf: 'días', hint: 'Entre 1 y 365.' },
+        ...IMGS(1),
+      ],
+      validate: (data, active) => {
+        if (active && !data.titulo) return 'Escribí el título para encender el popup.';
+        if (active && !data.consentimiento) return 'El aviso legal es obligatorio para encender el popup.';
+        if (data.segundos !== undefined && !(Number(data.segundos) >= 5 && Number(data.segundos) <= 60)) return 'Los segundos de espera tienen que estar entre 5 y 60.';
+        if (data.repetir_dias !== undefined && !(Number(data.repetir_dias) >= 1 && Number(data.repetir_dias) <= 365)) return 'Los días tienen que estar entre 1 y 365.';
+        if (!data.aparece) data.aparece = 'ambos';
+        return '';
+      },
+    },
   };
   // Nombre del producto al que apunta una promoción (o "Todos los productos")
   function promoTarget(i) {
@@ -1485,8 +1535,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // Qué va en "Más opciones", prefijos/sufijos y textos de ayuda del nuevo formulario
   const ADV = { productos: ['max_por_pedido', 'desc_desde_5', 'desc_desde_10', 'etiqueta', 'colores', 'descripcion', 'detalles'], mayorista: ['nota', 'detalles'], pasos_negocios: [], eventos: ['etiquetas', 'descripcion'], comunidad: [], sitio: [], promos: [] };
-  ADV.textos = []; ADV.contacto = []; ADV.aviso = []; ADV.faq = [];
+  ADV.textos = []; ADV.contacto = []; ADV.aviso = []; ADV.faq = []; ADV.popup = [];
   const AFFIX = { precio: { pre: '$' }, desc_desde_5: { suf: '%' }, desc_desde_10: { suf: '%' }, destacado: { sub: 'Aparece entre los productos de la página de inicio' }, descuento: { suf: '%', min: 1, max: 90 } };
+  SECTIONS.popup.galHint = 'Foto al costado del popup. Si no ponés ninguna, el popup se ve solo con texto.';
   SECTIONS.sitio.galHint = 'Foto que se muestra en ese lugar de la web. Si es el video del producto, es la foto para celulares.';
   SECTIONS.productos.galHint = 'En vasos, la foto 1 es del primer color, la 2 del segundo, etc.';
   Object.entries(SECTIONS).forEach(([k, S]) => {
@@ -1650,6 +1701,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (location.hash === '#estado' && isAdmin()) setView('estado');
     if (location.hash === '#estadisticas') setView('stats');
     (labMode('competencia') === 'activo' ? loadComp() : Promise.resolve()).then(() => { pushPaint(); if (current === 'comp') renderComp(); }); // en fábrica no se consulta nada
+    loadNewsCount(); loadBillStatus();
   }
 
   $('#login-form').addEventListener('submit', async e => {
@@ -1710,7 +1762,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'faq', l: 'Preguntas frecuentes', icon: SECTIONS.faq.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'popup', l: 'Popup de newsletter', icon: SECTIONS.popup.icon }, { k: 'news', l: 'Suscriptores', icon: ICON.users }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1724,13 +1776,13 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   }
   function buildNav() {
     const closed = nget().closed || {};
-    const btn = it => `<button class="admin-nav${isIn(it, current) ? ' active' : ''}" data-view="${it.go || it.k}" data-nk="${it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}<i class="nd" hidden></i></button>`;
+    const btn = it => `<button class="admin-nav${isIn(it, current) ? ' active' : ''}" data-view="${it.go || it.k}" data-nk="${it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}<i class="nd" data-n="0" hidden></i></button>`;
     $('#nav').innerHTML = btn({ k: 'inicio', l: 'Inicio', icon: ICON.home }) + navTree().map(g => {
       const hasActive = g.items.some(it => isIn(it, current)), open = hasActive || !closed[g.id];
       return `<div class="nav-grp"><button type="button" class="nav-g" data-g="${g.id}" aria-expanded="${open}" aria-controls="ng-${g.id}"><span>${g.g}</span><i class="nd" hidden></i>${CHEV}</button><div class="nav-items" id="ng-${g.id}" ${open ? '' : 'hidden'}>${g.items.map(btn).join('')}</div></div>`;
     }).join('');
-    paintNavDots();
     paintUserMenu();
+    paintNavDots();
     paintBrand();
     paintBottomNav();
   }
@@ -1738,13 +1790,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const BAR = ['inicio', 'productos', 'eventos', 'stats'];
   function paintBottomNav() {
     const all = [{ k: 'inicio', l: 'Inicio', icon: ICON.home }, ...navTree().flatMap(g => g.items)];
-    const hot = k => !!document.querySelector(`#nav .admin-nav[data-nk="${k}"] .nd:not([hidden])`);
-    const bt = k => { const it = all.find(x => x.k === k); return `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span><i class="nd" ${hot(k) ? '' : 'hidden'}></i></button>`; };
+    const cnt = k => +((document.querySelector(`#nav .admin-nav[data-nk="${k}"] .nd`) || {}).dataset || {}).n || 0, ucnt = k => +((document.querySelector(`#um-menu [data-um="${k}"] .nd`) || {}).dataset || {}).n || 0;
+    const nb = n => `<i class="nd" data-n="${n}" ${n ? '' : 'hidden'}>${n ? badgeInner(n) : ''}</i>`;
+    const bt = k => { const it = all.find(x => x.k === k); return `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${nb(cnt(k))}</button>`; };
     const inBar = all.some(it => BAR.includes(it.k) && isIn(it, current));
-    const moreHot = all.some(it => !BAR.includes(it.k) && hot(it.k));
-    $('#bnav').innerHTML = BAR.map(bt).join('') + `<button type="button" data-more aria-haspopup="dialog" aria-expanded="false" ${!inBar ? 'aria-current="page"' : ''}>${svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>Más</span><i class="nd" ${moreHot ? '' : 'hidden'}></i></button>`;
-    const item = it => `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}<i class="nd" ${hot(it.k) ? '' : 'hidden'}></i></button>`;
-    const acc = (v, ic, l, c = '') => `<button type="button" data-um="${v}" class="${c}">${ic}<span>${l}</span></button>`;
+    const moreN = all.filter(it => !BAR.includes(it.k)).reduce((a, it) => a + cnt(it.k), 0) + ['help', 'contacto', 'team', 'estado', 'plan'].reduce((a, k) => a + ucnt(k), 0);
+    $('#bnav').innerHTML = BAR.map(bt).join('') + `<button type="button" data-more aria-haspopup="dialog" aria-expanded="false" ${!inBar ? 'aria-current="page"' : ''}>${svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>Más</span>${nb(moreN)}</button>`;
+    const item = it => `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}${nb(cnt(it.k))}</button>`;
+    const acc = (v, ic, l, c = '') => `<button type="button" data-um="${v}" class="${c}">${ic}<span>${l}</span>${c ? '' : nb(ucnt(v))}</button>`;
     $('#more-sheet').innerHTML = '<div class="grab"></div>' + navTree().map(g => `<h2>${g.g}</h2><div class="mg">${g.items.map(item).join('')}</div>`).join('') +
       `<h2>Cuenta</h2><div class="mg">${acc('help', ICON.help, 'Ayuda')}${acc('contacto', ICON.phone, 'Datos de contacto')}${isAdmin() ? acc('team', ICON.users, 'Equipo') + acc('estado', ICON.pulse, 'Estado del sitio') + acc('plan', ICON.card, 'Mi plan') : ''}${acc('out', svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), 'Cerrar sesión', 'out')}</div>`;
   }
@@ -1769,15 +1822,21 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#more-sheet').hidden) moreOpen(false); });
   // Punto de color: solo donde hay algo que atender (no contadores)
+  // Globito con la cantidad de avisos sin ver de cada sección (se apaga al entrar). 9+ si son más de nueve.
+  const badgeInner = n => `<span aria-hidden="true">${n > 9 ? '9+' : n}</span><span class="sr-only">${n} ${n === 1 ? 'aviso nuevo' : 'avisos nuevos'}</span>`;
+  const putBadge = (el, n) => { if (!el) return; el.hidden = !n; el.dataset.n = n || 0; el.innerHTML = n ? badgeInner(n) : ''; };
   function paintNavDots(items) {
     let list; try { list = items || notifItems(); } catch (e) { list = []; }
-    const seen = nget().seen || {};
-    const hot = new Set(list.filter(x => !seen[x.id]).map(x => x.link).filter(l => l && l !== '#push'));
+    const seen = nget().seen || {}, m = {};
+    list.filter(x => !seen[x.id] && x.link && x.link !== '#push').forEach(x => { m[x.link] = (m[x.link] || 0) + (x.n || 1); });
     document.querySelectorAll('#nav .admin-nav').forEach(b => {
       const it = [{ k: 'inicio' }, ...navTree().flatMap(g => g.items)].find(x => x.k === b.dataset.nk);
-      b.querySelector('.nd').hidden = !(it && [it.k, ...(it.views || [])].some(v => hot.has(v)) && !isIn(it, current));
+      putBadge(b.querySelector('.nd'), it && !isIn(it, current) ? [it.k, ...(it.views || [])].reduce((a, v) => a + (m[v] || 0), 0) : 0);
     });
-    document.querySelectorAll('#nav .nav-g').forEach(h => { h.querySelector('.nd').hidden = h.getAttribute('aria-expanded') === 'true' || !h.nextElementSibling.querySelector('.nd:not([hidden])'); });
+    document.querySelectorAll('#nav .nav-g').forEach(h => { const open = h.getAttribute('aria-expanded') === 'true'; putBadge(h.querySelector('.nd'), open ? 0 : [...h.nextElementSibling.querySelectorAll('.nd')].reduce((a, e) => a + (+e.dataset.n || 0), 0)); });
+    let tot = 0;
+    document.querySelectorAll('#um-menu [data-um]').forEach(b => { const n = b.dataset.um === current ? 0 : (m[b.dataset.um] || 0); putBadge(b.querySelector('.nd'), n); tot += n; });
+    putBadge(document.querySelector('#um-btn .um-nd'), tot);
     if (document.querySelector('#bnav') && typeof paintBottomNav === 'function' && !items) { try { paintBottomNav(); } catch (e) {} }
   }
   // Al entrar a una sección se apaga su punto; la campana conserva el aviso hasta que lo descartes
@@ -1791,8 +1850,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   function paintUserMenu() {
     const b = $('#um-btn'); if (!b || !me) return;
     b.hidden = false;
-    b.innerHTML = `<span class="um-av" aria-hidden="true">${esc(initials(me.name || me.email))}</span><span class="um-t"><b>${esc(me.name || me.email)}</b><small>${esc(ROLE_NAME[me.role] || '')}${me.is_support ? ' · Soporte' : ''}</small></span>${CHEV}`;
-    const item = (v, ic, l) => `<button type="button" role="menuitem" data-um="${v}">${ic}${l}</button>`;
+    b.innerHTML = `<span class="um-av" aria-hidden="true">${esc(initials(me.name || me.email))}</span><span class="um-t"><b>${esc(me.name || me.email)}</b><small>${esc(ROLE_NAME[me.role] || '')}${me.is_support ? ' · Soporte' : ''}</small></span>${CHEV}<i class="nd um-nd" data-n="0" hidden></i>`;
+    const item = (v, ic, l) => `<button type="button" role="menuitem" data-um="${v}">${ic}${l}<i class="nd" data-n="0" hidden></i></button>`;
     $('#um-menu').innerHTML = item('help', ICON.help, 'Ayuda') + item('contacto', ICON.phone, 'Datos de contacto') + (isAdmin() ? item('team', ICON.users, 'Equipo') + item('estado', ICON.pulse, 'Estado del sitio') + item('plan', ICON.card, 'Mi plan') : '') + '<hr>' + `<button type="button" role="menuitem" class="out" data-um="out">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}Cerrar sesión</button>`;
   }
   const umClose = () => { const m = $('#um-menu'); if (m && !m.hidden) { m.hidden = true; $('#um-btn').setAttribute('aria-expanded', 'false'); } };
@@ -1848,7 +1907,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-kpis').innerHTML = (S.kpis ? S.kpis(all) : [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
@@ -1856,6 +1915,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'stats') return loadStats();
     if (current === 'comp') return renderComp();
     if (current === 'editor') return renderEditor();
+    if (current === 'news') return renderNews();
     if (current === 'help') return renderHelp();
     if (current === 'hist') return loadHist();
     if (current === 'team') return loadTeam();
@@ -2155,7 +2215,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (f.orig) h += `<small class="fx-orig">Original: “${esc(f.orig)}”${f.type === 'textarea' || f.type === 'text' ? ` <button type="button" class="linkbtn" data-orig="${f.key}" data-val="${esc(f.orig)}">Volver al original</button>` : ''} · Si lo dejás vacío, se usa el original.</small>`;
     if (f.accent) h += `<span class="tx-prev" data-fx="accent" data-a="${f.prev}" data-b="${f.key}" data-oa="${esc(((PAGES_TX_FLAT[f.prev] || {}).orig) || '')}" data-ob="${esc(f.orig || '')}"><small>Así se ve el título:</small> <b></b> <span></span></span>`;
     if (f.wa) h += `<span class="fx-note" data-fx="wa" data-k="${f.key}"></span>`;
-    if (f.max) h += `<span class="fx-cnt" data-fx="cnt" data-k="${f.key}" data-max="${f.max}" aria-hidden="true"></span>`;
+    if (f.max && f.type !== 'number') h += `<span class="fx-cnt" data-fx="cnt" data-k="${f.key}" data-max="${f.max}" aria-hidden="true"></span>`;
     return h;
   }
   const PAGES_TX_FLAT = {}; Object.values(PAGES_TX).flat().forEach(f => { PAGES_TX_FLAT[f.key] = PAGES_TX_FLAT[f.key] || f; });
@@ -2168,6 +2228,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       if (t === 'cnt') el.textContent = `${v(el.dataset.k).length}/${el.dataset.max}`;
       else if (t === 'accent') { el.querySelector('b').textContent = v(el.dataset.a).trim() || el.dataset.oa; el.querySelector('span').textContent = v(el.dataset.b).trim() || el.dataset.ob; }
       else if (t === 'wa') { const n = v(el.dataset.k).replace(/\D/g, ''); el.textContent = n ? `Se va a ver así: ${fmtWa(n)}` : ''; }
+      else if (t === 'popup') { const q = (sel, val) => { const n = el.querySelector(sel); if (n) n.textContent = val; }; q('.pp-t', v('titulo').trim() || 'Título del popup'); q('.pp-s', v('bajada').trim()); q('.pp-btn', v('boton').trim() || 'Quiero suscribirme'); q('.pp-l', v('consentimiento').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim()); }
       else if (t === 'aviso') { const b = el.querySelector('.av-b'), txt = v('texto').trim(), bt = v('boton_texto').trim(); el.querySelector('.av-t').textContent = txt || 'Acá va tu mensaje'; b.hidden = !(v('destino') && bt); b.textContent = bt; }
     });
   }
@@ -2316,7 +2377,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       const el = $('#form-error'); el.textContent = '“Ocultar desde” tiene que ser posterior a “Publicar desde”.'; el.hidden = false; return;
     }
     if (S.fixed && editing) { data.slot = editing.data.slot; data.nombre = editing.data.nombre; data.donde = editing.data.donde; }
-    if (current === 'aviso') { data.slot = 'aviso'; data.nombre = 'Aviso del sitio'; }
+    { const ID = { aviso: 'Aviso del sitio', popup: 'Popup de newsletter' }; if (ID[current]) { data.slot = current; data.nombre = ID[current]; } }
     const active = S.fixed ? true : fd.get('__active') === 'on';
     const bad = S.validate && S.validate(data, active); if (bad) { const el = $('#form-error'); el.textContent = bad; el.hidden = false; return; }
     if (S.beforeSave && editing) S.beforeSave(data, editing);
@@ -2852,6 +2913,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (error) { let msg = 'No se pudo completar la acción.'; try { const j = await error.context.json(); msg = j.error || msg; } catch (e) { msg = error.message || msg; } return { ok: false, error: msg }; }
     return data || { ok: false, error: 'Respuesta vacía.' };
   }
+  async function loadBillStatus() {
+    if (!isAdmin()) return;
+    try { const r = await sb.from('billing_subscriptions').select('status').order('created_at', { ascending: false }).limit(1); bill.alert = ((r.data || [])[0] || {}).status === 'paused' ? 'paused' : ''; } catch (e) { bill.alert = ''; }
+    paintNavDots();
+  }
   async function loadBill() {
     if (bill.loading) return; bill.loading = true; bill.error = null; renderPlan();
     try {
@@ -3113,6 +3179,65 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     ed.drafts = {}; edSide(); edPaint(); edPush(); toast('Cambios publicados · ya se ven en la web');
   }
   window.addEventListener('beforeunload', e => { if (current === 'editor' && edDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ── Newsletter: suscriptores (los mails que deja la gente en el popup de la web) ───────────────────
+  const nw = { rows: null, loading: false, err: '', q: '', newCount: 0 };
+  const NW_SEEN = 'upsky-news-seen';
+  const nwSeen = () => { try { return localStorage.getItem(NW_SEEN) || ''; } catch (e) { return ''; } };
+  const NW_PAGES = { index: 'Inicio', catalogo: 'Catálogo', eventos: 'Eventos', evento: 'Evento', negocios: 'Para negocios', producto: 'Producto' };
+  const nwDate = d => new Date(d).toLocaleString('es-AR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  async function loadNewsCount() {
+    try { const seen = nwSeen(); let q = sb.from('newsletter_subscribers').select('id', { count: 'exact', head: true }); if (seen) q = q.gt('created_at', seen); const r = await q; nw.newCount = r.count || 0; } catch (e) { nw.newCount = 0; }
+    paintNavDots();
+  }
+  async function loadNews() {
+    if (nw.loading) return; nw.loading = true; nw.err = '';
+    try {
+      const r = await sb.from('newsletter_subscribers').select('*').order('created_at', { ascending: false }).limit(2000);
+      if (r.error) throw r.error; nw.rows = r.data || [];
+      try { localStorage.setItem(NW_SEEN, new Date().toISOString()); } catch (e) {} nw.newCount = 0; paintNavDots();
+    } catch (e) { nw.err = 'No se pudo cargar la lista de suscriptores.'; nw.rows = nw.rows || []; }
+    nw.loading = false; if (current === 'news') renderNews();
+  }
+  function renderNews() {
+    const host = $('#newsview');
+    if (nw.rows === null) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; loadNews(); return; }
+    const rows = nw.rows, week = rows.filter(r => Date.now() - Date.parse(r.created_at) < 7 * 864e5).length, today = rows.filter(r => new Date(r.created_at).toDateString() === new Date().toDateString()).length;
+    const q = tkey(nw.q), shown = q ? rows.filter(r => tkey(r.email).includes(q) || tkey(NW_PAGES[r.source] || r.source || '').includes(q)) : rows;
+    host.innerHTML = `
+      ${pgHero({ kick: 'MARKETING', title: 'Suscriptores', desc: 'Los mails que dejó la gente en el popup de la web. Descargá la lista para usarla en tu herramienta de mails.', icon: ICON.users,
+        actions: `<button type="button" class="primary" data-nw="csv" ${rows.length ? '' : 'disabled'}>Descargar lista (CSV)</button><button type="button" class="secondary" data-nw="cfg">Configurar el popup</button>`,
+        kpis: [[nf.format(rows.length), rows.length === 1 ? 'suscriptor' : 'suscriptores'], [nf.format(week), 'en los últimos 7 días'], [nf.format(today), 'hoy']] })}
+      ${nw.err ? `<p class="bl-msg err" role="alert">${esc(nw.err)} <button type="button" class="pl-link" data-nw="retry">Reintentar</button></p>` : ''}
+      <div class="fx-help nw-note"><b>Son datos personales.</b> Usalos solo para lo que la persona aceptó (novedades y promos de UP SKY) y borralos si te piden la baja. Para enviarles mails, descargá la lista y subila a tu herramienta de envío (Mailchimp, Brevo u otra).</div>
+      <div class="nw-tools"><label class="gsearch nw-search" aria-label="Buscar en los suscriptores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="nw-q" placeholder="Buscar un mail…" value="${esc(nw.q)}"></label><span class="nw-count" role="status">${shown.length === rows.length ? `${nf.format(rows.length)} en total` : `${nf.format(shown.length)} de ${nf.format(rows.length)}`}</span></div>
+      ${shown.length ? `<div class="nw-list" role="list">${shown.map(r => `<div class="nw-row" role="listitem"><b class="nw-mail">${esc(r.email)}</b><span class="nw-meta">${esc(nwDate(r.created_at))}${r.source ? ` · desde ${esc(NW_PAGES[r.source] || r.source)}` : ''}</span><button type="button" class="nw-del" data-nw="del" data-id="${esc(r.id)}" aria-label="Eliminar ${esc(r.email)}">Eliminar</button></div>`).join('')}</div>`
+        : `<div class="empty">${rows.length ? 'Ningún mail coincide con la búsqueda.' : 'Todavía no hay suscriptores. Encendé el popup en Marketing → Popup de newsletter y los mails van a aparecer acá.'}</div>`}`;
+    const inp = $('#nw-q'); if (inp && document.activeElement === document.body && nw.focusQ) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+  // CSV para Excel: con BOM y sin que una celda se pueda interpretar como fórmula
+  function nwCsv(rows) {
+    const cell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    return '﻿' + ['Email,Fecha,Origen', ...rows.map(r => [r.email, new Date(r.created_at).toISOString(), NW_PAGES[r.source] || r.source || ''].map(cell).join(','))].join('\r\n') + '\r\n';
+  }
+  $('#newsview').addEventListener('input', e => { if (e.target.id !== 'nw-q') return; nw.q = e.target.value; nw.focusQ = true; renderNews(); const i = $('#nw-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } });
+  $('#newsview').addEventListener('click', async e => {
+    const b = e.target.closest('[data-nw]'); if (!b) return;
+    if (b.dataset.nw === 'cfg') return setView('popup');
+    if (b.dataset.nw === 'retry') { nw.rows = null; return renderNews(); }
+    if (b.dataset.nw === 'csv') {
+      const blob = new Blob([nwCsv(nw.rows || [])], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `suscriptores-${ld(new Date())}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      return toast('Lista descargada');
+    }
+    if (b.dataset.nw === 'del') {
+      const r = (nw.rows || []).find(x => x.id === b.dataset.id); if (!r) return;
+      if (!(await askConfirm({ title: '¿Eliminar este mail?', text: `${r.email} se borra de la lista y no se puede deshacer. Si la persona te pidió la baja, listo.`, ok: 'Eliminar' }))) return;
+      const { error } = await sb.from('newsletter_subscribers').delete().eq('id', r.id);
+      if (error) return toast('No se pudo eliminar: ' + error.message, true);
+      nw.rows = nw.rows.filter(x => x.id !== r.id); renderNews(); toast('Mail eliminado');
+    }
+  });
 
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {
@@ -4071,6 +4196,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       if (last && daysAgo(last.finished_at || last.created_at) <= 7) out.push({ id: `comp-rep-${last.id}`, icon: ICON.scale, tone: 'violet', title: 'Tu informe de competencia está listo', sub: `Generado el ${cfd(last.finished_at || last.created_at)}`, link: 'comp' });
       else if (comp.list.some(c => !c.is_own) && quotaLeft() > 0 && (!last || daysAgo(last.finished_at || last.created_at) > 35)) out.push({ id: `comp-gen-${Math.floor(now / (7 * 864e5))}`, icon: ICON.scale, tone: 'violet', title: 'Generá tu análisis de competencia', sub: last ? 'Hace más de un mes que no actualizás el informe' : 'Todavía no generaste ninguno', link: 'comp' });
     }
+    if (nw.newCount > 0) out.push({ id: `news-${nw.newCount}-${nwSeen() || '0'}`, icon: ICON.users, tone: 'green', n: nw.newCount, title: `${plural(nw.newCount, 'suscriptor nuevo', 'suscriptores nuevos')} al newsletter`, sub: 'Se anotaron desde el popup de la web.', link: 'news' });
+    if (isAdmin() && bill.alert === 'paused') out.push({ id: 'plan-paused', icon: ICON.card, tone: 'red', title: 'Tu suscripción está pausada', sub: 'Mercado Pago no pudo cobrar. Revisá tu medio de pago.', link: 'plan' });
     if (pushOk() && !push.sub && Notification.permission !== 'denied') out.push({ id: 'push-on', icon: ICON.bell, tone: 'violet', title: 'Activá las notificaciones', sub: 'Recibí avisos en el celular o la computadora, aunque el panel esté cerrado', link: '#push' });
     return out.filter(i => !nhidden(i.id));
   }

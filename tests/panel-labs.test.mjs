@@ -51,7 +51,7 @@ async function open(vp, cfg, mode, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
   return { p, errs };
 }
-const navItems = p => p.locator('#nav .admin-nav').allInnerTexts().then(a => a.map(x => x.replace(/\s+/g, ' ').trim()));
+const navItems = p => p.locator('#nav .admin-nav').allInnerTexts().then(a => a.map(x => x.replace(/\s+/g, ' ').trim().replace(/\s*\d+\+?\s+\d+ avisos? nuevos?$/i, ''))); // sin el globito de avisos
 const go = (p, k) => p.evaluate(x => { const e = document.querySelector('#nav [data-view=' + x + ']'); if (e) e.click(); else document.querySelector('[data-view]').click(); }, k);
 
 // ── Cliente, "En fábrica" (lo que viene configurado) ──
