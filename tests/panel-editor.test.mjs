@@ -10,6 +10,8 @@ if (!fs.existsSync(path.join(SITE_DIR, 'site-config.js'))) { console.log('AVISO:
 let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch { console.log('AVISO axe-core no está instalado: se omite'); }
 const MIG = fs.readFileSync(path.join(root, 'migrations/019_textos_del_sitio.sql'), 'utf8');
 const seed = [...MIG.matchAll(/select '(textos|contacto|aviso)', (\d+), (true|false), \$j\$(.*?)\$j\$::jsonb/gs)].map((m, i) => ({ id: 'x' + i, section: m[1], position: +m[2], active: m[3] === 'true', created_at: '2026-12-01', data: JSON.parse(m[4]) }));
+const MIG2 = fs.readFileSync(path.join(root, 'migrations/020_preguntas_frecuentes.sql'), 'utf8');
+seed.push(...[...MIG2.matchAll(/\((\d+), \$j\$(.*?)\$j\$\)/g)].map(m => ({ id: 'q' + m[1], section: 'faq', position: +m[1], active: true, created_at: '2026-12-01', data: JSON.parse(m[2]) })));
 const PANEL = 'https://upsky-cms.vercel.app', SITE = 'https://www.upsky.com.ar';
 const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', svg: 'image/svg+xml', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon', mp4: 'video/mp4' };
 
@@ -170,6 +172,23 @@ await p.evaluate(() => window.dispatchEvent(new MessageEvent('message', { data: 
 await p.waitForTimeout(250);
 ok('el panel ignora mensajes que no vienen de la web', (await p.locator('[data-edctx=page]').getAttribute('aria-pressed')) === 'true');
 ok('el marco no puede abrir ventanas ni cambiar la página del panel (sandbox)', (await p.locator('#ed-frame').getAttribute('sandbox')) === 'allow-scripts allow-same-origin');
+// ── Preguntas frecuentes: se ven en la vista previa y tocar una lleva a su formulario ──
+await p.locator('#nav [data-view=editor]').click(); await ready(p);
+ok('preguntas: la vista previa muestra las del CMS', (await site(p).locator('[data-faq=inicio] .faq-item').count()) === 6);
+await site(p).locator('[data-faq=inicio] .faq-item summary').first().scrollIntoViewIfNeeded();
+await site(p).locator('[data-faq=inicio] .faq-item summary').first().click(); await p.waitForTimeout(600);
+ok('preguntas: tocar una en la web abre su formulario en Preguntas frecuentes', await p.locator('#item-dialog').evaluate(d => d.open) && (await p.inputValue('[name=pregunta]')) === '¿Tiene alcohol?' && /Preguntas frecuentes/.test(await p.locator('#view-title').innerText()));
+await p.click('#close-dialog'); await p.waitForTimeout(250);
+await goEditor(p); await ready(p);
+await p.fill('[name=hero_titulo]', 'Borrador'); await p.waitForTimeout(300);
+await site(p).locator('[data-faq=inicio] .faq-item summary').nth(1).scrollIntoViewIfNeeded();
+await site(p).locator('[data-faq=inicio] .faq-item summary').nth(1).click(); await p.waitForTimeout(500);
+ok('preguntas: con cambios sin publicar pide confirmar antes de salir', /¿Salir sin publicar\?/.test(await p.locator('dialog[open]').last().innerText()) && await p.locator('#editorview').isVisible());
+await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+ok('preguntas: si se cancela, se queda en el editor con el borrador', await p.locator('#editorview').isVisible() && (await p.inputValue('[name=hero_titulo]')) === 'Borrador');
+await site(p).locator('[data-faq=inicio] .faq-item summary').nth(1).click(); await p.waitForTimeout(400); await p.locator('dialog[open] button:has-text("Salir sin publicar")').click(); await p.waitForTimeout(600);
+ok('preguntas: si se confirma, se abre la pregunta elegida', (await p.inputValue('[name=pregunta]')).includes('café') && await p.locator('#item-dialog').evaluate(d => d.open));
+await p.click('#close-dialog'); await p.waitForTimeout(250);
 ok('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
 await p.context().close();
 

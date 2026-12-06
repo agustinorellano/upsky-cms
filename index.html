@@ -1464,6 +1464,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
         return '';
       },
     },
+    faq: {
+      label: 'Preguntas frecuentes', icon: ICON.help, sys: true,
+      desc: 'Las preguntas y respuestas de la web: “Todo lo que querés saber” en el Inicio y “¿Más dudas?” en la página del producto. Arrastrá para cambiar el orden, ocultá una sin borrarla o duplicala para armar otra parecida.',
+      title: i => i.pregunta, meta: i => i.donde === 'producto' ? 'Página del producto' : 'Inicio', sub: i => i.respuesta,
+      intro: () => '<div class="fx-help"><b>El orden de esta lista es el orden en la web.</b> Si ocultás todas las preguntas, la web vuelve a mostrar las originales. Las respuestas aceptan <code>**negrita**</code>, <code>[texto](catalogo.html)</code> para un link, <code>[WhatsApp](wa)</code> para abrir tu WhatsApp, y <code>{{email}}</code> / <code>{{whatsapp}}</code> para tus datos de contacto. Una línea en blanco separa los párrafos.</div>',
+      fields: [
+        { key: 'pregunta', label: 'Pregunta', required: true, max: 120, full: true, placeholder: '¿Tiene alcohol?' },
+        { key: 'donde', label: 'Dónde se muestra', type: 'select', native: true, default: 'inicio', options: [['inicio', 'Inicio · “Todo lo que querés saber”'], ['producto', 'Página del producto · “¿Más dudas?”']] },
+        { key: 'respuesta', label: 'Respuesta', type: 'textarea', required: true, max: 600, rows: 6, full: true, placeholder: 'No. UP SKY es una bebida analcohólica…' },
+      ],
+    },
   };
   // Nombre del producto al que apunta una promoción (o "Todos los productos")
   function promoTarget(i) {
@@ -1474,7 +1485,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // Qué va en "Más opciones", prefijos/sufijos y textos de ayuda del nuevo formulario
   const ADV = { productos: ['max_por_pedido', 'desc_desde_5', 'desc_desde_10', 'etiqueta', 'colores', 'descripcion', 'detalles'], mayorista: ['nota', 'detalles'], pasos_negocios: [], eventos: ['etiquetas', 'descripcion'], comunidad: [], sitio: [], promos: [] };
-  ADV.textos = []; ADV.contacto = []; ADV.aviso = [];
+  ADV.textos = []; ADV.contacto = []; ADV.aviso = []; ADV.faq = [];
   const AFFIX = { precio: { pre: '$' }, desc_desde_5: { suf: '%' }, desc_desde_10: { suf: '%' }, destacado: { sub: 'Aparece entre los productos de la página de inicio' }, descuento: { suf: '%', min: 1, max: 90 } };
   SECTIONS.sitio.galHint = 'Foto que se muestra en ese lugar de la web. Si es el video del producto, es la foto para celulares.';
   SECTIONS.productos.galHint = 'En vasos, la foto 1 es del primer color, la 2 del segundo, etc.';
@@ -1697,7 +1708,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     { g: 'Contenido', id: 'contenido', items: [
       { k: 'editor', l: 'Editor del sitio', icon: ICON.pen },
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
-      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'textos', l: 'Textos del sitio', icon: SECTIONS.textos.icon },
+      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'faq', l: 'Preguntas frecuentes', icon: SECTIONS.faq.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
     { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
@@ -1980,10 +1991,10 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // Duplicar: la copia nace oculta (no sale en la web hasta que la revises) y queda justo debajo del original.
   // No se duplican los videos de Comunidad: la copia compartiría el archivo y borrar uno rompería el otro.
-  const DUP_OK = ['productos', 'mayorista', 'pasos_negocios', 'eventos', 'promos'];
+  const DUP_OK = ['productos', 'mayorista', 'pasos_negocios', 'eventos', 'promos', 'faq'];
   async function duplicate(it) {
     const sec = it.section, all = cache[sec] || [], data = JSON.parse(JSON.stringify(it.data || {}));
-    const tk = data.nombre ? 'nombre' : data.titulo ? 'titulo' : null; if (tk) data[tk] = `${data[tk]} (copia)`;
+    const tk = data.nombre ? 'nombre' : data.titulo ? 'titulo' : data.pregunta ? 'pregunta' : null; if (tk) data[tk] = `${data[tk]} (copia)`;
     const at = all.indexOf(it) + 1;
     const { data: row, error } = await sb.from('items').insert({ section: sec, data, active: false, position: all.length }).select().single();
     if (error || !row) return toast('No se pudo duplicar: ' + ((error && error.message) || 'sin respuesta'), true);
@@ -3026,7 +3037,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const fr = edFrame(); if (!fr || !fr.contentWindow || !ed.ready) return;
     const texts = {}; (cache.textos || []).forEach(r => { texts[String(r.data.slot).replace(/^textos_/, '')] = edData(r); });
     const c = (cache.contacto || [])[0], a = (cache.aviso || [])[0];
-    fr.contentWindow.postMessage({ t: 'set', texts, contact: c ? edData(c) : null, aviso: a ? edData(a) : null }, siteOrigin());
+    const faq = (cache.faq || []).filter(isLive).map(r => ({ ...r.data, _id: r.id }));
+    fr.contentWindow.postMessage({ t: 'set', texts, contact: c ? edData(c) : null, aviso: a ? edData(a) : null, faq }, siteOrigin());
   }
   // Lo que avisa la web: que cargó, o que se tocó un texto
   window.addEventListener('message', e => {
@@ -3035,7 +3047,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (m.t === 'ready') { ed.ready = true; $('#ed-fail').hidden = true; edPush(); edLayout(); }
     else if (m.t === 'select' && typeof m.key === 'string') edSelect(m.key);
   });
+  // Una pregunta frecuente se edita en su sección: se va para allá y se abre su formulario (pidiendo confirmar si hay cambios sin publicar)
+  async function edOpenFaq(id) {
+    if (edDirty() && !(await askConfirm({ title: '¿Salir sin publicar?', text: 'Tenés cambios sin publicar en el editor. Si abrís la pregunta ahora, se pierden.', ok: 'Salir sin publicar' }))) return;
+    ed.drafts = {}; setView('faq');
+    const it = (cache.faq || []).find(x => x.id === id); if (it) openForm(it);
+  }
   function edSelect(key) {
+    if (/^faq:[A-Za-z0-9-]+$/.test(key)) return edOpenFaq(key.slice(4));
     let ctx = ed.ctx, name = '';
     if (key === 'aviso') { ctx = 'aviso'; name = 'texto'; }
     else if (key === 'contacto') { ctx = 'contacto'; name = 'whatsapp'; }
