@@ -1,4 +1,4 @@
-// Prueba de "Textos del sitio", "Datos de contacto" y "Aviso del sitio" en el panel, con una base simulada que guarda los cambios.
+// Prueba de "Datos de contacto" y "Aviso del sitio" en el panel (los textos se prueban en panel-editor.test.mjs), con una base simulada que guarda los cambios.
 // Ejecutar: node tests/panel-textos.test.mjs   (usa el Playwright instalado)
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
@@ -62,65 +62,10 @@ const dlg = p => p.locator('#item-dialog');
 // ── Menús ──
 let { p, errs } = await open({ width: 1440, height: 1100 }, mkCfg());
 const items = await navTxt(p);
-ok('menú: "Textos del sitio" en Contenido y "Aviso del sitio" en Marketing', items.includes('Textos del sitio') && items.includes('Aviso del sitio'), items.join(' | '));
+ok('menú: ya no hay "Textos del sitio" (se edita desde el Editor); sí "Editor del sitio" y "Aviso del sitio"', !items.includes('Textos del sitio') && items.includes('Editor del sitio') && items.includes('Aviso del sitio'), items.join(' | '));
 await p.click('#um-btn');
 ok('menú de usuario: "Datos de contacto" junto a Ayuda', (await p.locator('#um-menu [data-um=contacto]').innerText()).includes('Datos de contacto'));
 await p.keyboard.press('Escape');
-
-// ── Textos del sitio: listado ──
-await nav('textos')(p); await p.waitForTimeout(400);
-ok('Textos: una tarjeta por página (Inicio, Catálogo, Eventos, Para negocios y Términos)', (await p.locator('.admin-row .rt').allTextContents()).join('|') === 'Textos de Inicio|Textos del Catálogo|Textos de Eventos|Textos de Para negocios|Términos y condiciones');
-ok('Textos: sin eliminar, duplicar, arrastrar ni selección en lote', (await p.locator('.admin-row .more-btn, .admin-row [data-drag], .admin-row [data-sel], #selall-wrap:visible, [data-a=toggle]').count()) === 0 && await p.locator('#new-item').isHidden());
-ok('Textos: no figuran como contenido en el Inicio', await (async () => { await nav('inicio')(p); await p.waitForTimeout(300); const t = await p.locator('#home').innerText(); await nav('textos')(p); await p.waitForTimeout(300); return !/Textos de Inicio|Términos y condiciones|Aviso del sitio/.test(t); })());
-
-// ── Editar los textos de Inicio ──
-await p.locator('.admin-row .rt', { hasText: 'Textos de Inicio' }).click(); await p.waitForTimeout(400);
-ok('Inicio: el formulario trae los textos actuales y está agrupado', await dlg(p).evaluate(d => d.open) && (await p.inputValue('[name=hero_titulo]')) === 'Más energía' && (await p.locator('.fld-group').allTextContents()).join('|') === 'Portada|Productos destacados|Comunidad|Preguntas frecuentes|Contacto');
-ok('Inicio: la parte resaltada se distingue (etiqueta "se ve en rosa")', (await p.locator('.fld.acc').count()) === 2 && /se ve en rosa/.test(await p.locator('.fld.acc').first().innerText()));
-ok('Inicio: la vista del título muestra la parte resaltada aparte', (await p.locator('.tx-prev b').first().textContent()) === 'Más energía' && (await p.locator('.tx-prev span').first().textContent()) === 'para tu día');
-await p.fill('[name=hero_resaltado]', 'para tu finde');
-ok('Inicio: la vista del título se actualiza al escribir', (await p.locator('.tx-prev span').first().textContent()) === 'para tu finde');
-await p.fill('[name=hero_titulo]', '');
-ok('Inicio: con el título vacío la vista usa el original', (await p.locator('.tx-prev b').first().textContent()) === 'Más energía');
-ok('Inicio: cada campo muestra su original y su contador', /Original: “Más energía”/.test(await p.locator('.fld', { hasText: 'Título principal' }).first().innerText()) && /0\/30/.test(await p.locator('.fld', { hasText: 'Título principal' }).first().innerText()));
-await p.fill('[name=hero_titulo]', 'Más fuerza');
-ok('Inicio: el contador sigue lo que se escribe', /10\/30/.test(await p.locator('.fld', { hasText: 'Título principal' }).first().innerText()));
-ok('Inicio: no se puede pasar del máximo de letras', (await p.getAttribute('[name=hero_titulo]', 'maxlength')) === '30');
-await p.locator('[data-orig=hero_titulo]').click();
-ok('Inicio: "Volver al original" restaura el texto', (await p.inputValue('[name=hero_titulo]')) === 'Más energía');
-await p.fill('[name=hero_titulo]', 'Más fuerza'); await p.fill('[name=hero_boton_1]', 'Pedí ya'); await p.fill('[name=hero_boton_2]', '');
-ok('Inicio: el título del diálogo no cambia al escribir el primer campo', /Textos de Inicio/.test(await p.locator('#dialog-title').innerText()));
-await p.click('#save-btn'); await p.waitForTimeout(600);
-let r = await row(p, 'textos_inicio');
-ok('guardar: se guardan los cambios y se conserva la identidad de la fila', r.data.hero_titulo === 'Más fuerza' && r.data.hero_boton_1 === 'Pedí ya' && r.data.slot === 'textos_inicio' && r.data.nombre === 'Textos de Inicio' && r.data.donde === 'Inicio');
-ok('guardar: un campo vaciado no se guarda (el sitio usa el original)', !('hero_boton_2' in r.data) && r.data.hero_resaltado === 'para tu finde');
-ok('guardar: avisa que ya está en la web', /Guardado/.test(await p.locator('#toast').innerText()));
-ok('guardar: sigue habiendo cinco filas', (await p.evaluate(() => window.__db.items.filter(i => i.section === 'textos').length)) === 5);
-
-// ── Cambios sin guardar ──
-await p.locator('.admin-row .rt', { hasText: 'Textos del Catálogo' }).click(); await p.waitForTimeout(300);
-await p.fill('[name=bajada]', 'Otra bajada'); await p.click('#close-dialog'); await p.waitForTimeout(250);
-ok('cerrar con cambios pregunta si salir sin guardar', /¿Salir sin guardar\?/.test(await p.locator('dialog[open]').last().innerText()));
-await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-await p.click('#cancel-dialog'); await p.waitForTimeout(250); await p.locator('dialog[open] button:has-text("Salir sin guardar")').click(); await p.waitForTimeout(250);
-ok('salir sin guardar no cambia nada', (await row(p, 'textos_catalogo')).data.bajada !== 'Otra bajada');
-
-// ── Términos y condiciones ──
-await p.locator('.admin-row .rt', { hasText: 'Términos y condiciones' }).click(); await p.waitForTimeout(400);
-const tyc = await p.inputValue('[name=texto]');
-ok('Términos: trae el texto completo actual (13 secciones) y la explicación de cómo se escribe', (tyc.match(/^## /gm) || []).length === 13 && /Es un texto legal/.test(await dlg(p).innerText()) && (await p.locator('details.more summary', { hasText: 'Cómo se escribe' }).count()) === 1);
-ok('Términos: el cuadro de texto es amplio', (await p.locator('[name=texto]').evaluate(e => e.getBoundingClientRect().height)) > 250);
-await p.fill('[name=texto]', tyc + '\n## Sección nueva\nTexto nuevo.\n'); await p.click('#save-btn'); await p.waitForTimeout(400);
-ok('Términos: al guardar pide una confirmación aparte, por ser un texto legal', /Términos y condiciones/.test(await p.locator('dialog[open]').last().innerText()) && /texto legal/.test(await p.locator('dialog[open]').last().innerText()));
-await p.keyboard.press('Escape'); await p.waitForTimeout(250);
-ok('Términos: si no confirmás, no se guarda', !(await row(p, 'textos_terminos')).data.texto.includes('Sección nueva'));
-await p.click('#save-btn'); await p.waitForTimeout(300); await p.locator('dialog[open] button:has-text("Guardar y publicar")').click(); await p.waitForTimeout(600);
-r = await row(p, 'textos_terminos');
-const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
-ok('Términos: confirmado, se guarda y la fecha de actualización pasa a ser la de hoy', r.data.texto.includes('Sección nueva') && r.data.actualizado === hoy, r.data.actualizado);
-await p.locator('.admin-row .rt', { hasText: 'Términos y condiciones' }).click(); await p.waitForTimeout(300);
-await p.fill('[name=actualizado]', '1 de marzo de 2027'); await p.click('#save-btn'); await p.waitForTimeout(500);
-ok('Términos: si solo cambia la fecha no pide confirmación y respeta lo escrito', (await row(p, 'textos_terminos')).data.actualizado === '1 de marzo de 2027');
 
 // ── Datos de contacto ──
 await um('contacto')(p);
@@ -134,7 +79,7 @@ ok('contacto: un mail inválido no guarda', /mail válido/.test(await p.locator(
 await p.fill('[name=email]', 'hola@nuevamarca.com'); await p.fill('[name=instagram]', '@nueva marca'); await p.click('#save-btn'); await p.waitForTimeout(250);
 ok('contacto: un usuario de Instagram con espacios no guarda', /Instagram/.test(await p.locator('#form-error').innerText()));
 await p.fill('[name=instagram]', '@nuevamarca'); await p.fill('[name=direccion]', 'Calle Falsa 123, Rosario'); await p.click('#save-btn'); await p.waitForTimeout(600);
-r = await row(p, 'contacto');
+let r = await row(p, 'contacto');
 ok('contacto: se guardan los datos limpios (WhatsApp solo con números, Instagram sin @)', r.data.whatsapp === '5491122334455' && r.data.email === 'hola@nuevamarca.com' && r.data.instagram === 'nuevamarca' && r.data.direccion === 'Calle Falsa 123, Rosario' && r.data.slot === 'contacto', JSON.stringify(r.data));
 ok('contacto: sigue siendo una sola fila, sin opciones de eliminar', (await p.evaluate(() => window.__db.items.filter(i => i.section === 'contacto').length)) === 1 && (await p.locator('.admin-row .more-btn, #new-item:visible').count()) === 0);
 
@@ -168,23 +113,23 @@ await p.close();
 ({ p, errs } = await open({ width: 1440, height: 1000 }, mkCfg('editor')));
 await p.click('#um-btn');
 ok('editor: ve "Datos de contacto" pero no Equipo ni Mi plan', (await p.locator('#um-menu [data-um=contacto]').count()) === 1 && (await p.locator('#um-menu [data-um=team], #um-menu [data-um=plan]').count()) === 0);
-await p.keyboard.press('Escape'); await nav('textos')(p); await p.waitForTimeout(300);
-await p.locator('.admin-row .rt', { hasText: 'Textos de Eventos' }).click(); await p.waitForTimeout(300); await p.fill('[name=titulo]', 'Vení al'); await p.click('#save-btn'); await p.waitForTimeout(500);
-ok('editor: puede guardar textos', (await row(p, 'textos_eventos')).data.titulo === 'Vení al');
+await p.keyboard.press('Escape'); await um('contacto')(p);
+await p.locator('.admin-row .rt').click(); await p.waitForTimeout(300); await p.fill('[name=direccion]', 'Otra calle 456, Concordia'); await p.click('#save-btn'); await p.waitForTimeout(500);
+ok('editor: puede guardar los datos de contacto', (await row(p, 'contacto')).data.direccion === 'Otra calle 456, Concordia');
 await p.close();
 
 // ── Celular ──
 ({ p, errs } = await open({ width: 390, height: 844 }, mkCfg()));
 await p.locator('#bnav [data-more]').click(); await p.waitForTimeout(250);
 const labels = (await p.locator('#more-sheet .mg button').allTextContents()).map(x => x.trim());
-ok('celular: "Más" ofrece Textos del sitio, Aviso del sitio y Datos de contacto', ['Textos del sitio', 'Aviso del sitio', 'Datos de contacto'].every(l => labels.some(x => x.startsWith(l))), labels.join(', '));
-await p.locator('#more-sheet [data-view=textos]').click(); await p.waitForTimeout(400);
-await p.locator('.admin-row .rt', { hasText: 'Textos de Inicio' }).click(); await p.waitForTimeout(400);
-ok('celular: el formulario de textos cabe sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#fields').scrollWidth > document.querySelector('#fields').clientWidth + 1)));
+ok('celular: "Más" ofrece Aviso del sitio y Datos de contacto, y ya no Textos del sitio', !labels.some(x => x.startsWith('Textos del sitio')) && ['Aviso del sitio', 'Datos de contacto'].every(l => labels.some(x => x.startsWith(l))), labels.join(', '));
+await p.locator('#more-sheet [data-view=aviso]').click(); await p.waitForTimeout(400);
+await p.locator('.admin-row .rt').click(); await p.waitForTimeout(400);
+ok('celular: el formulario del aviso cabe sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#fields').scrollWidth > document.querySelector('#fields').clientWidth + 1)));
 await p.close();
 
 // ── Accesibilidad ──
-if (AXE) for (const theme of ['light', 'dark']) for (const [view, how] of [['textos', async p => { await nav('textos')(p); await p.waitForTimeout(300); await p.locator('.admin-row .rt').first().click(); await p.waitForTimeout(400); }], ['aviso', async p => { await nav('aviso')(p); await p.waitForTimeout(300); await p.locator('.admin-row .rt').click(); await p.waitForTimeout(400); }], ['contacto', async p => { await um('contacto')(p); await p.locator('.admin-row .rt').click(); await p.waitForTimeout(400); }]]) {
+if (AXE) for (const theme of ['light', 'dark']) for (const [view, how] of [['aviso', async p => { await nav('aviso')(p); await p.waitForTimeout(300); await p.locator('.admin-row .rt').click(); await p.waitForTimeout(400); }], ['contacto', async p => { await um('contacto')(p); await p.locator('.admin-row .rt').click(); await p.waitForTimeout(400); }]]) {
   ({ p } = await open({ width: 1440, height: 1100 }, mkCfg(), theme)); await how(p);
   await p.addScriptTag({ content: AXE });
   const v = await p.evaluate(async () => (await axe.run(document.querySelector('#item-dialog'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ' x' + x.nodes.length + ' ' + x.nodes[0].target.join(' ').slice(0, 70)));
