@@ -104,6 +104,16 @@ Migración `012_estado_del_sistema.sql` y función `salud` (`supabase functions 
 
 Pruebas: `node tests/pagos.test.mjs` (función) y `node tests/panel-pagos.test.mjs` (panel, con el formulario simulado).
 
+## Textos del sitio, contacto y aviso (migración `019`)
+El cliente edita desde el panel lo que antes estaba fijo en la web. Todo se guarda en la tabla `items` (secciones `textos`, `contacto` y `aviso`), así que hereda historial con deshacer, roles (administrador y editor), aviso de cambios sin guardar y publicación programada.
+
+- **Contenido → Textos del sitio**: una tarjeta por página (Inicio, Catálogo, Eventos, Para negocios) y los **Términos y condiciones**. Cada campo muestra su texto original, un contador y "Volver al original"; si queda vacío el sitio usa el original. Los títulos con una parte en rosa tienen un campo aparte, marcado "se ve en rosa", con vista del resultado. Los Términos se escriben con un formato simple (`## Título`, `- lista`, `**negrita**`, `[texto](destino)`, `{{email}}`…), piden una confirmación aparte al guardar y actualizan solos la fecha de "última actualización".
+- **Menú de usuario → Datos de contacto** (WhatsApp, mail, dirección, Instagram): se validan y actualizan todos los links y textos del sitio, el carrito, el asistente, el botón de arrepentimiento y los Términos.
+- **Marketing → Aviso del sitio**: una cinta con un mensaje corto arriba de todas las páginas, con botón opcional (Catálogo, Eventos, Para negocios, Producto, Contacto o WhatsApp), vista previa en vivo y fechas de inicio y fin. Un solo registro: se enciende y se apaga.
+- **En el sitio** (repo `upsky-energydrink`, `prototype/site-config.js`): aplica los textos marcados con `data-txt="pagina.clave"`, los datos de contacto (`data-contact` y los links de WhatsApp, mail e Instagram) y la cinta. Todo entra como texto, nunca como HTML. Guarda lo último recibido para no parpadear y, si no hay conexión, deja la página como está.
+
+Pruebas: `node tests/panel-textos.test.mjs` (panel) y, en el repo del sitio, `node tests/site-config.test.mjs`.
+
 ## Pruebas
 
 ```
