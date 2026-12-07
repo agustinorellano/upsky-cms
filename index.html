@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Panel | UP SKY</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
 <script>try{var t=localStorage.getItem('upsky-cms-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
@@ -97,6 +97,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--v)}
 
 /* Shell */
 .admin-shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.admin-shell.nav-off{grid-template-columns:minmax(0,1fr)}.admin-shell.nav-off .admin-sidebar{display:none}
+.nav-hide{position:absolute;top:.9rem;right:.8rem;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c9c9d2;display:grid;place-items:center;padding:0}.nav-hide:hover{background:rgba(255,255,255,.14);color:#fff}.nav-hide svg{width:16px;height:16px}
+.nav-show{flex:none}.nav-show[hidden]{display:none}
+.hub-tabs-gap{margin-bottom:.8rem}
 .admin-sidebar{background:linear-gradient(180deg,#0a0a0c,#14101a);color:#fff;padding:1.25rem 1rem;display:flex;flex-direction:column;gap:1.5rem;position:sticky;top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;border-radius:26px;overflow:hidden;box-shadow:0 12px 40px rgba(10,6,16,.28)}
 .admin-brand{color:#fff;text-decoration:none;display:grid;justify-items:center;gap:.15rem;padding:.1rem 0 1.1rem;border-bottom:1px solid rgba(255,255,255,.08)}
 .brand-p{margin-top:.2rem;font:500 .8rem var(--f-u);letter-spacing:.04em;color:#7d7d88}
@@ -481,6 +485,19 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 :root[data-theme=dark] .cr-t.up{color:#4ade80}:root[data-theme=dark] .cr-t.down{color:#f87171}
 .cr-pc{color:var(--mut);font-size:.76rem}
 @media (max-width:700px){.cr-row.cr-h{display:none}.cr-row{grid-template-columns:repeat(5,1fr);gap:.4rem .3rem}.cr-row .cr-n{grid-column:1/-1}.cr-row [data-l]{display:grid;gap:.1rem;font-size:.85rem}.cr-row [data-l]::before{content:attr(data-l);color:var(--mut);font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}}
+#hubtabs{max-width:100%;flex-wrap:wrap;border-radius:18px}
+.ps{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr)}.ps-form input,.ps-form select{min-width:0;width:100%;max-width:100%;box-sizing:border-box}.ps-when>label{min-width:0}
+.ps-form{display:grid;gap:.9rem;max-width:620px}.ps-form label{display:grid;gap:.35rem;font-weight:600;font-size:.9rem}
+.ps-when{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.ps-chips{display:flex;gap:.4rem;flex-wrap:wrap}.ps-chip{border:1px solid var(--div);background:var(--w);border-radius:99px;padding:.35rem .8rem;font-weight:600;font-size:.82rem}.ps-chip:hover{background:var(--vs)}
+.ps-lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:.4rem}
+.ps-prev{display:flex;gap:.7rem;align-items:flex-start;background:var(--bg);border:1px solid var(--div);border-radius:16px;padding:.8rem .9rem;max-width:380px}
+.ps-prev img{border-radius:9px;flex:none}.ps-prev div{display:grid;gap:.1rem;min-width:0}.ps-prev small{color:var(--mut);font-size:.72rem}.ps-prev b{font-size:.92rem;overflow-wrap:anywhere}.ps-prev span{font-size:.84rem;color:var(--txt);overflow-wrap:anywhere}
+.ps-acts{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}.ps-msg{color:var(--mut);font-size:.85rem}
+.ps-list{display:grid}.ps-row{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.75rem 0;border-top:1px solid var(--div)}.ps-row:first-child{border-top:0}
+.ps-row>div{display:grid;gap:.15rem;min-width:0}.ps-row b{overflow-wrap:anywhere}.ps-row span{font-size:.85rem;color:var(--txt);overflow-wrap:anywhere}.ps-row small{color:var(--mut);font-size:.78rem}.ps-row.done b{color:var(--mut)}
+.ps-x{flex:none;border:1px solid var(--div);background:var(--w);border-radius:10px;padding:.4rem .8rem;font-weight:600;font-size:.82rem}.ps-x:hover{background:var(--vs)}
+@media (max-width:600px){.ps-when{grid-template-columns:1fr}.ps-row{align-items:flex-start;flex-direction:column}}
 .sx{display:grid;gap:1.2rem}
 .sx-bar-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .sx-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
@@ -958,6 +975,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   .sidebar-bottom{margin:0 0 0 auto;display:flex;gap:.6rem;align-items:center}.sidebar-bottom .site-btn{margin:0;border:0;background:transparent;padding:0}
   .um-btn{width:auto;padding:.3rem}.um-btn>svg{display:none}.um-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.um-menu{left:auto;right:0;bottom:auto;top:calc(100% + 8px);width:220px}
   .nav-g{display:none}.nav-items,.nav-items[hidden]{display:contents!important}.nav-grp{display:contents}
+  .nav-hide,.nav-show{display:none!important}.admin-shell.nav-off{grid-template-columns:1fr}.admin-shell.nav-off .admin-sidebar{display:block}
   .admin-row{grid-template-columns:96px 1fr}
   .admin-actions{grid-column:1/-1;justify-content:flex-start}
   .thumb{width:96px;height:72px}
@@ -1038,6 +1056,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 <div id="app" class="admin-shell" hidden>
   <aside class="admin-sidebar">
     <a class="skip" href="#main-content">Saltar al contenido</a>
+    <button type="button" class="nav-hide" id="nav-hide" aria-label="Esconder el menú" title="Esconder el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="admin-brand" id="brand"><img class="brand-mark" src="favicon-192.png" alt="" width="56" height="56"><span class="brand-c">Conectado</span></div>
     <nav id="nav" aria-label="Secciones"></nav>
     <div class="sidebar-bottom">
@@ -1056,6 +1075,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   <main id="main-content" tabindex="-1">
     <div class="topbar">
+      <button type="button" class="icon-btn nav-show" id="nav-show" aria-label="Mostrar el menú" title="Mostrar el menú" aria-controls="nav" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <label class="gsearch" aria-label="Buscar en todo el contenido">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="gsearch" placeholder="Buscar contenido, productos o secciones…">
@@ -1073,6 +1093,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       </div>
     </div>
 
+    <div class="admin-tabs" id="hubtabs" role="group" aria-label="Secciones relacionadas" hidden style="margin-bottom:.8rem"></div>
     <section id="home" class="home" hidden>
       <div class="hero">
         <div class="wx" id="wx" hidden></div>
@@ -1109,6 +1130,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="estadoview" class="es" hidden></section>
     <section id="linksview" class="ml" hidden></section>
     <section id="campview" class="cr" hidden></section>
+    <section id="pushview" class="ps" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="editorview" class="ed" hidden></section>
@@ -1796,17 +1818,29 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   // ── Navegación y lista ──────────────────────────────────────────────────────
   // Menú agrupado: Contenido · Marketing · Análisis. Equipo, Mi plan y Ayuda viven en el menú del usuario.
   const NAVKEY = 'upsky-cms-nav-v1';
-  const nget = () => { try { return JSON.parse(localStorage.getItem(NAVKEY)) || { closed: {} }; } catch (e) { return { closed: {} }; } };
+  const NAV0 = { closed: { marketing: true, analisis: true } };
+  const nget = () => { try { return JSON.parse(localStorage.getItem(NAVKEY)) || { ...NAV0 }; } catch (e) { return { ...NAV0 }; } };
   const nset = o => { try { localStorage.setItem(NAVKEY, JSON.stringify(o)); } catch (e) {} };
   const navTree = () => [
     { g: 'Contenido', id: 'contenido', items: [
-      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen },
+      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen, views: ['editor', 'faq'] },
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
-      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'faq', l: 'Preguntas frecuentes', icon: SECTIONS.faq.icon },
+      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'popup', l: 'Popup de newsletter', icon: SECTIONS.popup.icon }, { k: 'news', l: 'Suscriptores', icon: ICON.users }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, { k: 'camp', l: 'Resultados de campañas', icon: ICON.chart }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news', 'push'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
+  // Entradas del menú que reúnen varias pantallas: arriba se ven como pestañas
+  const HUBS = {
+    editor: [['editor', 'Editor visual'], ['faq', 'Preguntas frecuentes']],
+    aviso: [['aviso', 'Aviso del sitio'], ['popup', 'Popup de newsletter'], ['news', 'Suscriptores'], ['push', 'Notificaciones']],
+    links: [['links', 'Crear links y QR'], ['camp', 'Resultados de campañas']],
+  };
+  const hubOf = k => Object.keys(HUBS).find(h => HUBS[h].some(x => x[0] === k)) || '';
+  function paintHubTabs() {
+    const host = $('#hubtabs'), h = hubOf(current); host.hidden = !h;
+    host.innerHTML = h ? HUBS[h].map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${k === current}">${l}</button>`).join('') : '';
+  }
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const isIn = (it, cur) => it.k === cur || (it.views || []).includes(cur);
   // Marca del cliente (nombre y logo desde supabase-config.js)
@@ -1906,6 +1940,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   document.addEventListener('click', umClose);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') umClose(); });
 
+  // Esconder / mostrar el menú (solo en compu; en el celular se usa la barra de abajo). Se recuerda en este navegador.
+  const NAVOFF = 'upsky-cms-nav-off';
+  function paintNavOff(off) {
+    $('#app').classList.toggle('nav-off', off); $('#nav-show').hidden = !off;
+    $('#nav-show').setAttribute('aria-expanded', String(!off));
+  }
+  function setNavOff(off) { try { localStorage.setItem(NAVOFF, off ? '1' : '0'); } catch (e) {} paintNavOff(off); (off ? $('#nav-show') : $('#nav-hide')).focus(); }
+  $('#nav-hide').addEventListener('click', () => setNavOff(true));
+  $('#nav-show').addEventListener('click', () => setNavOff(false));
+  try { paintNavOff(localStorage.getItem(NAVOFF) === '1'); } catch (e) {}
   $('#nav').addEventListener('click', e => {
     const g = e.target.closest('[data-g]');
     if (g) {
@@ -1932,6 +1976,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     buildNav(); render(); window.scrollTo({ top: 0 });
   }
 
+  $('#hubtabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
   $('#biz-tabs').addEventListener('click', e => { const b = e.target.closest('[data-biz]'); if (b) setView(b.dataset.biz); });
 
   document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
@@ -1949,7 +1994,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-kpis').innerHTML = (S.kpis ? S.kpis(all) : [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview', push: '#pushview' };
+    paintHubTabs();
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
@@ -1964,6 +2010,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'estado') return loadEstado();
     if (current === 'links') return loadLinks();
     if (current === 'camp') return renderCamp();
+    if (current === 'push') return renderPush();
     const S = SECTIONS[current];
     const biz = ['mayorista', 'pasos_negocios'].includes(current); $('#biz-tabs').hidden = !biz;
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
@@ -3403,6 +3450,81 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (b.dataset.cr === 'retry') { cr.data = null; return renderCamp(); }
   });
 
+  // ── Notificaciones agendadas: un aviso para el equipo, a una fecha y hora (Marketing → Avisos y newsletter → Notificaciones) ──
+  const ps = { rows: null, loading: false, err: '', msg: '', busy: false, f: { title: '', body: '', when: '', repeat: 'none' } };
+  const PS_REP = { none: 'Una sola vez', daily: 'Todos los días', weekly: 'Todas las semanas' };
+  const psLocal = d => { const q = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${q(d.getMonth() + 1)}-${q(d.getDate())}T${q(d.getHours())}:${q(d.getMinutes())}`; };
+  const psAt = (days, h) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d; };
+  async function loadPush() {
+    if (ps.loading) return; ps.loading = true; ps.err = '';
+    try {
+      const r = await sb.from('push_scheduled').select('*').order('send_at', { ascending: true }).limit(200);
+      if (r.error) throw r.error; ps.rows = r.data || [];
+    } catch (e) { ps.err = 'No se pudo cargar la lista.'; ps.rows = ps.rows || []; }
+    ps.loading = false; if (current === 'push') renderPush();
+  }
+  function psPreview() {
+    const f = ps.f; return `<div class="ps-prev" role="img" aria-label="Así le llega la notificación al equipo"><img src="favicon-96.png" alt="" width="36" height="36"><div><small>Conectado · ahora</small><b>${esc(f.title || 'Título de la notificación')}</b><span>${esc(f.body || 'El mensaje aparece acá.')}</span></div></div>`;
+  }
+  function renderPush() {
+    const host = $('#pushview');
+    if (ps.rows === null) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; loadPush(); return; }
+    const pend = ps.rows.filter(r => r.status === 'pending').sort((a, b) => a.send_at.localeCompare(b.send_at)), done = ps.rows.filter(r => r.status !== 'pending').sort((a, b) => (b.last_sent_at || b.send_at).localeCompare(a.last_sent_at || a.send_at)).slice(0, 10);
+    const when = r => `${esc(fmtDT(r.send_at))}${r.repeat !== 'none' ? ` · ${r.repeat === 'daily' ? 'todos los días' : 'todas las semanas'}` : ''}`;
+    const chip = (k, l) => `<button type="button" class="ps-chip" data-ps-at="${k}">${l}</button>`;
+    host.innerHTML = `
+      ${pgHero({ kick: 'MARKETING', title: 'Notificaciones agendadas', desc: 'Programá un aviso para vos y tu equipo, para el día y la hora que quieras. Les llega a los dispositivos que tengan las notificaciones activadas, aunque el panel esté cerrado.', icon: ICON.bell || SECTIONS.aviso.icon,
+        kpis: [[nf.format(pend.length), pend.length === 1 ? 'agendada' : 'agendadas'], [pend[0] ? esc(fmtDT(pend[0].send_at)) : '—', 'la próxima'], [nf.format(ps.rows.filter(r => r.status === 'sent').length), 'ya enviadas']] })}
+      ${ps.err ? `<p class="bl-msg err" role="alert">${esc(ps.err)} <button type="button" class="pl-link" data-ps="retry">Reintentar</button></p>` : ''}
+      ${push.sub ? '' : '<div class="fx-help"><b>Las notificaciones están desactivadas en este dispositivo.</b> Activalas desde la campanita (arriba a la derecha) para recibir también las que agendes vos.</div>'}
+      <section class="sx-card"><h2>Nueva notificación</h2><p class="sub">Se manda una sola vez o se repite. Cada persona del equipo puede apagar este tipo de aviso desde la campanita.</p>
+        <form id="ps-form" class="ps-form" novalidate>
+          <label>Título<input id="ps-title" maxlength="80" value="${esc(ps.f.title)}" placeholder="Ej.: Subir las fotos del evento" autocomplete="off" required></label>
+          <label>Mensaje (opcional)<input id="ps-body" maxlength="160" value="${esc(ps.f.body)}" placeholder="Ej.: El sábado hay degustación en el centro" autocomplete="off"></label>
+          <div class="ps-when"><label>Día y hora<input id="ps-when" type="datetime-local" value="${esc(ps.f.when)}" min="${esc(psLocal(new Date()))}" required></label>
+            <label>Repetir<select id="ps-repeat">${Object.entries(PS_REP).map(([k, l]) => `<option value="${k}" ${ps.f.repeat === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+          <div class="ps-chips" role="group" aria-label="Atajos de horario">${chip('hour', 'En 1 hora')}${chip('tom', 'Mañana 9:00')}${chip('mon', 'Lunes 9:00')}</div>
+          <div><span class="ps-lbl">Así le llega</span>${psPreview()}</div>
+          <p class="form-error" id="ps-err" role="alert" hidden></p>
+          <div class="ps-acts"><button type="submit" class="primary" ${ps.busy ? 'disabled' : ''}>Agendar notificación</button>${ps.msg ? `<span role="status" class="ps-msg">${esc(ps.msg)}</span>` : ''}</div>
+        </form></section>
+      <section class="sx-card"><h2>Agendadas</h2>
+        ${pend.length ? `<div class="ps-list" role="list">${pend.map(r => `<div class="ps-row" role="listitem"><div><b>${esc(r.title)}</b>${r.body ? `<span>${esc(r.body)}</span>` : ''}<small>${when(r)}</small></div><button type="button" class="ps-x" data-ps="cancel" data-id="${esc(r.id)}" aria-label="Cancelar ${esc(r.title)}">Cancelar</button></div>`).join('')}</div>` : '<p class="sx-note" style="text-align:left">No hay nada agendado.</p>'}
+      </section>
+      ${done.length ? `<section class="sx-card"><h2>Ya enviadas o canceladas</h2><div class="ps-list" role="list">${done.map(r => `<div class="ps-row done" role="listitem"><div><b>${esc(r.title)}</b>${r.body ? `<span>${esc(r.body)}</span>` : ''}<small>${r.status === 'cancelled' ? 'Cancelada' : 'Enviada ' + esc(fmtDT(r.last_sent_at || r.send_at))}</small></div><button type="button" class="ps-x" data-ps="del" data-id="${esc(r.id)}" aria-label="Eliminar ${esc(r.title)}">Eliminar</button></div>`).join('')}</div></section>` : ''}`;
+  }
+  $('#pushview').addEventListener('input', e => {
+    const m = { 'ps-title': 'title', 'ps-body': 'body', 'ps-when': 'when' }[e.target.id]; if (!m) return;
+    ps.f[m] = e.target.value; const pv = $('#pushview .ps-prev'); if (pv) pv.outerHTML = psPreview();
+  });
+  $('#pushview').addEventListener('change', e => { if (e.target.id === 'ps-repeat') ps.f.repeat = e.target.value; });
+  $('#pushview').addEventListener('submit', async e => {
+    e.preventDefault(); const er = $('#ps-err'), f = ps.f, title = f.title.trim(), at = f.when ? new Date(f.when) : null;
+    const bad = !title ? 'Escribí el título de la notificación.' : !at || isNaN(at) ? 'Elegí el día y la hora.' : at.getTime() < Date.now() + 60e3 ? 'Elegí una hora que todavía no haya pasado.' : ((ps.rows || []).filter(r => r.status === 'pending').length >= 50 ? 'Ya hay 50 agendadas: cancelá alguna para sumar otra.' : '');
+    if (bad) { er.textContent = bad; er.hidden = false; return; }
+    ps.busy = true; ps.msg = ''; renderPush();
+    const { error } = await sb.from('push_scheduled').insert({ title, body: f.body.trim(), send_at: at.toISOString(), repeat: f.repeat, status: 'pending', created_by: (me && me.email ? me.email : '').toLowerCase() });
+    ps.busy = false;
+    if (error) { ps.msg = ''; renderPush(); const x = $('#ps-err'); x.textContent = 'No se pudo agendar: ' + error.message; x.hidden = false; return; }
+    ps.f = { title: '', body: '', when: '', repeat: 'none' }; ps.msg = 'Agendada'; ps.rows = null; renderPush(); toast('Notificación agendada');
+  });
+  $('#pushview').addEventListener('click', async e => {
+    const at = e.target.closest('[data-ps-at]');
+    if (at) { const k = at.dataset.psAt, d = k === 'hour' ? new Date(Date.now() + 3600e3) : k === 'tom' ? psAt(1, 9) : (() => { const x = psAt(0, 9); x.setDate(x.getDate() + (((8 - x.getDay()) % 7) || 7)); return x; })(); ps.f.when = psLocal(d); const i = $('#ps-when'); if (i) { i.value = ps.f.when; i.focus(); } return; }
+    const b = e.target.closest('[data-ps]'); if (!b) return;
+    if (b.dataset.ps === 'retry') { ps.rows = null; return renderPush(); }
+    const r = (ps.rows || []).find(x => x.id === b.dataset.id); if (!r) return;
+    if (b.dataset.ps === 'cancel') {
+      if (!(await askConfirm({ title: '¿Cancelar esta notificación?', text: `“${r.title}” no se va a mandar${r.repeat !== 'none' ? ' ni se va a repetir' : ''}.`, ok: 'Cancelar notificación' }))) return;
+      const { error } = await sb.from('push_scheduled').update({ status: 'cancelled' }).eq('id', r.id); if (error) return toast('No se pudo cancelar: ' + error.message, true);
+      r.status = 'cancelled'; renderPush(); return toast('Notificación cancelada');
+    }
+    if (b.dataset.ps === 'del') {
+      const { error } = await sb.from('push_scheduled').delete().eq('id', r.id); if (error) return toast('No se pudo eliminar: ' + error.message, true);
+      ps.rows = ps.rows.filter(x => x.id !== r.id); renderPush();
+    }
+  });
+
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
@@ -3754,7 +3876,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   });
 
   // ── Notificaciones push (cada persona las activa en su dispositivo) ──────────
-  const PUSH_KINDS = [['whatsapp', 'Clics a WhatsApp', 'Alguien quiere comprar'], ['cart', 'Productos en el carrito', 'Agregaron algo al carrito'], ['resumen', 'Resumen semanal', 'Los lunes: cómo le fue a tu sitio'], ['agenda', 'Agenda', 'Evento de mañana, promo por terminar, publicación programada']];
+  const PUSH_KINDS = [['whatsapp', 'Clics a WhatsApp', 'Alguien quiere comprar'], ['cart', 'Productos en el carrito', 'Agregaron algo al carrito'], ['resumen', 'Resumen semanal', 'Los lunes: cómo le fue a tu sitio'], ['agenda', 'Agenda', 'Evento de mañana, promo por terminar, publicación programada'], ['recordatorio', 'Avisos agendados', 'Los que agendás desde Marketing → Notificaciones']];
   const pushKinds = () => (me && me.is_support ? [...PUSH_KINDS, ['sistema', 'Caídas y errores del sistema', 'Solo para soporte: el sitio no responde o hay un error nuevo']] : PUSH_KINDS);
   const push = { reg: null, sub: null, prefs: { whatsapp: true, cart: true, agenda: true, resumen: true, sistema: true }, busy: false, msg: '' };
   const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
