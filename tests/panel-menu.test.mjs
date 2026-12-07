@@ -73,7 +73,7 @@ const grp = (p, id) => p.locator(`#nav [data-g=${id}]`).getAttribute('aria-expan
   await click(p, '#nav [data-g=marketing]'); await p.waitForTimeout(200);
   ok('Marketing se abre al tocarlo', (await grp(p, 'marketing')) === 'true');
   await click(p, '#nav [data-view=aviso]'); await p.waitForTimeout(400);
-  ok('Avisos y newsletter: pestañas Aviso, Popup y Suscriptores', (await p.locator('#hubtabs button').allInnerTexts()).join('|') === 'Aviso del sitio|Popup de newsletter|Suscriptores');
+  ok('Avisos y newsletter: pestañas Aviso, Popup, Suscriptores y Notificaciones', (await p.locator('#hubtabs button').allInnerTexts()).join('|') === 'Aviso del sitio|Popup de newsletter|Suscriptores|Notificaciones');
   await p.locator('#hubtabs [data-view=news]').click(); await p.waitForTimeout(400);
   ok('la pestaña Suscriptores abre la lista', await p.locator('#newsview').isVisible());
   await p.locator('#hubtabs [data-view=popup]').click(); await p.waitForTimeout(400);

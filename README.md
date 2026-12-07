@@ -192,3 +192,9 @@ En esas tres secciones el botón de la barra dice **Ver cómo queda en el sitio*
 - **Grupos:** al empezar solo *Contenido* está abierto; *Marketing* y *Análisis* se abren al tocarlos (lo que cada persona abre o cierra se recuerda en su navegador, y los globitos de avisos se ven igual en el grupo cerrado).
 - **Esconder el menú (compu):** la flecha arriba del menú lo esconde y el botón de las tres rayas, arriba a la izquierda, lo vuelve a mostrar. Se recuerda en el navegador. En el celular manda la barra de abajo.
 - Pruebas: `node tests/panel-menu.test.mjs`.
+
+## Notificaciones agendadas
+
+Marketing → Avisos y newsletter → pestaña **Notificaciones**: el equipo agenda un aviso (título, mensaje opcional, día y hora, y si se repite todos los días o todas las semanas). Llega a los dispositivos del equipo con las notificaciones activadas que no hayan apagado **Avisos agendados** (campanita). Atajos de horario, vista de "así le llega", lista de agendadas con **Cancelar**, e historial de enviadas/canceladas con **Eliminar** (hasta 50 agendadas a la vez).
+
+Cómo funciona: la tabla `push_scheduled` (migración `023`) es privada del equipo; `pg_cron` revisa cada minuto si hay algo vencido y, solo entonces, llama a la función `push` (acción `scheduled`, con el secreto interno), que toma los vencidos con `push_claim_due()` (los marca como enviados o, si se repiten, los pasa a su próxima fecha futura) y los manda. Pruebas: `node tests/panel-push-agendada.test.mjs`.
