@@ -36,7 +36,7 @@ const EXTRA = { sources: [{ name: 'instagram', n: 30, acted: 6 }, { name: 'direc
   details: [{ page: 'detalle', name: 'Pack x6', n: 12 }, { page: 'evento', name: 'Noche UP SKY', n: 7 }], videos: [{ name: 'Entrenando con UP SKY', n: 25 }, { name: 'Noche de eventos', n: 9 }] };
 async function statsOpen(summary, vp = { width: 1440, height: 900 }, extra = EXTRA) {
   const cfg = { email: 'x@up.com', tables: { team_members: [{ email: 'x@up.com', role: 'admin', name: 'X', is_support: true }], items: [], health_checks: [], app_errors: [] }, rpc: { analytics_summary: summary, analytics_extra: extra } };
-  const ctx = await browser.newContext({ viewport: vp }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
   await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);

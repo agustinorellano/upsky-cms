@@ -43,7 +43,7 @@ const baseCfg = (extra = {}) => ({ email: 'x@up.com', tables: {
   rpc: { links_stats: [], ...(extra.rpc || {}) }, dupFirst: extra.dupFirst });
 const browser = await chromium.launch();
 async function open(cfg, vp = { width: 1440, height: 900 }) {
-  const ctx = await browser.newContext({ viewport: vp, acceptDownloads: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  const ctx = await browser.newContext({ viewport: vp, acceptDownloads: true }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   // El panel se sirve como una web (no como archivo local) para que el logo sea del mismo origen, igual que en producción.
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });

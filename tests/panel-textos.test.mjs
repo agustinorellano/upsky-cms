@@ -44,7 +44,7 @@ const mkCfg = (role = 'admin') => ({ email: 'x@up.com', tables: {
 
 const browser = await chromium.launch();
 async function open(vp, cfg, theme) {
-  const ctx = await browser.newContext({ viewport: vp }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
+  const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
@@ -53,7 +53,7 @@ async function open(vp, cfg, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
   return { p, errs };
 }
-const nav = (k) => p => p.evaluate(x => document.querySelector(`#nav [data-view=${x}]`).click(), k);
+const nav = (k) => p => p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor' }[x]), k);
 const um = (k) => async p => { await p.click('#um-btn'); await p.click(`[data-um=${k}]`); await p.waitForTimeout(400); };
 const row = (p, slot) => p.evaluate(s => window.__db.items.find(i => i.data.slot === s), slot);
 const navTxt = p => p.locator('#nav .admin-nav').allInnerTexts().then(a => a.map(x => x.replace(/\s+/g, ' ').trim()));
@@ -62,7 +62,7 @@ const dlg = p => p.locator('#item-dialog');
 // ── Menús ──
 let { p, errs } = await open({ width: 1440, height: 1100 }, mkCfg());
 const items = await navTxt(p);
-ok('menú: ya no hay "Textos del sitio" (se edita desde el Editor); sí "Editor del sitio" y "Aviso del sitio"', !items.includes('Textos del sitio') && items.includes('Editor del sitio') && items.includes('Aviso del sitio'), items.join(' | '));
+ok('menú: ya no hay "Textos del sitio" (se edita desde el Editor); sí "Editor del sitio" y "Aviso del sitio"', !items.includes('Textos del sitio') && items.includes('Editor del sitio') && items.includes('Avisos y newsletter'), items.join(' | '));
 await p.click('#um-btn');
 ok('menú de usuario: "Datos de contacto" junto a Ayuda', (await p.locator('#um-menu [data-um=contacto]').innerText()).includes('Datos de contacto'));
 await p.keyboard.press('Escape');
@@ -122,7 +122,7 @@ await p.close();
 ({ p, errs } = await open({ width: 390, height: 844 }, mkCfg()));
 await p.locator('#bnav [data-more]').click(); await p.waitForTimeout(250);
 const labels = (await p.locator('#more-sheet .mg button').allTextContents()).map(x => x.trim());
-ok('celular: "Más" ofrece Aviso del sitio y Datos de contacto, y ya no Textos del sitio', !labels.some(x => x.startsWith('Textos del sitio')) && ['Aviso del sitio', 'Datos de contacto'].every(l => labels.some(x => x.startsWith(l))), labels.join(', '));
+ok('celular: "Más" ofrece Aviso del sitio y Datos de contacto, y ya no Textos del sitio', !labels.some(x => x.startsWith('Textos del sitio')) && ['Avisos y newsletter', 'Datos de contacto'].every(l => labels.some(x => x.startsWith(l))), labels.join(', '));
 await p.locator('#more-sheet [data-view=aviso]').click(); await p.waitForTimeout(400);
 await p.locator('.admin-row .rt').click(); await p.waitForTimeout(400);
 ok('celular: el formulario del aviso cabe sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || document.querySelector('#fields').scrollWidth > document.querySelector('#fields').clientWidth + 1)));

@@ -37,7 +37,7 @@ const cfg = { email: 'x@up.com', tables: {
 
 const browser = await chromium.launch();
 async function open(vp) {
-  const ctx = await browser.newContext({ viewport: vp }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
@@ -47,7 +47,7 @@ async function open(vp) {
   return { p, errs };
 }
 // [cómo se llega, título esperado, kicker esperado, texto que debe aparecer en los números]
-const nav = (k) => async p => { await p.evaluate(x => document.querySelector(`#nav [data-view=${x}]`).click(), k); };
+const nav = (k) => async p => { await p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor' }[x]), k); };
 const um = (k) => async p => { await p.click('#um-btn'); await p.click(`[data-um=${k}]`); };
 const VIEWS = [
   ['productos', nav('productos'), 'Catálogo', 'CONTENIDO', ['3elementos', '2visibles en el sitio', '1ocultos o programados']],

@@ -30,7 +30,7 @@ const FAKE = (cfg) => `(function(){
 const ago = (min) => new Date(Date.now() - min * 60e3).toISOString();
 const checks = (okMap, minAgo = 1) => ['sitio', 'panel', 'base', 'contenido', 'archivos'].flatMap((t, i) => [0, 5, 10].map((d, j) => ({ id: i * 3 + j, target: t, ok: j === 0 ? okMap[t] !== false : true, ms: 120, checked_at: ago(minAgo + d) })));
 async function open(browser, cfg, vp = { width: 1440, height: 900 }) {
-  const ctx = await browser.newContext({ viewport: vp }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
   await p.goto(pathToFileURL(path.join(root, 'index.html')).href); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(600);

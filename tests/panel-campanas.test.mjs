@@ -51,7 +51,7 @@ const mkCfg = (res, extra = {}) => ({ email: 'x@up.com', tables: {
 
 const browser = await chromium.launch();
 async function open(vp, cfg, theme) {
-  const ctx = await browser.newContext({ viewport: vp }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
+  const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
@@ -60,14 +60,14 @@ async function open(vp, cfg, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(600);
   return { p, errs };
 }
-const go = (p, k) => p.evaluate(x => document.querySelector(`#nav [data-view=${x}]`).click(), k);
+const go = (p, k) => p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor' }[x]), k);
 const txt = p => p.locator('#campview').innerText();
 
 // 1) escritorio, con datos
 {
   const v = await open({ width: 1360, height: 900 }, mkCfg({ byDays: { 7: R7, 30: R30, 90: R30 } })); const p = v.p;
   const nav = await p.locator('#nav .admin-nav').allInnerTexts().then(a => a.join(' ').replace(/\s+/g, ' '));
-  ok('el menú de Marketing tiene "Resultados de campañas" justo después de Links y QR', /Links y QR\s+Resultados de campañas/.test(nav), nav.slice(nav.indexOf('Marketing'), nav.indexOf('Marketing') + 200));
+  ok('Resultados de campañas es una pestaña de Links y QR (no una entrada más del menú)', /Links y QR/.test(nav) && !/Resultados de campañas/.test(nav), nav.slice(nav.indexOf('Marketing'), nav.indexOf('Marketing') + 200));
   await go(p, 'camp'); await p.waitForSelector('#campview .cr-row:not(.cr-h)'); const t = await txt(p);
   ok('se muestra la vista y no la lista de elementos', await p.locator('#campview').isVisible() && !(await p.locator('#section-view').isVisible()));
   ok('pidió el período de 30 días', (await p.evaluate(() => window.__rpc.filter(x => x[0] === 'campaign_results').map(x => x[1].p_days))).includes(30));
