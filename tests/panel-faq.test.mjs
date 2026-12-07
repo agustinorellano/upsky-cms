@@ -42,7 +42,7 @@ const mkCfg = (role = 'admin') => ({ email: 'x@up.com', tables: {
   health_checks: [], app_errors: [], marketing_links: [], billing_subscriptions: [], billing_payments: [] }, rpc: { links_stats: [] } });
 const browser = await chromium.launch();
 async function open(vp, cfg, theme) {
-  const ctx = await browser.newContext({ viewport: vp }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
+  const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
@@ -51,13 +51,13 @@ async function open(vp, cfg, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
   return { p, errs };
 }
-const nav = (k) => p => p.evaluate(x => document.querySelector(`#nav [data-view=${x}]`).click(), k);
+const nav = (k) => p => p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor' }[x]), k);
 const faqs = p => p.evaluate(() => window.__db.items.filter(i => i.section === 'faq').sort((a, b) => a.position - b.position).map(i => ({ id: i.id, q: i.data.pregunta, d: i.data.donde, a: i.active, pos: i.position })));
 const names = p => p.locator('.admin-row .rt').allTextContents();
 
 let { p, errs } = await open({ width: 1440, height: 1500 }, mkCfg());
 const items = await p.locator('#nav .admin-nav').allInnerTexts();
-ok('menú: "Preguntas frecuentes" en Contenido y ya no "Textos del sitio"', items.some(t => /Preguntas frecuentes/.test(t)) && !items.some(t => /Textos del sitio/.test(t)), items.slice(0, 8).join(' | '));
+ok('menú: las preguntas se editan desde "Editor del sitio" (ya no hay entrada propia ni "Textos del sitio")', items.some(t => /^Editor del sitio/.test(t)) && !items.some(t => /Preguntas frecuentes/.test(t)) && !items.some(t => /Textos del sitio/.test(t)), items.slice(0, 8).join(' | '));
 await nav('faq')(p); await p.waitForTimeout(400);
 ok('lista: las 10 preguntas de la web, con dónde se muestran', (await names(p)).length === 10 && (await p.locator('.admin-row .meta').allTextContents()).filter(t => /Inicio/.test(t)).length === 6 && (await p.locator('.admin-row .meta').allTextContents()).filter(t => /producto/.test(t)).length === 4);
 ok('lista: se puede ordenar, duplicar, ocultar, eliminar y seleccionar en lote como el resto', (await p.locator('[data-drag]').count()) === 10 && (await p.locator('.more-btn').count()) === 10 && (await p.locator('[data-sel]').count()) === 10 && await p.locator('#new-item').isVisible());
@@ -95,8 +95,8 @@ await p.context().close();
 // ── Celular ──
 ({ p, errs } = await open({ width: 390, height: 844 }, mkCfg()));
 await p.locator('#bnav [data-more]').click(); await p.waitForTimeout(250);
-ok('celular: "Más" ofrece Preguntas frecuentes', (await p.locator('#more-sheet .mg button').allTextContents()).some(x => x.trim().startsWith('Preguntas frecuentes')));
-await p.locator('#more-sheet [data-view=faq]').click(); await p.waitForTimeout(400);
+ok('celular: "Más" ofrece el Editor del sitio y no una entrada de preguntas', (await p.locator('#more-sheet .mg button').allTextContents()).some(x => x.trim().startsWith('Editor del sitio')) && !(await p.locator('#more-sheet .mg button').allTextContents()).some(x => x.trim().startsWith('Preguntas frecuentes')));
+await p.locator('#more-sheet [data-view=editor]').click(); await p.waitForTimeout(400); await p.locator('#hubtabs [data-view=faq]').click(); await p.waitForTimeout(400);
 ok('celular: la lista cabe sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
 await p.context().close();
 

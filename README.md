@@ -185,3 +185,10 @@ Genera links (y su QR) para compartir una sección, un producto o un evento en I
 ## Así se ve en el sitio (Popup, Aviso y Promociones)
 
 En esas tres secciones el botón de la barra dice **Ver cómo queda en el sitio** y el formulario tiene el mismo botón. Abre la **web real** en un marco (`?editor=1&pv=1`) y le manda, con `postMessage`, la pieza que se está escribiendo (`{t:'pv', kind:'popup'|'aviso'|'promo', data}`), aunque no esté guardada ni publicada: el popup aparece completo sobre la web, el aviso arriba de todo y la promo con su banner y los precios con descuento en el catálogo. En el popup, "suscribirse" no guarda ningún mail. Si la web no responde en unos segundos (todavía no tiene la función), avisa que hay que publicar su última versión. El **Editor del sitio** no cambia, y el resto de las secciones sigue con la "Vista previa del sitio" de siempre. Pruebas: `node tests/panel-pieza.test.mjs` (panel) y `node tests/vista-previa.test.mjs` (web).
+
+## Menú más liviano
+
+- **Entradas reunidas en pestañas:** *Editor del sitio* (pestañas Editor visual · Preguntas frecuentes), *Avisos y newsletter* (Aviso del sitio · Popup de newsletter · Suscriptores) y *Links y QR* (Crear links y QR · Resultados de campañas). Pasó de 18 a 12 entradas; todo sigue donde estaba, sólo que a una pestaña de distancia. En el celular, la hoja "Más" muestra las mismas entradas agrupadas.
+- **Grupos:** al empezar solo *Contenido* está abierto; *Marketing* y *Análisis* se abren al tocarlos (lo que cada persona abre o cierra se recuerda en su navegador, y los globitos de avisos se ven igual en el grupo cerrado).
+- **Esconder el menú (compu):** la flecha arriba del menú lo esconde y el botón de las tres rayas, arriba a la izquierda, lo vuelve a mostrar. Se recuerda en el navegador. En el celular manda la barra de abajo.
+- Pruebas: `node tests/panel-menu.test.mjs`.

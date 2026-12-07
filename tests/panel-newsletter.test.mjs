@@ -45,7 +45,7 @@ const mkCfg = (nSubs = 3, extra = {}) => ({ email: 'x@up.com', tables: {
 
 const browser = await chromium.launch();
 async function open(vp, cfg, theme) {
-  const ctx = await browser.newContext({ viewport: vp, acceptDownloads: true }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
+  const ctx = await browser.newContext({ viewport: vp, acceptDownloads: true }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
@@ -54,7 +54,7 @@ async function open(vp, cfg, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(600);
   return { p, errs };
 }
-const go = (k) => p => p.evaluate(x => document.querySelector(`#nav [data-view=${x}]`).click(), k);
+const go = (k) => p => p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor' }[x]), k);
 const navTxt = p => p.locator('#nav .admin-nav').allInnerTexts().then(a => a.map(x => x.replace(/\s+/g, ' ').trim()));
 const row = (p, slot) => p.evaluate(s => window.__db.items.find(i => i.data.slot === s), slot);
 const subRows = p => p.evaluate(() => window.__db.newsletter_subscribers.map(s => s.email));
@@ -62,9 +62,9 @@ const subRows = p => p.evaluate(() => window.__db.newsletter_subscribers.map(s =
 // ── Menú y globitos ──
 let { p, errs } = await open({ width: 1440, height: 1000 }, mkCfg(3));
 let items = await navTxt(p);
-ok('menú: Marketing tiene "Popup de newsletter" y "Suscriptores"', items.some(t => /^Popup de newsletter/.test(t)) && items.some(t => /^Suscriptores/.test(t)), items.join(' | '));
-ok('globito: "Suscriptores" muestra cuántos mails nuevos hay, con texto para lectores de pantalla', items.some(t => /^Suscriptores 3 3 avisos nuevos$/.test(t)), items.find(t => /^Suscriptores/.test(t)));
-ok('globito: es un círculo con número (no un puntito)', await p.locator('#nav [data-nk=news] .nd').evaluate(e => { const r = e.getBoundingClientRect(); return r.width >= 18 && r.height >= 18 && e.textContent.includes('3') && getComputedStyle(e).borderRadius !== '0px'; }));
+ok('menú: Marketing tiene una sola entrada "Avisos y newsletter" (aviso, popup y suscriptores son pestañas)', items.some(t => /^Avisos y newsletter/.test(t)) && !items.some(t => /^Popup de newsletter/.test(t)) && !items.some(t => /^Suscriptores/.test(t)), items.join(' | '));
+ok('globito: "Avisos y newsletter" muestra cuántos mails nuevos hay, con texto para lectores de pantalla', items.some(t => /^Avisos y newsletter 3 3 avisos nuevos$/.test(t)), items.find(t => /^Avisos y newsletter/.test(t)));
+ok('globito: es un círculo con número (no un puntito)', await p.locator('#nav [data-nk=aviso] .nd').evaluate(e => { const r = e.getBoundingClientRect(); return r.width >= 18 && r.height >= 18 && e.textContent.includes('3') && getComputedStyle(e).borderRadius !== '0px'; }));
 ok('la campana también avisa de los suscriptores nuevos', await (async () => { await p.click('#push-btn'); await p.waitForTimeout(250); return /suscriptores nuevos/.test(await p.locator('body').innerText()); })());
 await p.keyboard.press('Escape');
 ok('el menú lateral no tiene scroll horizontal', await p.locator('#nav').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
@@ -74,7 +74,7 @@ ok('no hay globitos donde no hay avisos (Inicio, Catálogo…)', await p.locator
 await go('news')(p); await p.waitForTimeout(500);
 ok('la lista muestra los 3 mails con fecha y la página desde donde se anotaron', (await p.locator('.nw-row').count()) === 3 && /persona0@correo\.com/.test(await p.locator('.nw-row').first().innerText()) && /desde Inicio/.test(await p.locator('.nw-row').first().innerText()));
 ok('la portada cuenta el total, la última semana y hoy', /3\s*suscriptores/.test((await p.locator('#view-kpis, .ml-kpis:visible').first().innerText()).replace(/\n/g, '')) || /3/.test(await p.locator('.ml-hero:visible').innerText()));
-ok('al entrar, el globito se apaga y se recuerda lo visto', await p.locator('#nav [data-nk=news] .nd').isHidden() && await p.evaluate(() => !!localStorage.getItem('upsky-news-seen')));
+ok('al entrar, el globito se apaga y se recuerda lo visto', await p.locator('#nav [data-nk=aviso] .nd').isHidden() && await p.evaluate(() => !!localStorage.getItem('upsky-news-seen')));
 ok('avisa que son datos personales y cómo usar la lista', /datos personales/.test(await p.locator('#newsview').innerText()) && /Mailchimp/.test(await p.locator('#newsview').innerText()));
 await p.fill('#nw-q', 'persona1'); await p.waitForTimeout(250);
 ok('buscar filtra por mail', (await p.locator('.nw-row').count()) === 1 && /1 de 3/.test(await p.locator('.nw-count').innerText()));
@@ -118,12 +118,12 @@ await p.context().close();
 
 // ── Globitos: 9+ y sin avisos ──
 ({ p } = await open({ width: 1440, height: 1000 }, mkCfg(14)));
-ok('globito: con más de nueve avisos dice "9+"', (await p.locator('#nav [data-nk=news] .nd').first().innerText()).startsWith('9+') && /14 avisos nuevos/.test(await p.locator('#nav [data-nk=news] .nd').first().textContent()));
+ok('globito: con más de nueve avisos dice "9+"', (await p.locator('#nav [data-nk=aviso] .nd').first().innerText()).startsWith('9+') && /14 avisos nuevos/.test(await p.locator('#nav [data-nk=aviso] .nd').first().textContent()));
 await p.locator('#nav .nav-g[data-g=marketing]').click(); await p.waitForTimeout(300);
 ok('con el grupo Marketing cerrado, su título muestra el total', await p.locator('#nav .nav-g[data-g=marketing] .nd').isVisible());
 await p.context().close();
 ({ p } = await open({ width: 1440, height: 1000 }, mkCfg(0)));
-ok('sin suscriptores: ningún globito de newsletter y la lista vacía lo explica', await p.locator('#nav [data-nk=news] .nd').isHidden());
+ok('sin suscriptores: ningún globito de newsletter y la lista vacía lo explica', await p.locator('#nav [data-nk=aviso] .nd').isHidden());
 await go('news')(p); await p.waitForTimeout(400);
 ok('lista vacía: explica dónde encender el popup y deshabilita la descarga', /Todavía no hay suscriptores/.test(await p.locator('#newsview .empty').innerText()) && await p.locator('[data-nw=csv]').isDisabled());
 await p.context().close();
@@ -138,8 +138,8 @@ await p.keyboard.press('Escape'); await p.context().close();
 ({ p, errs } = await open({ width: 390, height: 844 }, mkCfg(5)));
 ok('celular: "Más" muestra el total de avisos', await p.locator('#bnav [data-more] .nd').isVisible() && (await p.locator('#bnav [data-more] .nd').innerText()).startsWith('5'));
 await p.locator('#bnav [data-more]').click(); await p.waitForTimeout(250);
-ok('celular: en la hoja, "Suscriptores" lleva su globito', await p.locator('#more-sheet [data-view=news] .nd').isVisible());
-await p.locator('#more-sheet [data-view=news]').click(); await p.waitForTimeout(500);
+ok('celular: en la hoja, "Avisos y newsletter" lleva su globito', await p.locator('#more-sheet [data-view=aviso] .nd').isVisible());
+await p.locator('#more-sheet [data-view=aviso]').click(); await p.waitForTimeout(300); await p.locator('#hubtabs [data-view=news]').click(); await p.waitForTimeout(500);
 ok('celular: la lista de suscriptores cabe sin scroll horizontal', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && (await p.locator('.nw-row').count()) === 5);
 await p.context().close();
 

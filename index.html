@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Panel | UP SKY</title>
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0c">
 <script>try{var t=localStorage.getItem('upsky-cms-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
@@ -97,6 +97,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--v)}
 
 /* Shell */
 .admin-shell{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+.admin-shell.nav-off{grid-template-columns:minmax(0,1fr)}.admin-shell.nav-off .admin-sidebar{display:none}
+.nav-hide{position:absolute;top:.9rem;right:.8rem;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#c9c9d2;display:grid;place-items:center;padding:0}.nav-hide:hover{background:rgba(255,255,255,.14);color:#fff}.nav-hide svg{width:16px;height:16px}
+.nav-show{flex:none}.nav-show[hidden]{display:none}
+.hub-tabs-gap{margin-bottom:.8rem}
 .admin-sidebar{background:linear-gradient(180deg,#0a0a0c,#14101a);color:#fff;padding:1.25rem 1rem;display:flex;flex-direction:column;gap:1.5rem;position:sticky;top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;border-radius:26px;overflow:hidden;box-shadow:0 12px 40px rgba(10,6,16,.28)}
 .admin-brand{color:#fff;text-decoration:none;display:grid;justify-items:center;gap:.15rem;padding:.1rem 0 1.1rem;border-bottom:1px solid rgba(255,255,255,.08)}
 .brand-p{margin-top:.2rem;font:500 .8rem var(--f-u);letter-spacing:.04em;color:#7d7d88}
@@ -958,6 +962,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   .sidebar-bottom{margin:0 0 0 auto;display:flex;gap:.6rem;align-items:center}.sidebar-bottom .site-btn{margin:0;border:0;background:transparent;padding:0}
   .um-btn{width:auto;padding:.3rem}.um-btn>svg{display:none}.um-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.um-menu{left:auto;right:0;bottom:auto;top:calc(100% + 8px);width:220px}
   .nav-g{display:none}.nav-items,.nav-items[hidden]{display:contents!important}.nav-grp{display:contents}
+  .nav-hide,.nav-show{display:none!important}.admin-shell.nav-off{grid-template-columns:1fr}.admin-shell.nav-off .admin-sidebar{display:block}
   .admin-row{grid-template-columns:96px 1fr}
   .admin-actions{grid-column:1/-1;justify-content:flex-start}
   .thumb{width:96px;height:72px}
@@ -1038,6 +1043,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 <div id="app" class="admin-shell" hidden>
   <aside class="admin-sidebar">
     <a class="skip" href="#main-content">Saltar al contenido</a>
+    <button type="button" class="nav-hide" id="nav-hide" aria-label="Esconder el menú" title="Esconder el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="admin-brand" id="brand"><img class="brand-mark" src="favicon-192.png" alt="" width="56" height="56"><span class="brand-c">Conectado</span></div>
     <nav id="nav" aria-label="Secciones"></nav>
     <div class="sidebar-bottom">
@@ -1056,6 +1062,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   <main id="main-content" tabindex="-1">
     <div class="topbar">
+      <button type="button" class="icon-btn nav-show" id="nav-show" aria-label="Mostrar el menú" title="Mostrar el menú" aria-controls="nav" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <label class="gsearch" aria-label="Buscar en todo el contenido">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="gsearch" placeholder="Buscar contenido, productos o secciones…">
@@ -1073,6 +1080,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       </div>
     </div>
 
+    <div class="admin-tabs" id="hubtabs" role="group" aria-label="Secciones relacionadas" hidden style="margin-bottom:.8rem"></div>
     <section id="home" class="home" hidden>
       <div class="hero">
         <div class="wx" id="wx" hidden></div>
@@ -1796,17 +1804,29 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   // ── Navegación y lista ──────────────────────────────────────────────────────
   // Menú agrupado: Contenido · Marketing · Análisis. Equipo, Mi plan y Ayuda viven en el menú del usuario.
   const NAVKEY = 'upsky-cms-nav-v1';
-  const nget = () => { try { return JSON.parse(localStorage.getItem(NAVKEY)) || { closed: {} }; } catch (e) { return { closed: {} }; } };
+  const NAV0 = { closed: { marketing: true, analisis: true } };
+  const nget = () => { try { return JSON.parse(localStorage.getItem(NAVKEY)) || { ...NAV0 }; } catch (e) { return { ...NAV0 }; } };
   const nset = o => { try { localStorage.setItem(NAVKEY, JSON.stringify(o)); } catch (e) {} };
   const navTree = () => [
     { g: 'Contenido', id: 'contenido', items: [
-      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen },
+      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen, views: ['editor', 'faq'] },
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
-      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'faq', l: 'Preguntas frecuentes', icon: SECTIONS.faq.icon },
+      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'popup', l: 'Popup de newsletter', icon: SECTIONS.popup.icon }, { k: 'news', l: 'Suscriptores', icon: ICON.users }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, { k: 'camp', l: 'Resultados de campañas', icon: ICON.chart }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
+  // Entradas del menú que reúnen varias pantallas: arriba se ven como pestañas
+  const HUBS = {
+    editor: [['editor', 'Editor visual'], ['faq', 'Preguntas frecuentes']],
+    aviso: [['aviso', 'Aviso del sitio'], ['popup', 'Popup de newsletter'], ['news', 'Suscriptores']],
+    links: [['links', 'Crear links y QR'], ['camp', 'Resultados de campañas']],
+  };
+  const hubOf = k => Object.keys(HUBS).find(h => HUBS[h].some(x => x[0] === k)) || '';
+  function paintHubTabs() {
+    const host = $('#hubtabs'), h = hubOf(current); host.hidden = !h;
+    host.innerHTML = h ? HUBS[h].map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${k === current}">${l}</button>`).join('') : '';
+  }
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const isIn = (it, cur) => it.k === cur || (it.views || []).includes(cur);
   // Marca del cliente (nombre y logo desde supabase-config.js)
@@ -1906,6 +1926,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   document.addEventListener('click', umClose);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') umClose(); });
 
+  // Esconder / mostrar el menú (solo en compu; en el celular se usa la barra de abajo). Se recuerda en este navegador.
+  const NAVOFF = 'upsky-cms-nav-off';
+  function paintNavOff(off) {
+    $('#app').classList.toggle('nav-off', off); $('#nav-show').hidden = !off;
+    $('#nav-show').setAttribute('aria-expanded', String(!off));
+  }
+  function setNavOff(off) { try { localStorage.setItem(NAVOFF, off ? '1' : '0'); } catch (e) {} paintNavOff(off); (off ? $('#nav-show') : $('#nav-hide')).focus(); }
+  $('#nav-hide').addEventListener('click', () => setNavOff(true));
+  $('#nav-show').addEventListener('click', () => setNavOff(false));
+  try { paintNavOff(localStorage.getItem(NAVOFF) === '1'); } catch (e) {}
   $('#nav').addEventListener('click', e => {
     const g = e.target.closest('[data-g]');
     if (g) {
@@ -1932,6 +1962,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     buildNav(); render(); window.scrollTo({ top: 0 });
   }
 
+  $('#hubtabs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
   $('#biz-tabs').addEventListener('click', e => { const b = e.target.closest('[data-biz]'); if (b) setView(b.dataset.biz); });
 
   document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
@@ -1950,6 +1981,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   }
   function render() {
     const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview' };
+    paintHubTabs();
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
