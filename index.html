@@ -464,6 +464,21 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .nf-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.nf-grid .full{grid-column:1/-1}
 .nf-h{margin:.4rem 0 0;font:600 .78rem var(--f-u);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 @media (max-width:600px){.nf-grid{grid-template-columns:1fr}.lk{grid-template-columns:104px 1fr 34px}}
+.cr{display:grid;gap:1.2rem}
+.cr .seg{display:inline-flex}.cr .pg-hero .seg{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);flex-wrap:wrap}.cr .pg-hero .seg button{color:#e8e8ee;background:transparent}
+.cr .pg-hero .seg button[aria-pressed=true]{background:var(--v);color:#fff}.cr .pg-hero .seg button:hover:not([aria-pressed=true]){background:rgba(255,255,255,.12)}
+.cr .ml-kpis b{overflow-wrap:anywhere}
+.cr-ins ul{margin:.6rem 0 0;padding-left:1.1rem;display:grid;gap:.5rem;font-size:.92rem;line-height:1.45}
+.cr-tab{display:grid;gap:.15rem}
+.cr-row{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(5,minmax(64px,1fr));gap:.6rem;align-items:center;padding:.65rem .4rem;border-top:1px solid var(--div);font-size:.9rem;font-variant-numeric:tabular-nums}
+.cr-row.cr-h{border-top:0;color:var(--mut);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding-top:.2rem}
+.cr-n{position:relative;display:grid;gap:.1rem;min-width:0;padding-bottom:.35rem}.cr-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cr-n small{color:var(--mut);font-size:.76rem}
+.cr-b{position:absolute;left:0;bottom:0;height:4px;border-radius:4px;background:var(--v)}
+.cr-org{background:var(--bg);border-radius:12px;border-top:0;margin-top:.4rem;color:var(--mut)}.cr-org .cr-b{display:none}
+.cr-t{font-weight:700;color:var(--mut);font-size:.85rem}.cr-t.up{color:#15803d}.cr-t.down{color:#b91c1c}
+:root[data-theme=dark] .cr-t.up{color:#4ade80}:root[data-theme=dark] .cr-t.down{color:#f87171}
+.cr-pc{color:var(--mut);font-size:.76rem}
+@media (max-width:700px){.cr-row.cr-h{display:none}.cr-row{grid-template-columns:repeat(5,1fr);gap:.4rem .3rem}.cr-row .cr-n{grid-column:1/-1}.cr-row [data-l]{display:grid;gap:.1rem;font-size:.85rem}.cr-row [data-l]::before{content:attr(data-l);color:var(--mut);font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}}
 .sx{display:grid;gap:1.2rem}
 .sx-bar-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .sx-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
@@ -1083,6 +1098,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="teamview" class="tm" hidden></section>
     <section id="estadoview" class="es" hidden></section>
     <section id="linksview" class="ml" hidden></section>
+    <section id="campview" class="cr" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="editorview" class="ed" hidden></section>
@@ -1762,7 +1778,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon }, { k: 'faq', l: 'Preguntas frecuentes', icon: SECTIONS.faq.icon },
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'popup', l: 'Popup de newsletter', icon: SECTIONS.popup.icon }, { k: 'news', l: 'Suscriptores', icon: ICON.users }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Aviso del sitio', icon: SECTIONS.aviso.icon }, { k: 'popup', l: 'Popup de newsletter', icon: SECTIONS.popup.icon }, { k: 'news', l: 'Suscriptores', icon: ICON.users }, { k: 'links', l: 'Links y QR', icon: ICON.qr }, { k: 'camp', l: 'Resultados de campañas', icon: ICON.chart }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1907,7 +1923,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-kpis').innerHTML = (S.kpis ? S.kpis(all) : [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview' };
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
     if (current === 'inicio') return renderHome();
@@ -1921,6 +1937,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'team') return loadTeam();
     if (current === 'estado') return loadEstado();
     if (current === 'links') return loadLinks();
+    if (current === 'camp') return renderCamp();
     const S = SECTIONS[current];
     const biz = ['mayorista', 'pasos_negocios'].includes(current); $('#biz-tabs').hidden = !biz;
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
@@ -3239,6 +3256,79 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     }
   });
 
+  // ── Resultados de campañas: junta los links y QR con las visitas que trajeron (Marketing → Resultados de campañas) ──
+  const cr = { days: 30, data: null, links: null, loading: false, err: '' };
+  const CR_CH = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', tiktok: 'TikTok', newsletter: 'Newsletter / email', qr: 'QR impreso', otro: 'Otro' };
+  const crCh = k => CR_CH[k] || (k ? String(k).charAt(0).toUpperCase() + String(k).slice(1) : 'Sin origen');
+  async function loadCamp() {
+    if (cr.loading) return; cr.loading = true; cr.err = '';
+    try {
+      const [a, b] = await Promise.all([sb.rpc('campaign_results', { p_days: cr.days }), sb.from('marketing_links').select('name,campaign,channel,archived').limit(500)]);
+      if (a.error || !a.data) throw a.error || new Error('sin datos'); cr.data = a.data; cr.links = (b && !b.error && b.data) || [];
+    } catch (e) { cr.err = 'No se pudieron cargar los resultados.'; cr.data = cr.data || { empty: true }; cr.links = cr.links || []; }
+    cr.loading = false; if (current === 'camp') renderCamp();
+  }
+  const crPct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  // Cómo viene respecto del período anterior, en palabras
+  function crTrend(cur, prev) {
+    if (!prev) return cur ? '<span class="cr-t up">Nueva</span>' : '<span class="cr-t">—</span>';
+    const diff = cur - prev; if (!diff) return '<span class="cr-t">Igual</span>';
+    return `<span class="cr-t ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'} ${Math.abs(Math.round(diff / prev * 100))}%</span>`;
+  }
+  function crInsights(D, byCamp) {
+    const out = [], list = D.campaigns.filter(c => c.visits > 0), tot = D.with_campaign;
+    const nm = c => (byCamp[c] && byCamp[c].name) || c;
+    const rated = list.filter(c => c.visits >= 5).sort((a, b) => crPct(b.acted, b.visits) - crPct(a.acted, a.visits) || b.visits - a.visits);
+    const best = rated[0] || list[0];
+    if (best) out.push(`<b>${esc(nm(best.campaign))}</b> es la que mejor está funcionando: ${nf.format(best.visits)} ${best.visits === 1 ? 'visita' : 'visitas'} y ${crPct(best.acted, best.visits)}% pidieron por WhatsApp o agregaron al carrito.`);
+    const ch = D.channels[0]; if (ch && D.channels.length > 1) out.push(`El canal que más gente trae es <b>${esc(crCh(ch.name))}</b> (${nf.format(ch.visits)} ${ch.visits === 1 ? 'visita' : 'visitas'}).`);
+    const baseRate = crPct(tot.acted, tot.visits);
+    const flat = list.filter(c => c.visits >= 10 && crPct(c.acted, c.visits) * 2 < baseRate && c !== best);
+    if (flat[0]) out.push(`<b>${esc(nm(flat[0].campaign))}</b> trae visitas pero pocas piden (${crPct(flat[0].acted, flat[0].visits)}%). Probá mejorar a dónde lleva el link o qué ofrece.`);
+    const seen = new Set(D.campaigns.filter(c => c.visits > 0).map(c => c.campaign));
+    const quiet = (cr.links || []).filter(l => !l.archived && !seen.has(l.campaign));
+    if (quiet.length) out.push(`${quiet.length === 1 ? '1 link todavía no trajo visitas' : quiet.length + ' links todavía no trajeron visitas'}: ${esc(quiet.slice(0, 3).map(l => l.name || l.campaign).join(', '))}${quiet.length > 3 ? ' y otros' : ''}. Revisá que estén compartidos.`);
+    const org = { visits: D.total.visits - tot.visits, acted: D.total.acted - tot.acted };
+    if (tot.visits >= 5 && org.visits >= 5) { const a = crPct(tot.acted, tot.visits), b = crPct(org.acted, org.visits); if (a !== b) out.push(`Las visitas de campañas ${a > b ? 'piden más' : 'piden menos'} que el resto: ${a}% contra ${b}% del tráfico sin campaña.`); }
+    return out;
+  }
+  function renderCamp() {
+    const host = $('#campview');
+    if (cr.data === null) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; loadCamp(); return; }
+    const D = cr.data.empty ? null : cr.data, tot = D ? D.with_campaign : { visits: 0, acted: 0 };
+    const byCamp = {}; (cr.links || []).forEach(l => { byCamp[l.campaign] = l; });
+    const camps = D ? D.campaigns.filter(c => c.visits > 0 || c.prev_visits > 0) : [];
+    const rated = D ? D.campaigns.filter(c => c.visits >= 5).sort((a, b) => crPct(b.acted, b.visits) - crPct(a.acted, a.visits) || b.visits - a.visits) : [];
+    const topC = rated[0] || (D ? D.campaigns.find(c => c.visits > 0) : null);
+    const seg = `<div class="seg" role="group" aria-label="Período">${[7, 30, 90].map(n => `<button type="button" data-cr-days="${n}" aria-pressed="${cr.days === n}"><span class="d-pre">Últimos </span>${n} días</button>`).join('')}</div>`;
+    const hasData = !!(D && D.total.visits > 0);
+    const rows = camps.filter(c => c.visits > 0);
+    const mx = rows.length ? Math.max(...rows.map(c => c.visits)) : 1;
+    const org = D ? { visits: D.total.visits - tot.visits, acted: D.total.acted - tot.acted } : { visits: 0, acted: 0 };
+    const ins = D && tot.visits ? crInsights(D, byCamp) : [];
+    host.innerHTML = `
+      ${pgHero({ kick: 'MARKETING', title: 'Resultados de campañas', desc: 'Qué trajo cada link y QR que compartiste: cuánta gente entró y cuántos pidieron por WhatsApp o agregaron al carrito.', icon: ICON.chart,
+        actions: `${seg}<button type="button" class="secondary" data-cr="links">Ir a Links y QR</button>`,
+        kpis: [[D ? nf.format(tot.visits) : '—', tot.visits === 1 ? 'visita de campañas' : 'visitas de campañas'], [tot.visits ? crPct(tot.acted, tot.visits) + '%' : '—', 'pidieron o agregaron'], [topC ? esc(((byCamp[topC.campaign] || {}).name || topC.campaign)) : '—', 'mejor campaña']] })}
+      ${cr.err ? `<p class="bl-msg err" role="alert">${esc(cr.err)} <button type="button" class="pl-link" data-cr="retry">Reintentar</button></p>` : ''}
+      ${!D ? '' : !hasData ? `<div class="empty">Todavía no hay visitas en este período. Cuando alguien entre por un link o escanee un QR de <button type="button" class="pl-link" data-cr="links">Links y QR</button>, los resultados aparecen acá.</div>`
+      : !tot.visits ? `<div class="empty">El sitio tuvo ${nf.format(D.total.visits)} ${D.total.visits === 1 ? 'visita' : 'visitas'} en este período, pero ninguna llegó desde un link o QR de campaña. Creá uno en <button type="button" class="pl-link" data-cr="links">Links y QR</button> y compartilo para ver los resultados.</div>` : `
+      ${ins.length ? `<section class="sx-card cr-ins"><h2>Lo que nos dicen los números</h2><ul>${ins.map(t => `<li>${t}</li>`).join('')}</ul></section>` : ''}
+      <section class="sx-card"><h2>Cada campaña</h2><p class="sub">Ordenadas por visitas. “Pidieron o agregaron” cuenta a quienes escribieron por WhatsApp o sumaron algo al carrito.</p>
+        <div class="cr-tab" role="table" aria-label="Resultados por campaña">
+          <div class="cr-row cr-h" role="row"><span role="columnheader">Campaña</span><span role="columnheader">Visitas</span><span role="columnheader">WhatsApp</span><span role="columnheader">Carrito</span><span role="columnheader">Pidieron</span><span role="columnheader">Vs. antes</span></div>
+          ${rows.map(c => { const l = byCamp[c.campaign] || {}; return `<div class="cr-row" role="row"><span class="cr-n" role="cell"><b>${esc(l.name || c.campaign)}</b><small>${esc(crCh(l.channel))}</small><i class="cr-b" style="width:${Math.max(3, Math.round(c.visits / mx * 100))}%"></i></span><span data-l="Visitas" role="cell"><b>${nf.format(c.visits)}</b></span><span data-l="WhatsApp" role="cell">${nf.format(c.wa)}</span><span data-l="Carrito" role="cell">${nf.format(c.cart)}</span><span data-l="Pidieron" role="cell"><b>${crPct(c.acted, c.visits)}%</b></span><span data-l="Vs. antes" role="cell">${crTrend(c.visits, c.prev_visits)}</span></div>`; }).join('')}
+          <div class="cr-row cr-org" role="row"><span class="cr-n" role="cell"><b>Tráfico sin campaña</b><small>Para comparar: gente que entró directo o por buscadores</small></span><span data-l="Visitas" role="cell"><b>${nf.format(org.visits)}</b></span><span data-l="WhatsApp" role="cell">—</span><span data-l="Carrito" role="cell">—</span><span data-l="Pidieron" role="cell"><b>${org.visits ? crPct(org.acted, org.visits) + '%' : '—'}</b></span><span data-l="Vs. antes" role="cell">—</span></div>
+        </div></section>
+      ${D.channels.length ? `<section class="sx-card"><h2>Por canal</h2><p class="sub">De dónde llegó la gente que usó tus links y QR.</p><div class="sx-bars">${(() => { const m = Math.max(...D.channels.map(c => c.visits)); return D.channels.map(c => `<div class="sx-bar"><span class="sx-bl">${esc(crCh(c.name))}</span><span class="sx-bt"><i style="width:${Math.max(3, Math.round(c.visits / m * 78))}%"></i><b>${nf.format(c.visits)}</b><small class="cr-pc">${crPct(c.acted, c.visits)}% pidieron</small></span></div>`).join(''); })()}</div></section>` : ''}`}`;
+  }
+  $('#campview').addEventListener('click', e => {
+    const d = e.target.closest('[data-cr-days]'); if (d) { cr.days = +d.dataset.crDays; cr.data = null; return renderCamp(); }
+    const b = e.target.closest('[data-cr]'); if (!b) return;
+    if (b.dataset.cr === 'links') return setView('links');
+    if (b.dataset.cr === 'retry') { cr.data = null; return renderCamp(); }
+  });
+
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
@@ -3995,6 +4085,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     el.innerHTML = `
       <header class="ml-hero"><div><span class="top-label">MARKETING</span><h1>Links y QR</h1>
         <p>Generá un link o un QR para compartir una sección, un producto o un evento. Cada uno queda guardado y cuenta cuántas visitas y pedidos trae.</p>
+        <div class="pg-acts"><button type="button" class="secondary" data-ml-results>Ver resultados de las campañas</button></div>
         <div class="ml-kpis" aria-label="Resumen de tus links">${mlKpis()}</div></div>
         <div class="ml-hero-q" id="ml-hero-qr" aria-hidden="true"></div></header>
       <section class="ml-card"><h2>Nuevo link</h2><p class="sub">Elegí qué compartir y dónde. El estilo y el marco del QR son opcionales: por defecto sale un QR simple.</p>
@@ -4084,6 +4175,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (D.mlCh) { ml.channel = D.mlCh; renderLinks(); return $('#ml-other')?.focus(); }
     if (D.mlDesign) { ml.design = D.mlDesign; mlSyncCopy(); return renderLinks(); }
     for (const k of ['color', 'shape', 'logo']) { const v = D['ml' + k[0].toUpperCase() + k.slice(1)]; if (v !== undefined) { ml[k] = mlOptVal(v); return renderLinks(); } }
+    if ('mlResults' in D) return setView('camp');
     if ('mlCreate' in D) return mlCreate();
     if ('mlShowarch' in D) { ml.showArch = !ml.showArch; return renderLinks(); }
     const r = mlRow(D.mlCopy || D.mlQr || D.mlArch || D.mlDel || D.mlPng || D.mlSvg || D.mlBn); if (!r) return;
