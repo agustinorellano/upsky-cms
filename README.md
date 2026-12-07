@@ -181,3 +181,7 @@ Genera links (y su QR) para compartir una sección, un producto o un evento en I
 - Cada link guarda su estilo, marco y textos (tabla `marketing_links`); se pueden cambiar después desde “Ver QR y diseño”.
 - Assets: `assets/upsky-logo.png` (logo completo, para los fondos oscuros) y `vendor/qrcode-generator-1.4.4.js` (MIT).
 - Las pruebas decodifican los QR descargados (PNG y SVG) con `jsqr` para comprobar que, con cualquier combinación de estilo y marco, se leen y apuntan al link correcto. Antes de una impresión grande conviene escanear una prueba impresa con un celular.
+
+## Así se ve en el sitio (Popup, Aviso y Promociones)
+
+En esas tres secciones el botón de la barra dice **Ver cómo queda en el sitio** y el formulario tiene el mismo botón. Abre la **web real** en un marco (`?editor=1&pv=1`) y le manda, con `postMessage`, la pieza que se está escribiendo (`{t:'pv', kind:'popup'|'aviso'|'promo', data}`), aunque no esté guardada ni publicada: el popup aparece completo sobre la web, el aviso arriba de todo y la promo con su banner y los precios con descuento en el catálogo. En el popup, "suscribirse" no guarda ningún mail. Si la web no responde en unos segundos (todavía no tiene la función), avisa que hay que publicar su última versión. El **Editor del sitio** no cambia, y el resto de las secciones sigue con la "Vista previa del sitio" de siempre. Pruebas: `node tests/panel-pieza.test.mjs` (panel) y `node tests/vista-previa.test.mjs` (web).
