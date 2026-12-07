@@ -7,6 +7,7 @@
 //   event  (secreto interno)    clic a WhatsApp o producto agregado al carrito. Lo dispara la base de datos.
 //   alert  (secreto interno)    caída o error del sistema: solo a la cuenta de soporte. Lo disparan la base y la función "salud".
 //   digest (secreto interno)    resumen semanal de estadísticas, a quienes lo tengan activado. Lo dispara la base los lunes.
+//   scheduled (secreto interno) avisos que el equipo agendó desde el panel y ya vencieron. Los dispara pg_cron cada minuto (solo si hay alguno).
 //   agenda (secreto interno)    evento de mañana, promoción que termina en 24 h, publicación que salió. Lo dispara pg_cron.
 //
 // Seguridad: "key" y "test" exigen una sesión válida de alguien del equipo (administrador o editor).
@@ -93,9 +94,18 @@ Deno.serve(async (req: Request) => {
   };
 
   // ── Acciones internas (base de datos y cron) ─────────────────────────────────
-  if (action === 'event' || action === 'agenda' || action === 'alert' || action === 'digest') {
+  if (action === 'event' || action === 'agenda' || action === 'alert' || action === 'digest' || action === 'scheduled') {
     const given = req.headers.get('x-push-secret') ?? '';
     if (!given || !same(given, cfg.secret)) return fail(req, 'No autorizado', 401);
+
+    if (action === 'scheduled') {
+      // Avisos agendados por el equipo: la base los marca como enviados (o los pasa a su próxima fecha si se repiten) y devuelve los que tocan ahora.
+      const { data: due, error } = await db.rpc('push_claim_due');
+      if (error) return fail(req, 'No se pudieron leer los avisos agendados.', 500);
+      let sent = 0;
+      for (const r of due ?? []) sent += await send(await subsFor('recordatorio'), { title: String(r.title).slice(0, 80), body: String(r.body ?? '').slice(0, 160), tag: 'agendado-' + r.id, url: '/' });
+      return json(req, { ok: true, due: (due ?? []).length, sent });
+    }
 
     if (action === 'digest') {
       // Resumen semanal (lo arma la base los lunes): a todo el equipo que no lo haya apagado.
