@@ -808,6 +808,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 }
 @keyframes sheet-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 
+/* Cómo queda una pieza en la web real */
+#pp-dialog{width:min(1180px,96vw);max-height:94vh;padding:0;border:0;border-radius:22px;background:var(--w);color:var(--txt);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#pp-dialog::backdrop{background:rgba(8,8,12,.6)}
+.pp-frame{display:block;width:100%;height:calc(94vh - 190px);min-height:420px;border:0;background:#0a0a0c}
+.pp-wrap{position:relative;width:100%}.pp-wrap.m{width:390px;max-width:100%}
+.pp-wrap.m .pp-frame{height:min(690px,calc(94vh - 220px))}
+.pp-fail{position:absolute;inset:0;display:grid;place-content:center;gap:.4rem;text-align:center;padding:1.5rem;background:#0a0a0c;color:#e8e8ee}
+.pp-fail[hidden]{display:none}
 /* Vista previa del sitio */
 #preview-dialog{width:min(1220px,calc(100% - 2rem));height:min(94vh,940px);max-height:94vh;border-radius:26px;overflow:hidden}
 #preview-dialog[open]{display:flex;flex-direction:column;animation:pv-in .28s cubic-bezier(.2,.8,.2,1)}
@@ -1113,7 +1121,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       </div>
       <div class="admin-tools">
         <input type="search" id="search" placeholder="Buscar..." aria-label="Buscar">
-        <button class="secondary tool-btn" data-open-preview type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Vista previa del sitio</button>
+        <button class="secondary tool-btn" data-open-preview type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="tool-preview-l">Vista previa del sitio</span></button>
         <button class="primary" id="new-item">+ Agregar</button>
       </div>
     </div>
@@ -1136,6 +1144,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <p class="form-error" id="form-error" role="alert" hidden></p>
     <div class="sheet-foot">
       <button type="button" class="ghost-btn" id="cancel-dialog">Cancelar</button>
+      <button type="button" class="ghost-btn" id="pp-open" hidden>Ver cómo queda en el sitio</button>
       <button type="submit" class="primary pill" id="save-btn">Guardar cambios</button>
     </div>
   </form>
@@ -1186,6 +1195,21 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     </div>
   </div>
   <div class="pv-stage" id="pv-stage"></div>
+</dialog>
+
+<!-- Cómo queda una pieza (popup, aviso, promoción) en la web de verdad -->
+<dialog id="pp-dialog" aria-label="Así se ve en el sitio">
+  <div class="pv-top">
+    <div class="pv-title"><h2 id="pp-title">Así se ve en el sitio</h2><p id="pp-note"></p></div>
+    <div class="pv-ctrls">
+      <div class="seg" id="pp-device" role="group" aria-label="Dispositivo">
+        <button type="button" data-ppdev="desktop" aria-pressed="true">Escritorio</button>
+        <button type="button" data-ppdev="mobile" aria-pressed="false">Móvil</button>
+      </div>
+      <button type="button" class="round-x" id="pp-close" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+  <div class="pv-stage" id="pp-stage"></div>
 </dialog>
 
 <dialog id="confirm-dialog" aria-labelledby="cf-title">
@@ -1927,6 +1951,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-title').textContent = S.label;
     $('#view-desc').textContent = S.desc;
     paintSectionHero(current);
+    $('#tool-preview-l').textContent = PP[current] ? 'Ver cómo queda en el sitio' : 'Vista previa del sitio';
     $('#new-item').textContent = '+ Agregar'; $('#new-item').hidden = !!S.fixed || !!(S.single && (cache[current] || []).length);
     const all = cache[current] || [];
     const items = all.filter(it =>
@@ -2312,7 +2337,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       (adv.length ? `<details class="more"><summary>Más opciones</summary><div class="grid2">${adv.map(f => fieldHtml(f, d[f.key])).join('')}</div></details>` : '');
     if (imgF.length) renderGal();
     if (hasVid) renderVid();
-    $('#form-error').hidden = true;
+    $('#form-error').hidden = true; $('#pp-open').hidden = !PP[current];
     $('#item-dialog').showModal();
     $('#fields').scrollTop = 0;
     fxUpdate();
@@ -2500,7 +2525,54 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       ? `<div><div class="sv-phone">${view}</div></div>`
       : `<div style="width:100%;max-width:1120px"><div class="sv-browser"><div class="sv-chrome"><i></i><i></i><i></i><span class="sv-url">${esc(host)}</span></div>${view}</div></div>`;
   }
+
+  // ── Cómo queda una pieza en la web real: la web verdadera en un marco, con lo que se está escribiendo ──
+  const PP = { aviso: { page: 'index.html', title: 'Así se ve el aviso en el sitio' }, popup: { page: 'index.html', title: 'Así se ve el popup en el sitio' }, promos: { page: 'catalogo.html', title: 'Así se ve la promoción en el sitio' } };
+  const pp = { kind: '', data: null, dev: 'desktop', ready: false, timer: 0 };
+  const ppOrigin = () => { try { return new URL(siteBase(), location.href).origin; } catch (e) { return ''; } };
+  function ppSend() {
+    const f = $('#pp-frame'); if (!f || !f.contentWindow || !pp.data) return;
+    try { f.contentWindow.postMessage({ t: 'pv', kind: pp.kind === 'promos' ? 'promo' : pp.kind, data: pp.data }, ppOrigin()); } catch (e) {}
+  }
+  function ppRender() {
+    document.querySelectorAll('[data-ppdev]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ppdev === pp.dev)));
+    const cfg = PP[pp.kind], url = siteBase() + cfg.page + '?editor=1&pv=1';
+    $('#pp-title').textContent = cfg.title;
+    $('#pp-note').textContent = pp.kind === 'promos' ? 'La web real, con la promoción como si estuviera vigente. Los cambios sin guardar también se ven.' : 'La web real, con lo que estás escribiendo, aunque todavía no esté publicado.';
+    const frame = `<div class="pp-wrap ${pp.dev === 'mobile' ? 'm' : ''}"><iframe id="pp-frame" class="pp-frame" title="La web con la pieza" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" src="${esc(url)}"></iframe><div class="pp-fail" id="pp-fail" hidden><p><b>No se pudo cargar la vista previa.</b></p><p>Es posible que la web todavía no tenga esta función (hay que publicar su última versión) o que no haya conexión.</p></div></div>`;
+    $('#pp-stage').innerHTML = pp.dev === 'mobile' ? `<div><div class="sv-phone">${frame}</div></div>` : `<div style="width:100%"><div class="sv-browser"><div class="sv-chrome"><i></i><i></i><i></i><span class="sv-url">${esc(url.replace(/^https?:\/\//, '').replace(/\?.*/, ''))}</span></div>${frame}</div></div>`;
+    pp.ready = false; clearTimeout(pp.timer);
+    pp.timer = setTimeout(() => { if (!pp.ready) { const x = $('#pp-fail'); if (x) x.hidden = false; } }, 9000);
+  }
+  function ppOpen(kind, data) {
+    pp.kind = kind; pp.data = data; ppRender();
+    if (!$('#pp-dialog').open) $('#pp-dialog').showModal();
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== ppOrigin() || !$('#pp-dialog').open) return;
+    const m = e.data || {}; if (m.t !== 'ready') return;
+    pp.ready = true; clearTimeout(pp.timer); const x = $('#pp-fail'); if (x) x.hidden = true; ppSend();
+  });
+  $('#pp-close').addEventListener('click', () => $('#pp-dialog').close());
+  $('#pp-dialog').addEventListener('click', e => { if (e.target === $('#pp-dialog')) $('#pp-dialog').close(); });
+  $('#pp-dialog').addEventListener('close', () => { clearTimeout(pp.timer); const s = $('#pp-stage'); if (s) s.innerHTML = ''; });
+  $('#pp-device').addEventListener('click', e => { const b = e.target.closest('[data-ppdev]'); if (!b) return; pp.dev = b.dataset.ppdev; ppRender(); });
+  // Lo que se está escribiendo en el formulario (sin guardar)
+  $('#pp-open').addEventListener('click', () => {
+    const S = SECTIONS[current]; if (!PP[current] || !S) return;
+    const data = readFields($('#item-form'), fieldsOf(S, editing ? editing.data : {}));
+    if (current === 'aviso' && !data.texto) return toast('Escribí el texto del aviso para verlo');
+    ppOpen(current, data);
+  });
+  // Lo guardado: el primero de la sección (el aviso y el popup son uno solo; en promociones, la más reciente que esté activa)
+  function ppFromList() {
+    const rows = (cache[current] || []).slice(); const r = rows.find(x => x.active) || rows[0];
+    if (!r) return toast('Todavía no hay nada cargado para ver');
+    if (current === 'aviso' && !(r.data || {}).texto) return toast('Escribí el texto del aviso para verlo');
+    ppOpen(current, r.data || {});
+  }
   document.querySelectorAll('[data-open-preview]').forEach(b => b.addEventListener('click', () => {
+    if (PP[current]) return ppFromList();
     guideSeen('preview');
     pv.page = PV_FOR[current] || 'inicio'; renderPreview(); $('#preview-dialog').showModal();
   }));
