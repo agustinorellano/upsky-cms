@@ -67,6 +67,7 @@ button{cursor:pointer}
 .lg-main{display:flex;flex-direction:column;padding:1.5rem 2.6rem 1.4rem;min-height:600px}
 .lg-head{display:flex;justify-content:space-between;align-items:center}
 .lg-brand{font:700 1.75rem/1 var(--f-d);color:var(--vt);letter-spacing:.02em;display:grid;gap:.25rem}
+.lg-brand{grid-auto-flow:column;align-items:center;justify-content:start;gap:.7rem}.lg-brand>span{display:grid;gap:.25rem}.lg-mark{border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .lg-brand small{font:600 .6rem var(--f-u);letter-spacing:.3em;text-transform:uppercase;color:var(--mut)}
 .lg-site{border:1px solid var(--div);border-radius:99px;padding:.5rem 1rem;font-size:.82rem;font-weight:600;color:var(--txt);text-decoration:none;background:var(--w);box-shadow:var(--sh)}
 .lg-site:hover{background:var(--vs);color:var(--vt)}
@@ -100,6 +101,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--v)}
 .admin-brand{color:#fff;text-decoration:none;display:grid;justify-items:center;gap:.15rem;padding:.1rem 0 1.1rem;border-bottom:1px solid rgba(255,255,255,.08)}
 .brand-p{margin-top:.2rem;font:500 .8rem var(--f-u);letter-spacing:.04em;color:#7d7d88}
 .brand-w{font:700 2.3rem/1 var(--f-d);letter-spacing:.03em;color:#ec1f7a}
+.admin-brand img.brand-mark{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1)}.brand-c{font:600 .66rem var(--f-u);letter-spacing:.32em;text-transform:uppercase;color:#ff8fc2;margin-top:.45rem;padding-left:.32em}
 .admin-brand img.brand-logo{max-width:100%;max-height:56px;object-fit:contain}
 .powered{display:flex;align-items:center;justify-content:center;gap:.45rem;font-size:.68rem;letter-spacing:.04em;color:#8d8d99;margin-top:.1rem}.powered img{width:16px;height:16px;border-radius:5px;opacity:.85}
 .brand-i{width:56px;height:56px;border-radius:16px;box-shadow:0 6px 20px rgba(60,80,255,.35)}
@@ -960,7 +962,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   .admin-actions{grid-column:1/-1;justify-content:flex-start}
   .thumb{width:96px;height:72px}
   .img-field{grid-template-columns:1fr}.img-field .thumb{width:100%;height:150px}
-  .admin-brand{padding:0;border:0;justify-items:start;grid-auto-flow:column;align-items:center;gap:.6rem}.brand-w{font-size:1.6rem}.powered{display:none}
+  .admin-brand{padding:0;border:0;justify-items:start;grid-auto-flow:column;align-items:center;gap:.6rem}.brand-w{font-size:1.6rem}.admin-brand img.brand-mark{width:36px;height:36px;border-radius:9px}.brand-c{margin-top:0;font-size:.62rem}.powered{display:none}
   .admin-nav.active::before{display:none}
   .pv-ev{grid-template-columns:56px 1fr}.pv-ev .ph{display:none}
   .stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}
@@ -989,7 +991,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     </aside>
     <div class="lg-main">
       <header class="lg-head">
-        <span class="lg-brand">UP SKY<small>Conectado</small></span>
+        <span class="lg-brand"><img class="lg-mark" src="favicon-192.png" alt="" width="40" height="40"><span>Conectado<small>Content Studio</small></span></span>
         <a class="lg-site" data-site href="#" target="_blank" rel="noopener">Ver sitio ↗</a>
       </header>
       <form id="login-form" class="lg-form">
@@ -1036,7 +1038,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 <div id="app" class="admin-shell" hidden>
   <aside class="admin-sidebar">
     <a class="skip" href="#main-content">Saltar al contenido</a>
-    <div class="admin-brand" id="brand"><span class="brand-w" id="brand-name">UP SKY</span></div>
+    <div class="admin-brand" id="brand"><img class="brand-mark" src="favicon-192.png" alt="" width="56" height="56"><span class="brand-c">Conectado</span></div>
     <nav id="nav" aria-label="Secciones"></nav>
     <div class="sidebar-bottom">
       <a class="site-btn" data-site href="#" target="_blank" rel="noopener">Ver sitio web ↗</a>
@@ -1810,7 +1812,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   // Marca del cliente (nombre y logo desde supabase-config.js)
   function paintBrand() {
     const br = CFG.brand || {}, name = br.name || 'UP SKY';
-    $('#brand').innerHTML = br.logo ? `<img class="brand-logo" src="${esc(br.logo)}" alt="${esc(name)}">` : `<span class="brand-w">${esc(name)}</span>`;
+    $('#brand').innerHTML = br.logo ? `<img class="brand-logo" src="${esc(br.logo)}" alt="${esc(name)}">` : '<img class="brand-mark" src="favicon-192.png" alt="" width="56" height="56"><span class="brand-c">Conectado</span>';
     $('#hero-title').textContent = `Bienvenido a ${name}`;
     document.title = `Panel | ${name}`;
   }
