@@ -198,3 +198,7 @@ En esas tres secciones el botón de la barra dice **Ver cómo queda en el sitio*
 Marketing → Avisos y newsletter → pestaña **Notificaciones**: el equipo agenda un aviso (título, mensaje opcional, día y hora, y si se repite todos los días o todas las semanas). Llega a los dispositivos del equipo con las notificaciones activadas que no hayan apagado **Avisos agendados** (campanita). Atajos de horario, vista de "así le llega", lista de agendadas con **Cancelar**, e historial de enviadas/canceladas con **Eliminar** (hasta 50 agendadas a la vez).
 
 Cómo funciona: la tabla `push_scheduled` (migración `023`) es privada del equipo; `pg_cron` revisa cada minuto si hay algo vencido y, solo entonces, llama a la función `push` (acción `scheduled`, con el secreto interno), que toma los vencidos con `push_claim_due()` (los marca como enviados o, si se repiten, los pasa a su próxima fecha futura) y los manda. Pruebas: `node tests/panel-push-agendada.test.mjs`.
+
+## Tamaño de la pantalla
+
+El panel se adapta al ancho de la compu: desde 1500 px de ancho se ve al tamaño normal y, a medida que la pantalla es más angosta (hasta ~1160 px), todo se achica hasta un 22 % (como verlo al 80 %), para que entre más contenido sin tocar el zoom del navegador. En el celular y la tablet chica (hasta 860 px) no cambia. Se logra con una sola regla (`html{font-size:clamp(…)}`): los tamaños del panel están en `rem`, así que escalan todos juntos. El celular de la vista previa conserva su ancho real de 390 px.
