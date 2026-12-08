@@ -68,7 +68,7 @@ const sheet = p.locator('#more-sheet');
 ok('Más: abre la hoja con todas las secciones', await sheet.isVisible() && (await sheet.locator('h2').allTextContents()).join('|') === 'Contenido|Marketing|Análisis|Cuenta');
 ok('Más: aria-expanded en el botón y foco dentro de la hoja', (await p.locator('#bnav [data-more]').getAttribute('aria-expanded')) === 'true' && await p.evaluate(() => document.querySelector('#more-sheet').contains(document.activeElement)));
 const labels = (await sheet.locator('.mg button').allTextContents()).map(t => t.trim());
-ok('Más: incluye Links y QR, Competencia, Fotos del sitio, Ayuda, Equipo, Estado, Mi plan y Cerrar sesión', ['Links y QR', 'Competencia', 'Fotos del sitio', 'Ayuda', 'Equipo', 'Estado del sitio', 'Mi plan', 'Cerrar sesión'].every(l => labels.some(x => x.startsWith(l))), labels.join(', '));
+ok('Más: incluye Links y QR, Competencia, Editor del sitio, Ayuda, Equipo, Estado, Mi plan y Cerrar sesión', ['Links y QR', 'Competencia', 'Editor del sitio', 'Ayuda', 'Equipo', 'Estado del sitio', 'Mi plan', 'Cerrar sesión'].every(l => labels.some(x => x.startsWith(l))), labels.join(', '));
 ok('Más: la sección actual (Catálogo) está marcada', (await sheet.locator('[aria-current=page]').textContent()).includes('Catálogo'));
 await p.keyboard.press('Escape'); await p.waitForTimeout(150);
 ok('Más: Escape la cierra y devuelve el foco', !(await sheet.isVisible()) && await p.evaluate(() => document.activeElement === document.querySelector('#bnav [data-more]')));

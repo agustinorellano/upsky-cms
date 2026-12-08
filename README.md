@@ -202,3 +202,11 @@ Cómo funciona: la tabla `push_scheduled` (migración `023`) es privada del equi
 ## Tamaño de la pantalla
 
 El panel se adapta al ancho de la compu: desde 1500 px de ancho se ve al tamaño normal y, a medida que la pantalla es más angosta (hasta ~1160 px), todo se achica hasta un 22 % (como verlo al 80 %), para que entre más contenido sin tocar el zoom del navegador. En el celular y la tablet chica (hasta 860 px) no cambia. Se logra con una sola regla (`html{font-size:clamp(…)}`): los tamaños del panel están en `rem`, así que escalan todos juntos. El celular de la vista previa conserva su ancho real de 390 px.
+
+## Fotos del sitio dentro del Editor
+
+"Fotos del sitio" (las fotos y el video fijos de la web) ya no es una entrada del menú: ahora es una pestaña del **Editor del sitio**, junto a "Editor visual" y "Preguntas frecuentes". Contenido quedó con 5 entradas.
+
+## Revisión visual de las portadas
+
+`node tests/panel-portadas-visibles.test.mjs` recorre las 17 pantallas con portada negra, en tema claro y oscuro, y falla si algún botón o link tiene el texto casi del mismo color que su fondo (contraste menor a 3) o queda fuera de la portada. Detectó el caso de "Ver resultados de las campañas" invisible en el tema claro. Correrlo cada vez que se agregue un botón a una portada.

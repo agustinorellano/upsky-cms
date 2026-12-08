@@ -688,7 +688,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .sx-hero-s{display:grid;gap:.35rem;justify-items:end;min-width:18.75rem}.sx-hero-s svg{width:18.75rem;height:auto;display:block;overflow:visible}.sx-hero-s span{color:#c4c4cc;font-size:.76rem}
 @media (max-width:860px){.sx-hero .seg.seg{display:grid;grid-template-columns:repeat(3,1fr)}.sx-hero .seg.seg button{padding:.5rem .3rem}.d-pre{display:none}.sx-hero-s{justify-items:start;min-width:0;width:100%}.sx-hero-s svg{width:100%;max-width:22.5rem}}
 .pg-hero{margin-bottom:.2rem}.pg-acts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:0 0 1.1rem}
-.pg-hero .secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff}.pg-hero .secondary:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.ml-hero .secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff}.ml-hero .secondary:hover:not(:disabled){background:rgba(255,255,255,.18)}
 .pg-hero .cp-note{color:#d0d0d8}.pg-hero .ml-kpis:empty{display:none}
 .pg-ico{display:grid;place-items:center;width:8.25rem;height:8.25rem;border-radius:2rem;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);color:#ff8fc2;transform:rotate(3deg);box-shadow:0 1.125rem 3.125rem rgba(0,0,0,.35)}
 .pg-ico svg{width:3.625rem;height:3.625rem;stroke-width:1.6}
@@ -1838,16 +1838,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const nset = o => { try { localStorage.setItem(NAVKEY, JSON.stringify(o)); } catch (e) {} };
   const navTree = () => [
     { g: 'Contenido', id: 'contenido', items: [
-      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen, views: ['editor', 'faq'] },
+      { k: 'editor', l: 'Editor del sitio', icon: ICON.pen, views: ['editor', 'sitio', 'faq'] },
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
-      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, { k: 'sitio', l: 'Fotos del sitio', icon: SECTIONS.sitio.icon },
+      { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, 
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
     { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news', 'push'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   // Entradas del menú que reúnen varias pantallas: arriba se ven como pestañas
   const HUBS = {
-    editor: [['editor', 'Editor visual'], ['faq', 'Preguntas frecuentes']],
+    editor: [['editor', 'Editor visual'], ['sitio', 'Fotos del sitio'], ['faq', 'Preguntas frecuentes']],
     aviso: [['aviso', 'Aviso del sitio'], ['popup', 'Popup de newsletter'], ['news', 'Suscriptores'], ['push', 'Notificaciones']],
     links: [['links', 'Crear links y QR'], ['camp', 'Resultados de campañas']],
   };
