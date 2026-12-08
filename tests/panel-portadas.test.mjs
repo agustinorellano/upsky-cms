@@ -47,7 +47,7 @@ async function open(vp) {
   return { p, errs };
 }
 // [cómo se llega, título esperado, kicker esperado, texto que debe aparecer en los números]
-const nav = (k) => async p => { await p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor' }[x]), k); };
+const nav = (k) => async p => { await p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor', sitio: 'editor' }[x]), k); };
 const um = (k) => async p => { await p.click('#um-btn'); await p.click(`[data-um=${k}]`); };
 const VIEWS = [
   ['productos', nav('productos'), 'Catálogo', 'CONTENIDO', ['3elementos', '2visibles en el sitio', '1ocultos o programados']],
