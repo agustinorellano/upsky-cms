@@ -90,6 +90,14 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
   const cap = await p.evaluate(() => navigator.clipboard.readText());
   ok('el epígrafe copiado lleva el título, el destacado, la web y los hashtags', /Súper verano · -35%/.test(cap) && /upsky\.com\.ar/.test(cap) && /#UPSKY/.test(cap), cap.replace(/\n/g, ' / '));
   ok('lo que se escribió no cambia la promoción guardada', (await p.evaluate(() => window.__db.items.find(i => i.id === 'pr1').data.nombre)) === 'Verano en pack');
+  // consejos de la placa y estructura del epígrafe
+  await p.locator('[data-rdf=title]').fill('Uno dos tres cuatro cinco seis siete ocho nueve'); await p.locator('[data-rdf=sub]').fill('uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis'); await p.locator('[data-rdf=foot]').fill(''); await p.waitForTimeout(300);
+  const tips = await p.locator('#rd-tip').innerText();
+  ok('avisa si el título tiene más de 8 palabras, el texto más de 15 o falta el botón de abajo', /título tiene 9 palabras/.test(tips) && /texto tiene 16 palabras/.test(tips) && /botón de abajo/.test(tips), tips.replace(/\n/g, ' | '));
+  await p.locator('[data-rdf=title]').fill('Súper verano'); await p.locator('[data-rdf=sub]').fill('Llevate el pack'); await p.locator('[data-rdf=foot]').fill('Pedí por WhatsApp'); await p.waitForTimeout(300);
+  ok('con textos cortos y botón no muestra consejos', await p.locator('#rd-tip').isHidden());
+  await p.locator('[data-rd=copy]').click(); await p.waitForTimeout(300); const cap2 = await p.evaluate(() => navigator.clipboard.readText()), parts = cap2.split('\n\n');
+  ok('el epígrafe tiene: gancho, cuerpo, pedido concreto con la web, y entre 3 y 5 hashtags', parts.length === 4 && /Súper verano/.test(parts[0]) && /Llevate el pack/.test(parts[1]) && /Pedí por WhatsApp · upsky\.com\.ar/.test(parts[2]) && parts[3].split(' ').length >= 3 && parts[3].split(' ').length <= 5 && /#Promo/.test(parts[3]), cap2.replace(/\n/g, ' / '));
   // límites
   await p.locator('[data-rdf=tag]').fill('x'.repeat(60)); ok('los campos tienen un máximo de caracteres', (await val(p, 'tag')).length === 18);
   // descarga
@@ -105,7 +113,11 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
   ok('evento: fecha grande, nombre y lugar/hora', (await val(p, 'big')) === '14 DIC' && (await val(p, 'title')) === 'Degustación en el centro' && (await val(p, 'sub')) === '18:00 h · Plaza San Martín' && (await val(p, 'tag')) === 'EVENTO');
   // producto con dos fotos
   await p.locator('[data-rd-tpl=producto]').click(); await p.waitForTimeout(500);
-  ok('producto: precio, nombre y descripción', (await val(p, 'big')) === '$14.500' && (await val(p, 'title')) === 'Pack x6 UP SKY' && /355 cc/.test(await val(p, 'sub')));
+  ok('producto: nombre y descripción, y SIN precio por defecto', (await val(p, 'big')) === '' && (await val(p, 'title')) === 'Pack x6 UP SKY' && /355 cc/.test(await val(p, 'sub')) && (await p.locator('#rd-price').isChecked()) === false);
+  await p.locator('#rd-price').check(); await p.waitForTimeout(500);
+  ok('al tildar "Mostrar el precio" aparece el precio como destacado', (await val(p, 'big')) === '$14.500');
+  await p.locator('#rd-price').uncheck(); await p.waitForTimeout(400); ok('y al destildarlo vuelve a salir sin precio', (await val(p, 'big')) === '');
+  await p.locator('#rd-price').check(); await p.waitForTimeout(300);
   ok('con dos fotos se puede elegir cuál', (await p.locator('[data-rd-pi]').count()) === 2);
   await p.locator('#rd-photo').uncheck(); await p.waitForTimeout(500);
   const np = await px(p, 0.5, 0.3); ok('sin foto la placa se arma igual con el texto', (await p.locator('[data-rd-pi]').count()) === 0 && np.every(c => c > 200));
