@@ -96,6 +96,23 @@ button{cursor:pointer}
 label{display:grid;gap:.35rem;font-weight:500;font-size:.9rem;text-align:left}
 input,select,textarea{border:1px solid var(--div);border-radius:var(--r);padding:.6rem .75rem;background:var(--w);width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--v)}
+/* Desplegables: más modernos. Cerrado, con flechita propia y esquinas redondeadas; abierto, en los navegadores que lo permiten (Chrome y Edge recientes),
+   una lista redondeada con sombra y opciones marcadas en rosa. En los que no, se usa la lista de siempre del navegador. */
+select{-webkit-appearance:none;appearance:none;cursor:pointer;padding-right:2.5rem;border-radius:0.875rem;background-repeat:no-repeat;background-position:right 0.9rem center;background-size:1rem;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b736f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");transition:border-color .15s,box-shadow .15s}
+:root[data-theme=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+select:hover:not(:disabled){border-color:#d9a3bf}select:focus-visible{outline:0;border-color:var(--v);box-shadow:0 0 0 0.25rem rgba(236,31,122,.14)}select:disabled{opacity:.6;cursor:not-allowed}
+select option{background:var(--w);color:var(--txt)}
+@supports (appearance:base-select){
+  select,::picker(select){appearance:base-select}
+  select::picker-icon{display:none}
+  ::picker(select){box-sizing:border-box;padding:.4rem;margin-top:.4rem;border:1px solid var(--div);border-radius:1rem;background:var(--w);color:var(--txt);box-shadow:0 1.2rem 2.6rem rgba(20,10,30,.2);max-height:min(22rem,60vh);overflow:auto}
+  select option{display:flex;align-items:center;gap:.5rem;padding:.6rem .8rem;border-radius:.7rem;font:inherit;font-weight:500;cursor:pointer;background:transparent;color:var(--txt)}
+  select option:hover,select option:focus-visible{background:var(--vs);outline:0}
+  select option:checked{background:var(--v);color:#fff;font-weight:600}
+  select option::checkmark{display:none}
+  select option:disabled{opacity:.5;cursor:not-allowed}
+}
 .form-error{background:var(--dangerbg);color:var(--danger);padding:.55rem .75rem;border-radius:var(--r);font-size:.9rem;margin:0}
 
 /* Shell */
@@ -581,8 +598,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .sx-note{font-size:.78rem;color:var(--mut);text-align:center;margin:0}
 .sx.loading .sx-card,.sx.loading .sx-tile{opacity:.55;transition:opacity .15s}
 
-.sheet .fld select{background:var(--bg);border:1.5px solid transparent;border-radius:0.875rem;padding:.8rem .95rem;font-size:.98rem;font-weight:500;color:var(--txt);width:100%}
-.sheet .fld select:focus{outline:0;background:var(--w);border-color:var(--v);box-shadow:0 0 0 0.25rem rgba(236,31,122,.14)}
+.sheet .fld select{background-color:var(--bg);border:1.5px solid transparent;border-radius:0.875rem;padding:.8rem .95rem;font-size:.98rem;font-weight:500;color:var(--txt);width:100%}
+.sheet .fld select:focus{outline:0;background-color:var(--w);border-color:var(--v);box-shadow:0 0 0 0.25rem rgba(236,31,122,.14)}
 .sv-promo{display:flex;align-items:center;gap:1rem;border-radius:1.125rem;padding:1rem 1.2rem;border:1px solid rgba(236,31,122,.45);background:radial-gradient(60% 140% at 100% 50%,rgba(236,31,122,.3),transparent),#13090f}
 .sv-promo .tag{background:var(--v);color:#fff;font-size:.68rem;font-weight:700;border-radius:6.1875rem;padding:.2rem .65rem;letter-spacing:.06em;text-transform:uppercase}
 .sv-promo div{flex:1;display:grid;gap:.1rem}.sv-promo b{font-size:1rem}.sv-promo span{color:#c9c9d1;font-size:.82rem}.sv-promo small{color:#ff8fc2;font-size:.72rem}
@@ -623,7 +640,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .tm-pill{font:600 .66rem var(--f-u);border-radius:6.1875rem;padding:.15rem .55rem;background:var(--vs);color:var(--vt)}
 .tm-pill.sup{background:var(--div);color:var(--mut)}
 .tm-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.tm-actions select{border:1.5px solid var(--div);border-radius:6.1875rem;background:var(--w);padding:.45rem .9rem;font-weight:600;font-size:.85rem;width:auto}
+.tm-actions select{border:1.5px solid var(--div);border-radius:6.1875rem;background-color:var(--w);padding:.45rem .9rem;font-weight:600;font-size:.85rem;width:auto}
 .tm-btn{border-radius:6.1875rem;border:1.5px solid var(--div);background:var(--w);padding:.45rem .9rem;font-weight:600;font-size:.82rem;color:var(--txt)}
 .tm-btn:hover{border-color:var(--v);color:var(--vt);background:var(--vs)}
 .tm-btn.rm{color:var(--danger)}.tm-btn.rm:hover{border-color:var(--danger);background:var(--dangerbg);color:var(--danger)}

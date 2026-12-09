@@ -224,3 +224,7 @@ Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro
 - **Otro:** escribís todos los textos a mano. Sirve para avisos, saludos o frases.
 - **Fotos propias:** "Subir una foto" (hasta 6, JPG o PNG de hasta 25 MB) desde la compu o el celular. Se achican a 1600 px y se usan solo para la placa: no se guardan en el sitio ni en la base.
 - **Foto completa** (por defecto): el producto entra entero, sin recortes, como una tarjeta centrada; "Llenar el cuadro" la estira hasta los bordes y puede recortar. En el cuadrado el texto se achica un poco para que el producto tenga más lugar.
+
+## Desplegables modernos
+
+Todos los desplegables del panel tienen flechita propia y esquinas redondeadas (claro y oscuro). Abiertos, en Chrome y Edge recientes se ven como una lista redondeada con sombra y la opción elegida en rosa (`appearance: base-select`); en los navegadores que todavía no lo permiten se usa la lista del navegador. Con el teclado: Enter abre la lista, flechas para moverse y Enter para elegir. Pruebas: `node tests/panel-selects.test.mjs`.
