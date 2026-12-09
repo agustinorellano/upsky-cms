@@ -49,12 +49,14 @@ const ROWS = [
   { id: 'pd2', section: 'productos', position: 1, active: true, created_at: '2026-12-01', data: { nombre: 'Foto de Drive', tipo: 'Vaso', precio: 3000, imagen_1: 'https://drive.google.com/file/d/ABC123/view' } }];
 
 const browser = await chromium.launch();
+const FISH = await (async () => { const pg = await browser.newPage(); const b64 = await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 600, 800); g.save(); g.beginPath(); g.ellipse(300, 400, 330, 430, 0, 0, Math.PI * 2); g.clip(); g.fillStyle = '#10b010'; g.fillRect(0, 0, 600, 800); g.restore(); return c.toDataURL('image/png').split(',')[1]; }); await pg.close(); return Buffer.from(b64, 'base64'); })();
 async function open(vp, rows, theme) {
   const ctx = await browser.newContext({ viewport: vp, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); await ctx.addInitScript((t) => { try { localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); if (t) localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme || '');
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
   await p.route('https://drive.google.com/**', r => r.abort());
+  await p.route('https://www.upsky.com.ar/assets/**', r => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/png', body: FISH }));
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(mkCfg(rows)) }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort());
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
@@ -180,6 +182,27 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
   await p.setInputFiles('#rd-up', { name: 'notas.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }); await p.waitForTimeout(400);
   ok('un archivo que no es imagen no se acepta y avisa', /Elegí imágenes/.test(await p.locator('#toast').innerText()));
   await v.ctx.close();
+}
+// Fotos de la marca y encuadre
+{
+  const v = await open({ width: 1360, height: 1000 }, ROWS); const p = v.p; await goR(p); await p.locator('[data-rd-view=placa]').click(); await p.waitForTimeout(300);
+  ok('hay una galería de fotos de la marca para usar sin subirlas', (await p.locator('[data-rd-brand]').count()) >= 10 && (await p.locator('[data-rd-brand="publi-chica-botella.webp"]').count()) === 1);
+  ok('cada foto de la galería tiene un nombre para lectores de pantalla', (await p.locator('[data-rd-brand="publi-chica-botella.webp"]').getAttribute('aria-label')) === 'Usar la foto: Chica con la botella');
+  await p.locator('[data-rd-tpl=otro]').click(); await p.waitForTimeout(400);
+  await p.locator('[data-rd-fmt=vertical]').click(); await p.waitForTimeout(300);
+  await p.locator('[data-rd-brand="publi-chica-botella.webp"]').click(); await p.waitForTimeout(1000);
+  ok('al elegir una foto de personas se usa a pantalla completa ("Cubrir todo") y queda marcada', (await p.locator('[data-rd-fit=cubrir]').getAttribute('aria-pressed')) === 'true' && (await p.locator('[data-rd-brand="publi-chica-botella.webp"]').getAttribute('aria-pressed')) === 'true' && /Mi foto 1|Foto/.test(await p.locator('#redview').innerText()));
+  const corner = await px(p, 0.01, 0.01);
+  ok('una foto tipo ojo de pez muestra sus esquinas negras…', corner.every(c => c < 40), corner.join());
+  await p.locator('[data-rd-zoom="1.45"]').click(); await p.waitForTimeout(900);
+  const corner2 = await px(p, 0.01, 0.01);
+  ok('…y "Acercar más" las saca (recorta el borde)', corner2[1] > 60 && (await p.locator('[data-rd-zoom="1.45"]').getAttribute('aria-pressed')) === 'true', corner2.join());
+  await p.locator('[data-rd-brand="tt-scene-pink.jpg"]').click(); await p.waitForTimeout(800);
+  ok('una foto de estudio vuelve al modo "Fondo" (entera) y el encuadre vuelve a normal', (await p.locator('[data-rd-fit=fondo]').getAttribute('aria-pressed')) === 'true' && (await p.locator('[data-rd-zoom="1"]').getAttribute('aria-pressed')) === 'true');
+  await p.locator('[data-rd=clear]').click(); await p.waitForTimeout(400);
+  ok('"Quitar las que subí" también saca las de la galería', (await p.locator('[data-rd-brand][aria-pressed=true]').count()) === 0 && (await p.locator('#rd-photo').count()) === 0);
+  if (AXE) { await p.addScriptTag({ content: AXE }); const a = await p.evaluate(async () => (await axe.run('#redview', { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok('accesibilidad con la galería: sin problemas', !a.length, a.join(' ')); }
+  ok('sin errores de JS', !v.errs.length, v.errs.join('|')); await v.ctx.close();
 }
 // nada cargado
 {

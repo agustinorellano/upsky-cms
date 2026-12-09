@@ -230,3 +230,8 @@ Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro
 - **Precio:** las placas de producto salen **sin precio** por defecto; la tilde "Mostrar el precio" lo pone como destacado (se recuerda).
 - **Consejos al escribir** (no frenan nada): título de más de 8 palabras, texto de más de 15, o sin botón de abajo. Salen de reglas conocidas de piezas para Instagram (una idea por placa, texto corto, pedido concreto).
 - **Epígrafe sugerido:** primera línea que engancha (título + destacado), cuerpo corto, pedido concreto con la web y 3 a 5 hashtags del rubro (#UPSKY #EnergyDrink #BebidaEnergizante + uno según el tipo).
+
+### Piezas para redes: fotos de la marca y encuadre
+
+- **Fotos de la marca:** una galería con fotos ya cargadas en la web (la chica con la botella, fitness, playa, noche, estudio…) para usarlas con un toque, sin subirlas cada vez. Las de personas se usan a **pantalla completa** ("Cubrir todo", con el encuadre apuntando a la parte de arriba, donde suelen estar las caras); las de estudio van **enteras** ("Fondo"). La lista está en `RD_BRAND` (`index.html`) y los archivos en `prototype/assets/` de la web; para sumar una, se agrega el archivo en la web y una línea en esa lista.
+- **Encuadre:** "Normal", "Acercar" y "Acercar más" recortan el borde de la foto. Sirve, por ejemplo, para sacar las esquinas negras de las fotos tipo ojo de pez.
