@@ -3578,7 +3578,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const RD_TPL = { promo: ['Promoción', 'promos'], evento: ['Evento', 'eventos'], producto: ['Producto', 'productos'], otro: ['Otro', ''] };
   const RD_LIM = { tag: 18, big: 14, title: 60, sub: 110, foot: 40 };
   const rdSaved = (() => { try { return JSON.parse(localStorage.getItem(RD_KEY)) || {}; } catch (e) { return {}; } })();
-  const RD = { fit: rdSaved.fit === 'llenar' ? 'llenar' : 'completa', logo: !!rdSaved.logo, view: rdSaved.view === 'mockup' ? 'mockup' : 'placa', ups: [], tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
+  const RD = { fit: rdSaved.fit === 'cubrir' ? 'cubrir' : rdSaved.fit === 'completa' ? 'completa' : 'fondo', logo: !!rdSaved.logo, view: rdSaved.view === 'mockup' ? 'mockup' : 'placa', ups: [], tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
   const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify({ fmt: RD.fmt, style: RD.style, logo: RD.logo, view: RD.view, fit: RD.fit })); } catch (e) {} };
   const rdMoney = n => '$' + Number(n).toLocaleString('es-AR');
   const rdItems = () => (cache[RD_TPL[RD.tpl][1]] || []).filter(x => x.active !== false);
@@ -3619,6 +3619,23 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg); g.addColorStop(1, P.bg2); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const gl = x.createRadialGradient(W * 0.86, H * 0.16, 0, W * 0.86, H * 0.16, W * 0.8); gl.addColorStop(0, `rgba(236,31,122,${P.glow})`); gl.addColorStop(1, 'rgba(236,31,122,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
     if (bolt) { const bh = H * 0.62, bw = bolt.width * bh / bolt.height; x.globalAlpha = dark ? 0.07 : 0.06; x.drawImage(bolt, W - bw * 0.72, H - bh * 0.9, bw, bh); x.globalAlpha = 1; }
+    const bgMode = !!img && (RD.fit === 'fondo' || RD.fit === 'cubrir');
+    if (bgMode) { // la foto es el fondo de TODA la placa; un degradé (arriba y sobre todo abajo) deja leer el texto
+      const c = dark ? '10,10,12' : '255,255,255', cov = Math.max(W / img.width, H / img.height);
+      if (RD.fit === 'cubrir') { const iw = img.width * cov, ih = img.height * cov; x.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); } // llena todo, recorta lo que sobra
+      else { // "Fondo": la foto entra ENTERA y sus bordes se funden con una versión desenfocada de ella misma que llena el resto
+        const bw = img.width * cov * 1.12, bh = img.height * cov * 1.12; if ('filter' in x) x.filter = 'blur(46px)'; x.drawImage(img, (W - bw) / 2, (H - bh) / 2, bw, bh); x.filter = 'none';
+        x.fillStyle = `rgba(${c},${dark ? 0.42 : 0.3})`; x.fillRect(0, 0, W, H);
+        const zone = H * (H === 1080 ? 0.58 : 0.66), fit = Math.min(W / img.width, zone / img.height), iw = img.width * fit, ih = img.height * fit, ix = (W - iw) / 2, iy = Math.max(H * 0.03, (zone - ih) / 2); // la foto deja libre la parte de abajo para el texto
+        const off = document.createElement('canvas'); off.width = Math.ceil(iw); off.height = Math.ceil(ih); const g = off.getContext('2d'); g.drawImage(img, 0, 0, off.width, off.height); g.globalCompositeOperation = 'destination-in';
+        const fade = (x0, y0, x1, y1, a) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(a, '#000'); q.addColorStop(1 - a, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, off.width, off.height); };
+        fade(0, 0, 0, off.height, 0.1); if (iw < W - 2) fade(0, 0, off.width, 0, 0.1); else fade(0, 0, off.width, 0, 0.02);
+        x.drawImage(off, ix, iy);
+      }
+      const ov = x.createLinearGradient(0, 0, 0, H);
+      ov.addColorStop(0, `rgba(${c},${dark ? 0.5 : 0.35})`); ov.addColorStop(0.26, `rgba(${c},0)`); ov.addColorStop(0.5, `rgba(${c},0)`); ov.addColorStop(0.78, `rgba(${c},${dark ? 0.78 : 0.82})`); ov.addColorStop(1, `rgba(${c},${dark ? 0.94 : 0.95})`);
+      x.fillStyle = ov; x.fillRect(0, 0, W, H);
+    }
     const m = 72, cw = W - 2 * m, top = H === 1920 ? 230 : 72, bot = H === 1920 ? 250 : 72, hdr = 70;
     const showLogo = RD.logo && !!logo, tag = String(f.tag || '').toUpperCase().trim();
     if (showLogo) { const lh = hdr, lw = logo.width * lh / logo.height; x.drawImage(logo, m, top, lw, lh); }
@@ -3633,12 +3650,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       return lines;
     };
     const footH = 64, top0 = top + (showLogo || tag ? hdr + 40 : 0), avail = H - bot - footH - 36 - top0;
-    const hasPh = !!img, share = H === 1920 ? 0.6 : H === 1080 ? 0.6 : 0.55, phH = hasPh ? Math.round(RD.fit === 'completa' ? Math.max(avail * (H === 1080 ? 0.48 : 0.4), Math.min(avail * share, cw * img.height / img.width)) : avail * (H === 1920 ? 0.56 : 0.5)) : 0;
+    const withImg = !!img, hasPh = withImg && !bgMode, share = H === 1920 ? 0.6 : H === 1080 ? 0.6 : 0.55, phH = hasPh ? Math.round(RD.fit === 'completa' ? Math.max(avail * (H === 1080 ? 0.48 : 0.4), Math.min(avail * share, cw * img.height / img.width)) : avail * (H === 1920 ? 0.56 : 0.5)) : 0;
     const big = String(f.big || '').toUpperCase().trim(), title = String(f.title || '').toUpperCase().trim(), sub = String(f.sub || '').trim();
-    const bigMax = hasPh ? (H === 1080 ? 120 : 190) : 300, bigSz = big ? fitFont(big, cw, bigMax, 700, OSW) : 0;
-    const titleMax = hasPh ? (H === 1080 ? 62 : 92) : 120; let tSz = titleMax, tLines = [];
-    if (title) { tSz = fitFont(title.split(' ').reduce((a, b) => (b.length > a.length ? b : a), ''), cw, titleMax, 700, OSW); tLines = wrap(title, cw, tSz, 700, OSW, hasPh ? 2 : 3); }
-    const sSz = hasPh ? (H === 1080 ? 30 : 34) : 42, sLines = sub ? wrap(sub, cw, sSz, 500, MAN, hasPh ? 3 : 4) : [];
+    const bigMax = withImg ? (H === 1080 ? 120 : 190) : 300, bigSz = big ? fitFont(big, cw, bigMax, 700, OSW) : 0;
+    const titleMax = withImg ? (H === 1080 ? 62 : 92) : 120; let tSz = titleMax, tLines = [];
+    if (title) { tSz = fitFont(title.split(' ').reduce((a, b) => (b.length > a.length ? b : a), ''), cw, titleMax, 700, OSW); tLines = wrap(title, cw, tSz, 700, OSW, withImg ? 2 : 3); }
+    const sSz = withImg ? (H === 1080 ? 30 : 34) : 42, sLines = sub ? wrap(sub, cw, sSz, 500, MAN, withImg ? 3 : 4) : [];
     const blockH = (big ? bigSz * 1.0 + 14 : 0) + tLines.length * tSz * 1.04 + (tLines.length && sLines.length ? 18 : 0) + sLines.length * sSz * 1.38;
     let y = top0;
     if (hasPh) {
@@ -3651,7 +3668,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       x.restore();
       if (RD.fit !== 'completa') { x.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)'; x.lineWidth = 2; rr(m, y, cw, phH, 44); x.stroke(); }
       y += phH + 40; y += Math.max(0, Math.min(140, ((H - bot - footH - 36) - y - blockH) / 2));
-    } else y = top0 + Math.max(0, (avail - blockH) / 2);
+    } else if (bgMode) y = Math.max(top0, H - bot - footH - 52 - blockH); // sobre la foto de fondo, el texto va abajo
+    else y = top0 + Math.max(0, (avail - blockH) / 2);
     if (big) { x.font = `700 ${bigSz}px ${OSW}`; x.fillStyle = '#ec1f7a'; y += bigSz * 0.86; x.fillText(big, m, y); y += bigSz * 0.14 + 14; }
     tLines.forEach(l => { x.font = `700 ${tSz}px ${OSW}`; x.fillStyle = P.txt; y += tSz * 1.0; x.fillText(l, m, y); y += tSz * 0.04; });
     if (tLines.length && sLines.length) y += 18;
@@ -3701,7 +3719,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           <div class="rd-fields">${fld('tag', 'Etiqueta', 'Ej.: PROMO')}${fld('big', 'Destacado', 'Ej.: -20%')}${fld('title', 'Título', 'Ej.: Verano en pack')}${fld('sub', 'Texto', 'Una línea que acompañe')}${fld('foot', 'Botón de abajo', 'Ej.: Pedí por WhatsApp')}</div>
           <h2>5. Foto</h2>
           <div class="rd-up"><label class="secondary-d rd-upbtn">Subir una foto<input type="file" id="rd-up" accept="image/*" multiple hidden></label>${RD.ups.length ? '<button type="button" class="rd-link" data-rd="clear">Quitar las que subí</button>' : ''}<small>Desde tu compu o celular. Se usa solo para la placa: no se guarda en el sitio.</small></div>
-          ${photos.length ? `<label class="rd-photo"><input type="checkbox" id="rd-photo" ${RD.photo ? 'checked' : ''}> Mostrar la foto</label>${RD.photo ? `<div class="rd-chips" role="group" aria-label="Cómo entra la foto">${chip('data-rd-fit', 'completa', 'Foto completa', RD.fit === 'completa', 'El producto se ve entero')}${chip('data-rd-fit', 'llenar', 'Llenar el cuadro', RD.fit === 'llenar', 'Puede recortar los bordes')}</div>` : ''}${photos.length > 1 && RD.photo ? `<div class="rd-chips" role="group" aria-label="Foto">${photos.map((u, i) => chip('data-rd-pi', i, i < RD.ups.length ? 'Mi foto ' + (i + 1) : 'Foto ' + (i + 1 - RD.ups.length), RD.pi === i)).join('')}</div>` : ''}` : ''}
+          ${photos.length ? `<label class="rd-photo"><input type="checkbox" id="rd-photo" ${RD.photo ? 'checked' : ''}> Mostrar la foto</label>${RD.photo ? `<div class="rd-chips" role="group" aria-label="Cómo entra la foto">${chip('data-rd-fit', 'fondo', 'Fondo', RD.fit === 'fondo', 'Foto entera, fundida con la placa')}${chip('data-rd-fit', 'cubrir', 'Cubrir todo', RD.fit === 'cubrir', 'Llena la placa, puede recortar')}${chip('data-rd-fit', 'completa', 'Tarjeta', RD.fit === 'completa', 'La foto en un recuadro')}</div>` : ''}${photos.length > 1 && RD.photo ? `<div class="rd-chips" role="group" aria-label="Foto">${photos.map((u, i) => chip('data-rd-pi', i, i < RD.ups.length ? 'Mi foto ' + (i + 1) : 'Foto ' + (i + 1 - RD.ups.length), RD.pi === i)).join('')}</div>` : ''}` : ''}
         </section>
         <section class="sx-card rd-prev"><h2>Vista previa</h2><p class="sub">${RD_FMT[RD.fmt][3]}</p>
           <div class="rd-chips" role="group" aria-label="Cómo verla">${chip('data-rd-view', 'mockup', 'En Instagram', RD.view === 'mockup')}${chip('data-rd-view', 'placa', 'Placa sola', RD.view === 'placa')}</div>

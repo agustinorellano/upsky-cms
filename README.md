@@ -223,4 +223,4 @@ Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro
 - **Logo de UP SKY:** apagado por defecto (en Instagram ya aparece el de la cuenta); se puede prender. La frase/“Otro” arranca sin etiqueta.
 - **Otro:** escribís todos los textos a mano. Sirve para avisos, saludos o frases.
 - **Fotos propias:** "Subir una foto" (hasta 6, JPG o PNG de hasta 25 MB) desde la compu o el celular. Se achican a 1600 px y se usan solo para la placa: no se guardan en el sitio ni en la base.
-- **Foto completa** (por defecto): el producto entra entero, sin recortes, como una tarjeta centrada; "Llenar el cuadro" la estira hasta los bordes y puede recortar. En el cuadrado el texto se achica un poco para que el producto tenga más lugar.
+- **Cómo entra la foto** (3 opciones): **Fondo** (por defecto) — la foto es el fondo de TODA la placa y entra entera: sus bordes se funden con una versión desenfocada de la misma foto que llena el resto, y abajo se oscurece (o se aclara, en el estilo claro) para leer el texto; **Cubrir todo** — la foto llena la placa y puede recortar los bordes; **Tarjeta** — la foto entera en un recuadro, con el texto abajo.
