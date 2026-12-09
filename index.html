@@ -511,6 +511,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.rd-fields .fld:nth-child(3),.rd-fields .fld:nth-child(4),.rd-fields .fld:nth-child(5){grid-column:1/-1}
 .rd-photo{display:flex;gap:.5rem;align-items:center;margin:.8rem 0 .4rem;font-weight:600;font-size:.9rem}.rd-photo input{width:auto}
 .rd-photo small{font-weight:500;color:var(--mut);font-size:.76rem}
+.rd-tip{display:grid;gap:.2rem;margin:.6rem 0 0;padding:.55rem .75rem;border-radius:12px;background:var(--vs);color:#8a0d4b;font-size:.82rem}.rd-tip[hidden]{display:none}
+:root[data-theme=dark] .rd-tip{background:rgba(236,31,122,.14);color:#ffb3d4}
 .rd-up{display:grid;gap:.4rem;justify-items:start;margin-bottom:.4rem}.rd-up small{color:var(--mut);font-size:.78rem}.rd-upbtn{cursor:pointer;display:inline-block}
 .rd-link{background:none;border:0;padding:0;color:var(--vt);font-weight:600;font-size:.82rem}.rd-link:hover{text-decoration:underline}
 .rd-mock{display:grid;place-items:center;background:var(--bg);border:1px solid var(--div);border-radius:14px;padding:.9rem;margin-bottom:.9rem}.rd-mock[hidden],.rd-cvw[hidden]{display:none}
@@ -3578,8 +3580,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const RD_TPL = { promo: ['Promoción', 'promos'], evento: ['Evento', 'eventos'], producto: ['Producto', 'productos'], otro: ['Otro', ''] };
   const RD_LIM = { tag: 18, big: 14, title: 60, sub: 110, foot: 40 };
   const rdSaved = (() => { try { return JSON.parse(localStorage.getItem(RD_KEY)) || {}; } catch (e) { return {}; } })();
-  const RD = { fit: rdSaved.fit === 'cubrir' ? 'cubrir' : rdSaved.fit === 'completa' ? 'completa' : 'fondo', logo: !!rdSaved.logo, view: rdSaved.view === 'mockup' ? 'mockup' : 'placa', ups: [], tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
-  const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify({ fmt: RD.fmt, style: RD.style, logo: RD.logo, view: RD.view, fit: RD.fit })); } catch (e) {} };
+  const RD = { price: !!rdSaved.price, fit: rdSaved.fit === 'cubrir' ? 'cubrir' : rdSaved.fit === 'completa' ? 'completa' : 'fondo', logo: !!rdSaved.logo, view: rdSaved.view === 'mockup' ? 'mockup' : 'placa', ups: [], tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
+  const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify({ fmt: RD.fmt, style: RD.style, logo: RD.logo, view: RD.view, fit: RD.fit, price: RD.price })); } catch (e) {} };
   const rdMoney = n => '$' + Number(n).toLocaleString('es-AR');
   const rdItems = () => (cache[RD_TPL[RD.tpl][1]] || []).filter(x => x.active !== false);
   const rdItem = () => rdItems().find(x => x.id === RD.src) || null;
@@ -3590,7 +3592,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const until = d.ocultar_desde && !isNaN(Date.parse(d.ocultar_desde)) ? fmtDate(String(d.ocultar_desde).slice(0, 10)) : '';
     RD.f = RD.tpl === 'promo' ? { tag: 'PROMO', big: d.descuento ? `-${d.descuento}%` : '', title: d.nombre || '', sub: d.texto || '', foot: until ? `Hasta el ${until}` : 'Pedí por WhatsApp' }
       : RD.tpl === 'evento' ? { tag: 'EVENTO', big: day, title: d.nombre || '', sub: [d.hora ? d.hora + ' h' : '', d.lugar || ''].filter(Boolean).join(' · '), foot: 'Te esperamos' }
-      : RD.tpl === 'producto' ? { tag: d.etiqueta ? String(d.etiqueta).toUpperCase() : 'PRODUCTO', big: d.precio ? rdMoney(d.precio) : '', title: d.nombre || '', sub: String(d.descripcion || d.presentacion || '').slice(0, RD_LIM.sub), foot: 'Pedí por WhatsApp' }
+      : RD.tpl === 'producto' ? { tag: d.etiqueta ? String(d.etiqueta).toUpperCase() : 'PRODUCTO', big: RD.price && d.precio ? rdMoney(d.precio) : '', title: d.nombre || '', sub: String(d.descripcion || d.presentacion || '').slice(0, RD_LIM.sub), foot: 'Pedí por WhatsApp' }
       : { tag: '', big: '', title: 'Más energía para tu día', sub: '', foot: 'Pedí por WhatsApp' };
     Object.keys(RD_LIM).forEach(k => { RD.f[k] = String(RD.f[k] || '').slice(0, RD_LIM[k]); });
   }
@@ -3695,10 +3697,21 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b ? URL.createObjectURL(b) : null), file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.9); };
     im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u;
   });
+  // Epígrafe con la estructura que mejor funciona en Instagram: primera línea que engancha, un cuerpo corto, un pedido concreto y 3 a 5 hashtags del rubro
   function rdCaption() {
-    const f = RD.f, lines = [[f.title, f.big].filter(Boolean).join(' · '), f.sub, f.foot].filter(Boolean);
-    return `${lines.join('\n')}\n\n${rdHost()}\n#UPSKY #EnergyDrink`;
+    const f = RD.f, hook = [f.title, f.big].filter(Boolean).join(' · '), cta = f.foot || 'Escribinos por WhatsApp';
+    const tags = ['#UPSKY', '#EnergyDrink', '#BebidaEnergizante', { promo: '#Promo', evento: '#Evento', producto: '#Novedad' }[RD.tpl]].filter(Boolean).join(' ');
+    return [hook, f.sub, `${cta} · ${rdHost()}`, tags].filter(Boolean).join('\n\n');
   }
+  // Consejos para que la placa se lea bien en el celular (se muestran abajo de los textos, sin frenar nada)
+  function rdTips() {
+    const f = RD.f, words = t => String(t || '').trim().split(/\s+/).filter(Boolean).length, out = [];
+    if (words(f.title) > 8) out.push(`El título tiene ${words(f.title)} palabras: con hasta 8 se lee mejor en el celular.`);
+    if (words(f.sub) > 15) out.push(`El texto tiene ${words(f.sub)} palabras: con hasta 15 la placa queda más limpia.`);
+    if (!String(f.foot || '').trim()) out.push('Sumá un botón de abajo con una acción concreta, por ejemplo “Pedí por WhatsApp”.');
+    return out;
+  }
+  const rdPaintTips = () => { const t = $('#rd-tip'); if (!t) return; const l = rdTips(); t.hidden = !l.length; t.innerHTML = l.map(x => `<span>${esc(x)}</span>`).join(''); };
   async function renderRedes() {
     const host = $('#redview'), need = ['promos', 'eventos', 'productos'].filter(k => !cache[k]);
     if (need.length) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; await Promise.all(need.map(k => load(k))); if (current !== 'redes') return; }
@@ -3716,7 +3729,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           <h2>3. Estilo</h2><div class="rd-chips" role="group" aria-label="Estilo">${chip('data-rd-style', 'oscuro', 'Oscuro', RD.style === 'oscuro', 'Negro y rosa, como el sitio')}${chip('data-rd-style', 'claro', 'Claro', RD.style === 'claro', 'Fondo blanco, más suave')}</div>
           <label class="rd-photo"><input type="checkbox" id="rd-logo" ${RD.logo ? 'checked' : ''}> Mostrar el logo de UP SKY en la placa <small>(en Instagram ya aparece el de la cuenta)</small></label>
           <h2>4. Textos</h2>
+          ${RD.tpl === 'producto' ? `<label class="rd-photo"><input type="checkbox" id="rd-price" ${RD.price ? 'checked' : ''}> Mostrar el precio <small>(por defecto la placa va sin precio)</small></label>` : ''}
           <div class="rd-fields">${fld('tag', 'Etiqueta', 'Ej.: PROMO')}${fld('big', 'Destacado', 'Ej.: -20%')}${fld('title', 'Título', 'Ej.: Verano en pack')}${fld('sub', 'Texto', 'Una línea que acompañe')}${fld('foot', 'Botón de abajo', 'Ej.: Pedí por WhatsApp')}</div>
+          <p class="rd-tip" id="rd-tip" role="status" hidden></p>
           <h2>5. Foto</h2>
           <div class="rd-up"><label class="secondary-d rd-upbtn">Subir una foto<input type="file" id="rd-up" accept="image/*" multiple hidden></label>${RD.ups.length ? '<button type="button" class="rd-link" data-rd="clear">Quitar las que subí</button>' : ''}<small>Desde tu compu o celular. Se usa solo para la placa: no se guarda en el sitio.</small></div>
           ${photos.length ? `<label class="rd-photo"><input type="checkbox" id="rd-photo" ${RD.photo ? 'checked' : ''}> Mostrar la foto</label>${RD.photo ? `<div class="rd-chips" role="group" aria-label="Cómo entra la foto">${chip('data-rd-fit', 'fondo', 'Fondo', RD.fit === 'fondo', 'Foto entera, fundida con la placa')}${chip('data-rd-fit', 'cubrir', 'Cubrir todo', RD.fit === 'cubrir', 'Llena la placa, puede recortar')}${chip('data-rd-fit', 'completa', 'Tarjeta', RD.fit === 'completa', 'La foto en un recuadro')}</div>` : ''}${photos.length > 1 && RD.photo ? `<div class="rd-chips" role="group" aria-label="Foto">${photos.map((u, i) => chip('data-rd-pi', i, i < RD.ups.length ? 'Mi foto ' + (i + 1) : 'Foto ' + (i + 1 - RD.ups.length), RD.pi === i)).join('')}</div>` : ''}` : ''}
@@ -3729,7 +3744,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           <div class="ps-acts"><button type="button" class="primary" data-rd="download">Descargar PNG</button><button type="button" class="secondary-d" data-rd="copy">Copiar texto para el epígrafe</button></div>
         </section>
       </div>`;
-    rdDraw();
+    rdPaintTips(); rdDraw();
   }
   $('#redview').addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return; const D = t.dataset;
@@ -3750,6 +3765,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#redview').addEventListener('change', async e => {
     if (e.target.id === 'rd-src') { RD.src = e.target.value; rdFill(); return renderRedes(); }
     if (e.target.id === 'rd-photo') { RD.photo = e.target.checked; return renderRedes(); }
+    if (e.target.id === 'rd-price') { RD.price = e.target.checked; rdSave(); const d = (rdItem() || {}).data || {}; RD.f.big = RD.price && d.precio ? rdMoney(d.precio) : ''; return renderRedes(); }
     if (e.target.id === 'rd-logo') { RD.logo = e.target.checked; rdSave(); return rdDraw(); }
     if (e.target.id === 'rd-up') {
       const files = [...e.target.files].filter(f => /^image\//.test(f.type) && f.size <= 25e6).slice(0, Math.max(0, 6 - RD.ups.length)); e.target.value = '';
@@ -3758,7 +3774,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       RD.ups.unshift(...got); RD.pi = 0; RD.photo = true; renderRedes();
     }
   });
-  $('#redview').addEventListener('input', e => { const k = e.target.dataset.rdf; if (!k) return; RD.f[k] = e.target.value; rdSoon(); });
+  $('#redview').addEventListener('input', e => { const k = e.target.dataset.rdf; if (!k) return; RD.f[k] = e.target.value; rdPaintTips(); rdSoon(); });
 
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {

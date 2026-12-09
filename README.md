@@ -224,3 +224,9 @@ Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro
 - **Otro:** escribís todos los textos a mano. Sirve para avisos, saludos o frases.
 - **Fotos propias:** "Subir una foto" (hasta 6, JPG o PNG de hasta 25 MB) desde la compu o el celular. Se achican a 1600 px y se usan solo para la placa: no se guardan en el sitio ni en la base.
 - **Cómo entra la foto** (3 opciones): **Fondo** (por defecto) — la foto es el fondo de TODA la placa y entra entera: sus bordes se funden con una versión desenfocada de la misma foto que llena el resto, y abajo se oscurece (o se aclara, en el estilo claro) para leer el texto; **Cubrir todo** — la foto llena la placa y puede recortar los bordes; **Tarjeta** — la foto entera en un recuadro, con el texto abajo.
+
+### Piezas para redes: precio opcional y consejos
+
+- **Precio:** las placas de producto salen **sin precio** por defecto; la tilde "Mostrar el precio" lo pone como destacado (se recuerda).
+- **Consejos al escribir** (no frenan nada): título de más de 8 palabras, texto de más de 15, o sin botón de abajo. Salen de reglas conocidas de piezas para Instagram (una idea por placa, texto corto, pedido concreto).
+- **Epígrafe sugerido:** primera línea que engancha (título + destacado), cuerpo corto, pedido concreto con la web y 3 a 5 hashtags del rubro (#UPSKY #EnergyDrink #BebidaEnergizante + uno según el tipo).
