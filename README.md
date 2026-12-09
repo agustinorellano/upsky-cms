@@ -210,3 +210,9 @@ El panel se adapta al ancho de la compu: desde 1500 px de ancho se ve al tamaño
 ## Revisión visual de las portadas
 
 `node tests/panel-portadas-visibles.test.mjs` recorre las 17 pantallas con portada negra, en tema claro y oscuro, y falla si algún botón o link tiene el texto casi del mismo color que su fondo (contraste menor a 3) o queda fuera de la portada. Detectó el caso de "Ver resultados de las campañas" invisible en el tema claro. Correrlo cada vez que se agregue un botón a una portada.
+
+## Piezas para redes
+
+Marketing → **Piezas para redes**: arma placas para Instagram con la marca. Se elige qué publicar (promoción, evento, producto o frase), el formato (cuadrado 1080×1080, vertical 1080×1350 o historia 1080×1920) y el estilo (oscuro con rosa, o claro). Al elegir una promo, evento o producto se completan solos la etiqueta, el destacado (descuento, fecha o precio), el título, el texto y la foto; se pueden retocar sin tocar lo guardado. Hay vista previa en vivo, descarga en PNG y un texto sugerido para el epígrafe. Se dibuja en el navegador (canvas), sin costo ni servidores, y no publica en Instagram: se descarga y se sube a mano.
+
+Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro sitio): el panel avisa y se arma la placa sin foto. Las del catálogo cargadas en el panel y las de la web sí. Para las de la web, el repo `upsky-energydrink` habilita CORS solo para el panel en `/assets/*` (`vercel.json`). Pruebas: `node tests/panel-redes.test.mjs`.

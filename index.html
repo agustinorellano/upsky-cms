@@ -501,6 +501,20 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .ps-row>div{display:grid;gap:.15rem;min-width:0}.ps-row b{overflow-wrap:anywhere}.ps-row span{font-size:.85rem;color:var(--txt);overflow-wrap:anywhere}.ps-row small{color:var(--mut);font-size:.78rem}.ps-row.done b{color:var(--mut)}
 .ps-x{flex:none;border:1px solid var(--div);background:var(--w);border-radius:0.625rem;padding:.4rem .8rem;font-weight:600;font-size:.82rem}.ps-x:hover{background:var(--vs)}
 @media (max-width:600px){.ps-when{grid-template-columns:1fr}.ps-row{align-items:flex-start;flex-direction:column}}
+.rd{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr)}
+.rd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:1.2rem;align-items:start}
+.rd-form h2{margin:1.1rem 0 .55rem;font:600 1rem var(--f-u)}.rd-form h2:first-child{margin-top:0}
+.rd-chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:.4rem}
+.rd-chips button{display:grid;gap:.1rem;text-align:left;border:1px solid var(--div);background:var(--w);border-radius:12px;padding:.5rem .85rem;font-weight:600;font-size:.88rem;color:var(--txt)}
+.rd-chips button small{font-weight:500;color:var(--mut);font-size:.72rem}.rd-chips button:hover{background:var(--vs)}
+.rd-chips button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}.rd-chips button[aria-pressed=true] small{color:#fff}
+.rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.rd-fields .fld:nth-child(3),.rd-fields .fld:nth-child(4),.rd-fields .fld:nth-child(5){grid-column:1/-1}
+.rd-photo{display:flex;gap:.5rem;align-items:center;margin:.8rem 0 .4rem;font-weight:600;font-size:.9rem}.rd-photo input{width:auto}
+.rd-prev{position:sticky;top:1rem}.rd-prev .sub{margin:.15rem 0 .8rem;color:var(--mut);font-size:.82rem}
+.rd-cvw{background:var(--bg);border:1px solid var(--div);border-radius:14px;padding:.6rem;display:grid;place-items:center;margin-bottom:.9rem}
+.rd-cvw canvas{display:block;max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22)}.rd-cvw.historia canvas{max-height:34rem;width:auto}.rd-cvw.vertical canvas,.rd-cvw.cuadrado canvas{width:100%}
+.secondary-d{border:1px solid var(--div);background:var(--w);color:var(--txt);border-radius:var(--r);padding:.6rem 1rem;font-weight:600}.secondary-d:hover{background:var(--vs)}
+@media (max-width:1000px){.rd-grid{grid-template-columns:minmax(0,1fr)}.rd-prev{position:static}.rd-fields{grid-template-columns:1fr}}
 .sx{display:grid;gap:1.2rem}
 .sx-bar-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .sx-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
@@ -1146,6 +1160,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="linksview" class="ml" hidden></section>
     <section id="campview" class="cr" hidden></section>
     <section id="pushview" class="ps" hidden></section>
+    <section id="redview" class="rd" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="editorview" class="ed" hidden></section>
@@ -1842,7 +1857,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, 
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news', 'push'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news', 'push'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, { k: 'redes', l: 'Piezas para redes', icon: ICON.img }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   // Entradas del menú que reúnen varias pantallas: arriba se ven como pestañas
@@ -2009,7 +2024,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-kpis').innerHTML = (S.kpis ? S.kpis(all) : [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview', push: '#pushview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview', push: '#pushview', redes: '#redview' };
     paintHubTabs();
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
@@ -2026,6 +2041,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'links') return loadLinks();
     if (current === 'camp') return renderCamp();
     if (current === 'push') return renderPush();
+    if (current === 'redes') return renderRedes();
     const S = SECTIONS[current];
     const biz = ['mayorista', 'pasos_negocios'].includes(current); $('#biz-tabs').hidden = !biz;
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
@@ -3539,6 +3555,142 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       ps.rows = ps.rows.filter(x => x.id !== r.id); renderPush();
     }
   });
+
+  // ── Piezas para redes: placas para Instagram con la marca (Marketing → Piezas para redes) ──
+  // Se dibujan en un canvas en el navegador (sin servidores ni costo) y se bajan como PNG. No se publica nada: se descarga y se sube a mano.
+  const RD_KEY = 'upsky-cms-redes';
+  const RD_FMT = { cuadrado: [1080, 1080, 'Cuadrado', 'Feed · 1080×1080'], vertical: [1080, 1350, 'Vertical', 'Feed · 1080×1350'], historia: [1080, 1920, 'Historia', 'Stories y Reels · 1080×1920'] };
+  const RD_TPL = { promo: ['Promoción', 'promos'], evento: ['Evento', 'eventos'], producto: ['Producto', 'productos'], frase: ['Frase o aviso', ''] };
+  const RD_LIM = { tag: 18, big: 14, title: 60, sub: 110, foot: 40 };
+  const rdSaved = (() => { try { return JSON.parse(localStorage.getItem(RD_KEY)) || {}; } catch (e) { return {}; } })();
+  const RD = { tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
+  const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify({ fmt: RD.fmt, style: RD.style })); } catch (e) {} };
+  const rdMoney = n => '$' + Number(n).toLocaleString('es-AR');
+  const rdItems = () => (cache[RD_TPL[RD.tpl][1]] || []).filter(x => x.active !== false);
+  const rdItem = () => rdItems().find(x => x.id === RD.src) || null;
+  const rdHost = () => { try { return new URL(siteBase()).host.replace(/^www\./, ''); } catch (e) { return 'upsky.com.ar'; } };
+  function rdFill() { // completa los textos con lo que dice el elemento elegido (después se pueden retocar)
+    const it = rdItem(), d = it ? it.data : {}, host = rdHost(); RD.pi = 0;
+    const day = d.fecha ? (m => m ? `${+m[3]} ${MESES[+m[2] - 1].toUpperCase()}` : '')(String(d.fecha).match(/^(\d{4})-(\d{2})-(\d{2})/)) : '';
+    const until = d.ocultar_desde && !isNaN(Date.parse(d.ocultar_desde)) ? fmtDate(String(d.ocultar_desde).slice(0, 10)) : '';
+    RD.f = RD.tpl === 'promo' ? { tag: 'PROMO', big: d.descuento ? `-${d.descuento}%` : '', title: d.nombre || '', sub: d.texto || '', foot: until ? `Hasta el ${until}` : 'Pedí por WhatsApp' }
+      : RD.tpl === 'evento' ? { tag: 'EVENTO', big: day, title: d.nombre || '', sub: [d.hora ? d.hora + ' h' : '', d.lugar || ''].filter(Boolean).join(' · '), foot: 'Te esperamos' }
+      : RD.tpl === 'producto' ? { tag: d.etiqueta ? String(d.etiqueta).toUpperCase() : 'PRODUCTO', big: d.precio ? rdMoney(d.precio) : '', title: d.nombre || '', sub: String(d.descripcion || d.presentacion || '').slice(0, RD_LIM.sub), foot: 'Pedí por WhatsApp' }
+      : { tag: 'UP SKY', big: '', title: 'Más energía para tu día', sub: '', foot: 'Pedí por WhatsApp' };
+    Object.keys(RD_LIM).forEach(k => { RD.f[k] = String(RD.f[k] || '').slice(0, RD_LIM[k]); });
+  }
+  const rdPhotos = () => { const it = rdItem(); return it ? imgsOf(it.data).map(u => imgUrl(u, 1080)).filter(Boolean) : []; };
+  const rdImgs = {};
+  const rdImg = url => rdImgs[url] || (rdImgs[url] = new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; }));
+  const rdLogos = {};
+  const rdLogo = dark => rdLogos[dark] || (rdLogos[dark] = new Promise(res => { // el logo tiene letras blancas: en el estilo claro se pasan a oscuro
+    const im = new Image(); im.onload = () => {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      if (!dark) { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i] > 200 && a[i + 1] > 200 && a[i + 2] > 200) { a[i] = 20; a[i + 1] = 20; a[i + 2] = 26; } g.putImageData(d, 0, 0); }
+      res(c);
+    }; im.onerror = () => res(null); im.src = 'assets/upsky-logo.png';
+  }));
+  const rdBolt = () => rdLogos.bolt || (rdLogos.bolt = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/upsky-bolt.png'; }));
+  async function rdDraw() {
+    const cv = $('#rd-cv'); if (!cv) return; const tok = ++RD.tok, [W, H] = RD_FMT[RD.fmt], dark = RD.style === 'oscuro', f = RD.f;
+    await Promise.all([document.fonts.load('700 100px Oswald'), document.fonts.load('500 30px Manrope'), document.fonts.load('800 30px Manrope')].map(q => q.catch(() => {})));
+    const url = RD.photo ? rdPhotos()[RD.pi] || '' : '';
+    const [img, logo, bolt] = await Promise.all([url ? rdImg(url) : null, rdLogo(dark), rdBolt()]);
+    if (tok !== RD.tok || !$('#rd-cv')) return;
+    RD.bad = !!url && !img; const note = $('#rd-note'); if (note) note.hidden = !RD.bad;
+    cv.width = W; cv.height = H; const x = cv.getContext('2d'); const OSW = "Oswald, Impact, 'Arial Narrow', sans-serif", MAN = "Manrope, system-ui, sans-serif";
+    const P = dark ? { bg: '#0a0a0c', bg2: '#1c0816', txt: '#ffffff', mut: '#d0d0d8', card: '#17171c', glow: 0.34 } : { bg: '#ffffff', bg2: '#fdecf4', txt: '#14141a', mut: '#4d4d57', card: '#f1f1f4', glow: 0.16 };
+    const rr = (a, b, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); };
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, P.bg); g.addColorStop(1, P.bg2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const gl = x.createRadialGradient(W * 0.86, H * 0.16, 0, W * 0.86, H * 0.16, W * 0.8); gl.addColorStop(0, `rgba(236,31,122,${P.glow})`); gl.addColorStop(1, 'rgba(236,31,122,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
+    if (bolt) { const bh = H * 0.62, bw = bolt.width * bh / bolt.height; x.globalAlpha = dark ? 0.07 : 0.06; x.drawImage(bolt, W - bw * 0.72, H - bh * 0.9, bw, bh); x.globalAlpha = 1; }
+    const m = 72, cw = W - 2 * m, top = H === 1920 ? 230 : 72, bot = H === 1920 ? 250 : 72, hdr = 70;
+    if (logo) { const lh = hdr, lw = logo.width * lh / logo.height; x.drawImage(logo, m, top, lw, lh); }
+    const tag = String(f.tag || '').toUpperCase().trim();
+    if (tag) { x.font = `800 26px ${MAN}`; const tw = x.measureText(tag).width + 56; x.fillStyle = '#ec1f7a'; rr(W - m - tw, top + 10, tw, 50, 25); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(tag, W - m - tw / 2, top + 36); }
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    const fitFont = (txt, maxW, size, weight, fam) => { let sz = size; x.font = `${weight} ${sz}px ${fam}`; while (x.measureText(txt).width > maxW && sz > size * 0.35) { sz -= 2; x.font = `${weight} ${sz}px ${fam}`; } return sz; };
+    const wrap = (txt, maxW, size, weight, fam, maxLines) => {
+      x.font = `${weight} ${size}px ${fam}`; const lines = []; let cur = '';
+      for (const w of String(txt).split(/\s+/).filter(Boolean)) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+      if (cur) lines.push(cur);
+      if (lines.length > maxLines) { lines.length = maxLines; let l = lines[maxLines - 1]; while (l.length > 1 && x.measureText(l + '…').width > maxW) l = l.slice(0, -1); lines[maxLines - 1] = l + '…'; }
+      return lines;
+    };
+    const footH = 64, top0 = top + hdr + 40, avail = H - bot - footH - 36 - top0;
+    const hasPh = !!img, phH = hasPh ? Math.round(avail * (H === 1080 ? 0.5 : H === 1350 ? 0.5 : 0.56)) : 0;
+    const big = String(f.big || '').toUpperCase().trim(), title = String(f.title || '').toUpperCase().trim(), sub = String(f.sub || '').trim();
+    const bigMax = hasPh ? (H === 1080 ? 150 : 190) : 300, bigSz = big ? fitFont(big, cw, bigMax, 700, OSW) : 0;
+    const titleMax = hasPh ? (H === 1080 ? 76 : 92) : 120; let tSz = titleMax, tLines = [];
+    if (title) { tSz = fitFont(title.split(' ').reduce((a, b) => (b.length > a.length ? b : a), ''), cw, titleMax, 700, OSW); tLines = wrap(title, cw, tSz, 700, OSW, hasPh ? 2 : 3); }
+    const sSz = hasPh ? 34 : 42, sLines = sub ? wrap(sub, cw, sSz, 500, MAN, hasPh ? 3 : 4) : [];
+    const blockH = (big ? bigSz * 1.0 + 14 : 0) + tLines.length * tSz * 1.04 + (tLines.length && sLines.length ? 18 : 0) + sLines.length * sSz * 1.38;
+    let y = top0;
+    if (hasPh) {
+      x.save(); rr(m, y, cw, phH, 44); x.clip(); x.fillStyle = P.card; x.fillRect(m, y, cw, phH);
+      const sc = Math.max(cw / img.width, phH / img.height), iw = img.width * sc, ih = img.height * sc; x.drawImage(img, m + (cw - iw) / 2, y + (phH - ih) / 2, iw, ih); x.restore();
+      x.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)'; x.lineWidth = 2; rr(m, y, cw, phH, 44); x.stroke();
+      y += phH + 40; y += Math.max(0, Math.min(140, ((H - bot - footH - 36) - y - blockH) / 2));
+    } else y = top0 + Math.max(0, (avail - blockH) / 2);
+    if (big) { x.font = `700 ${bigSz}px ${OSW}`; x.fillStyle = '#ec1f7a'; y += bigSz * 0.86; x.fillText(big, m, y); y += bigSz * 0.14 + 14; }
+    tLines.forEach(l => { x.font = `700 ${tSz}px ${OSW}`; x.fillStyle = P.txt; y += tSz * 1.0; x.fillText(l, m, y); y += tSz * 0.04; });
+    if (tLines.length && sLines.length) y += 18;
+    sLines.forEach(l => { x.font = `500 ${sSz}px ${MAN}`; x.fillStyle = P.mut; y += sSz * 1.38; x.fillText(l, m, y - sSz * 0.2); });
+    const foot = String(f.foot || '').trim(), fy = H - bot - footH;
+    if (foot) { x.font = `800 30px ${MAN}`; const fw = Math.min(cw * 0.7, x.measureText(foot).width + 64); x.fillStyle = '#ec1f7a'; rr(m, fy, fw, footH, footH / 2); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(foot, m + fw / 2, fy + footH / 2 + 1); }
+    x.textAlign = 'right'; x.textBaseline = 'middle'; x.font = `700 28px ${MAN}`; x.fillStyle = dark ? '#ff8fc2' : '#b0125f'; x.fillText(rdHost(), W - m, fy + footH / 2 + 1);
+    RD.ready = true;
+  }
+  const rdSoon = () => { clearTimeout(RD.timer); RD.timer = setTimeout(rdDraw, 120); };
+  function rdCaption() {
+    const f = RD.f, lines = [[f.title, f.big].filter(Boolean).join(' · '), f.sub, f.foot].filter(Boolean);
+    return `${lines.join('\n')}\n\n${rdHost()}\n#UPSKY #EnergyDrink`;
+  }
+  async function renderRedes() {
+    const host = $('#redview'), need = ['promos', 'eventos', 'productos'].filter(k => !cache[k]);
+    if (need.length) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; await Promise.all(need.map(k => load(k))); if (current !== 'redes') return; }
+    if (RD.tpl !== 'frase' && !rdItem()) { const l = rdItems(); RD.src = l[0] ? l[0].id : ''; rdFill(); } else if (RD.tpl === 'frase' && !RD.f.title) rdFill();
+    const chip = (attr, k, label, on, sub = '') => `<button type="button" ${attr}="${k}" aria-pressed="${on}"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
+    const items = RD.tpl === 'frase' ? [] : rdItems(), photos = rdPhotos();
+    const fld = (k, label, ph) => `<label class="fld">${label}<span class="inp"><input data-rdf="${k}" maxlength="${RD_LIM[k]}" value="${esc(RD.f[k])}" placeholder="${esc(ph)}" autocomplete="off"></span></label>`;
+    host.innerHTML = `
+      ${pgHero({ kick: 'MARKETING', title: 'Piezas para redes', desc: 'Armá placas para Instagram con la marca de UP SKY: elegí qué publicar, el formato y el estilo, retocá los textos y descargala lista para subir.', icon: ICON.img, kpis: [] })}
+      <div class="rd-grid">
+        <section class="sx-card rd-form"><h2>1. ¿Qué querés publicar?</h2>
+          <div class="rd-chips" role="group" aria-label="Tipo de pieza">${Object.entries(RD_TPL).map(([k, v]) => chip('data-rd-tpl', k, v[0], RD.tpl === k)).join('')}</div>
+          ${RD.tpl === 'frase' ? '' : items.length ? `<label class="fld">Elegí cuál<span class="inp"><select id="rd-src" aria-label="Elegí cuál">${items.map(it => `<option value="${esc(it.id)}" ${it.id === RD.src ? 'selected' : ''}>${esc(it.data.nombre || '(sin nombre)')}</option>`).join('')}</select></span></label>` : `<p class="sx-note" style="text-align:left">No hay ${RD_TPL[RD.tpl][0].toLowerCase()}s cargados todavía. Cargá uno en su sección o escribí los textos a mano.</p>`}
+          <h2>2. Formato</h2><div class="rd-chips" role="group" aria-label="Formato">${Object.entries(RD_FMT).map(([k, v]) => chip('data-rd-fmt', k, v[2], RD.fmt === k, v[3])).join('')}</div>
+          <h2>3. Estilo</h2><div class="rd-chips" role="group" aria-label="Estilo">${chip('data-rd-style', 'oscuro', 'Oscuro', RD.style === 'oscuro', 'Negro y rosa, como el sitio')}${chip('data-rd-style', 'claro', 'Claro', RD.style === 'claro', 'Fondo blanco, más suave')}</div>
+          <h2>4. Textos</h2>
+          <div class="rd-fields">${fld('tag', 'Etiqueta', 'Ej.: PROMO')}${fld('big', 'Destacado', 'Ej.: -20%')}${fld('title', 'Título', 'Ej.: Verano en pack')}${fld('sub', 'Texto', 'Una línea que acompañe')}${fld('foot', 'Botón de abajo', 'Ej.: Pedí por WhatsApp')}</div>
+          ${RD.tpl !== 'frase' && photos.length ? `<label class="rd-photo"><input type="checkbox" id="rd-photo" ${RD.photo ? 'checked' : ''}> Mostrar la foto</label>${photos.length > 1 && RD.photo ? `<div class="rd-chips" role="group" aria-label="Foto">${photos.map((u, i) => chip('data-rd-pi', i, 'Foto ' + (i + 1), RD.pi === i)).join('')}</div>` : ''}` : ''}
+        </section>
+        <section class="sx-card rd-prev"><h2>Vista previa</h2><p class="sub">${RD_FMT[RD.fmt][3]}</p>
+          <div class="rd-cvw ${RD.fmt}"><canvas id="rd-cv" role="img" aria-label="Vista previa de la placa"></canvas></div>
+          <p class="bl-msg err" id="rd-note" role="status" hidden>No se pudo usar la foto (si es un link de Google Drive, no se puede incluir). Subí la foto directamente en la sección o sacale la tilde a “Mostrar la foto”.</p>
+          <div class="ps-acts"><button type="button" class="primary" data-rd="download">Descargar PNG</button><button type="button" class="secondary-d" data-rd="copy">Copiar texto para el epígrafe</button></div>
+        </section>
+      </div>`;
+    rdDraw();
+  }
+  $('#redview').addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return; const D = t.dataset;
+    if (D.rdTpl) { RD.tpl = D.rdTpl; RD.src = ''; RD.f = { tag: '', big: '', title: '', sub: '', foot: '' }; return renderRedes(); }
+    if (D.rdFmt) { RD.fmt = D.rdFmt; rdSave(); return renderRedes(); }
+    if (D.rdStyle) { RD.style = D.rdStyle; rdSave(); return renderRedes(); }
+    if (D.rdPi !== undefined) { RD.pi = +D.rdPi; return renderRedes(); }
+    if (D.rd === 'copy') { try { await navigator.clipboard.writeText(rdCaption()); toast('Texto copiado'); } catch (er) { toast('No se pudo copiar; seleccionalo a mano.', true); } return; }
+    if (D.rd === 'download') {
+      await rdDraw(); const cv = $('#rd-cv'); if (!cv || !RD.ready) return;
+      const blob = await mlBlob(cv); if (!blob) return toast('No se pudo generar la imagen.', true);
+      mlSave(blob, `placa-${RD.tpl}-${mlSlug(RD.f.title) || 'upsky'}-${RD.fmt}.png`); toast('Placa descargada');
+    }
+  });
+  $('#redview').addEventListener('change', e => {
+    if (e.target.id === 'rd-src') { RD.src = e.target.value; rdFill(); return renderRedes(); }
+    if (e.target.id === 'rd-photo') { RD.photo = e.target.checked; return renderRedes(); }
+  });
+  $('#redview').addEventListener('input', e => { const k = e.target.dataset.rdf; if (!k) return; RD.f[k] = e.target.value; rdSoon(); });
 
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {
