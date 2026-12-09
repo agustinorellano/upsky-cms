@@ -34,3 +34,5 @@ Estado: la aplicación "App-Suscripciones-…" ya está creada en el panel de de
 - Decisiones de varias marcas (base compartida, proyecto u organización por marca) y dirección con Tiendanube.
 - Redirigir los QR impresos con el dominio viejo.
 - Técnico: CI en GitHub (correr las pruebas en cada rama), sistema de diseño, dividir `index.html` en módulos y quitar `unsafe-inline` de la CSP.
+
+- [x] Piezas para redes (generador de placas para Instagram): hecho, en Marketing.

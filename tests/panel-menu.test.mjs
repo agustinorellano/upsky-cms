@@ -59,7 +59,7 @@ const grp = (p, id) => p.locator(`#nav [data-g=${id}]`).getAttribute('aria-expan
   const v = await open({ width: 1360, height: 900 }); const p = v.p;
   ok('al empezar solo "Contenido" está abierto; Marketing y Análisis, cerrados', (await grp(p, 'contenido')) === 'true' && (await grp(p, 'marketing')) === 'false' && (await grp(p, 'analisis')) === 'false');
   ok('Contenido tiene 5 entradas (antes 7)', (await p.locator('#ng-contenido .admin-nav').count()) === 5, (await p.locator('#ng-contenido .admin-nav').allInnerTexts()).join('|'));
-  ok('Marketing tiene 4 entradas (antes 8, con Competencia)', (await p.locator('#ng-marketing .admin-nav').count()) === 4, (await p.locator('#ng-marketing .admin-nav').allInnerTexts()).join('|'));
+  ok('Marketing tiene 5 entradas (antes 8, con Piezas para redes y Competencia)', (await p.locator('#ng-marketing .admin-nav').count()) === 5, (await p.locator('#ng-marketing .admin-nav').allInnerTexts()).join('|'));
   const t = (await navTxt(p)).join(' | ');
   ok('no hay entradas sueltas de Fotos, Preguntas, Popup, Suscriptores ni Resultados', !/Fotos del sitio|Preguntas frecuentes|Popup de newsletter|Suscriptores|Resultados de campañas|Aviso del sitio/.test(t), t);
   // Editor + Preguntas frecuentes
