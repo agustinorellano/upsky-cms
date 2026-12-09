@@ -537,6 +537,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .rd-cvw canvas{display:block;max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22)}.rd-cvw.historia canvas{max-height:34rem;width:auto}.rd-cvw.vertical canvas,.rd-cvw.cuadrado canvas{width:100%}
 .secondary-d{border:1px solid var(--div);background:var(--w);color:var(--txt);border-radius:var(--r);padding:.6rem 1rem;font-weight:600}.secondary-d:hover{background:var(--vs)}
 @media (max-width:1000px){.rd-grid{grid-template-columns:minmax(0,1fr)}.rd-prev{position:static}.rd-fields{grid-template-columns:1fr}}
+.cu{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr)}
+.cu-form form{display:grid;gap:1rem;max-width:44rem}.cu-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}.cu-grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cu-form .fld small{color:var(--mut);font-size:.76rem;font-weight:500}.cu-form input{min-width:0}
+.cu-form .cu-code{display:flex;gap:.5rem;align-items:stretch}.cu-form .cu-code button{flex:none}.cu-code input{flex:1;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.cu-sum{margin:0;padding:.6rem .8rem;border-radius:12px;background:var(--vs);color:#8a0d4b;font-size:.88rem}:root[data-theme=dark] .cu-sum{background:rgba(236,31,122,.14);color:#ffb3d4}
+.cu-tag{display:inline-block;padding:.1rem .6rem;border-radius:8px;background:var(--bg);border:1px dashed var(--v);font:700 .95rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--ink)}
+.cu-st{display:inline-block;margin-left:.3rem;padding:.1rem .55rem;border-radius:99px;font-size:.72rem;font-weight:700;background:var(--bg);color:var(--mut)}.cu-st.on{background:#dcf7e6;color:#116a39}.cu-st.soon{background:#e4ecff;color:#2a4fb0}
+:root[data-theme=dark] .cu-st.on{background:rgba(74,222,128,.16);color:#7ee8a8}:root[data-theme=dark] .cu-st.soon{background:rgba(120,150,255,.18);color:#a9bcff}
+.ps-row>.cu-acts,.cu-acts{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end;align-content:center;max-width:24rem}.cu-del{color:var(--danger)}
+@media (max-width:700px){.cu-grid,.cu-grid3{grid-template-columns:minmax(0,1fr)}.cu-acts{justify-content:flex-start}}
 .sx{display:grid;gap:1.2rem}
 .sx-bar-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
 .sx-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
@@ -1183,6 +1193,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     <section id="campview" class="cr" hidden></section>
     <section id="pushview" class="ps" hidden></section>
     <section id="redview" class="rd" hidden></section>
+    <section id="cupview" class="cu" hidden></section>
     <section id="sxview" class="sx" hidden></section>
     <section id="compview" class="cp" hidden></section>
     <section id="editorview" class="ed" hidden></section>
@@ -1879,11 +1890,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       { k: 'productos', l: 'Catálogo', icon: SECTIONS.productos.icon }, { k: 'eventos', l: 'Eventos', icon: SECTIONS.eventos.icon },
       { k: 'comunidad', l: 'Comunidad', icon: SECTIONS.comunidad.icon }, 
       { k: 'negocios', l: 'Para negocios', icon: SECTIONS.mayorista.icon, views: ['mayorista', 'pasos_negocios'], go: 'mayorista' }] },
-    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news', 'push'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, { k: 'redes', l: 'Piezas para redes', icon: ICON.img }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
+    { g: 'Marketing', id: 'marketing', items: [{ k: 'promos', l: 'Promociones', icon: SECTIONS.promos.icon, views: ['promos', 'cupones'] }, { k: 'aviso', l: 'Avisos y newsletter', icon: SECTIONS.aviso.icon, views: ['aviso', 'popup', 'news', 'push'] }, { k: 'links', l: 'Links y QR', icon: ICON.qr, views: ['links', 'camp'] }, { k: 'redes', l: 'Piezas para redes', icon: ICON.img }, ...(labMode('competencia') === 'oculto' ? [] : [{ k: 'comp', l: 'Competencia', icon: ICON.scale, tag: labTag('competencia') }])] },
     { g: 'Análisis', id: 'analisis', items: [{ k: 'stats', l: 'Estadísticas', icon: ICON.chart }, { k: 'hist', l: 'Historial', icon: ICON.hist }] },
   ];
   // Entradas del menú que reúnen varias pantallas: arriba se ven como pestañas
   const HUBS = {
+    promos: [['promos', 'Promociones'], ['cupones', 'Cupones']],
     editor: [['editor', 'Editor visual'], ['sitio', 'Fotos del sitio'], ['faq', 'Preguntas frecuentes']],
     aviso: [['aviso', 'Aviso del sitio'], ['popup', 'Popup de newsletter'], ['news', 'Suscriptores'], ['push', 'Notificaciones']],
     links: [['links', 'Crear links y QR'], ['camp', 'Resultados de campañas']],
@@ -2046,7 +2058,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#view-kpis').innerHTML = (S.kpis ? S.kpis(all) : [[nf.format(all.length), all.length === 1 ? 'elemento' : 'elementos'], [nf.format(vis), vis === 1 ? 'visible en el sitio' : 'visibles en el sitio'], [nf.format(all.length - vis), 'ocultos o programados']]).map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   }
   function render() {
-    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview', push: '#pushview', redes: '#redview' };
+    const VIEWS = { inicio: '#home', plan: '#plan', stats: '#sxview', comp: '#compview', editor: '#editorview', news: '#newsview', help: '#helpview', hist: '#hist', team: '#teamview', estado: '#estadoview', links: '#linksview', camp: '#campview', push: '#pushview', redes: '#redview', cupones: '#cupview' };
     paintHubTabs();
     Object.values(VIEWS).forEach(sel => { $(sel).hidden = sel !== VIEWS[current]; });
     $('#section-view').hidden = !!VIEWS[current];
@@ -2064,6 +2076,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (current === 'camp') return renderCamp();
     if (current === 'push') return renderPush();
     if (current === 'redes') return renderRedes();
+    if (current === 'cupones') return renderCupones();
     const S = SECTIONS[current];
     const biz = ['mayorista', 'pasos_negocios'].includes(current); $('#biz-tabs').hidden = !biz;
     document.querySelectorAll('[data-biz]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.biz === current)));
@@ -3789,6 +3802,132 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     }
   });
   $('#redview').addEventListener('input', e => { const k = e.target.dataset.rdf; if (!k) return; RD.f[k] = e.target.value; rdPaintTips(); rdSoon(); });
+
+  // ── Cupones de descuento (Marketing → Promociones → Cupones) ──
+  // Son privados: la web solo puede preguntar por un código (ver migración 024). Acá se crean, editan, pausan y borran.
+  const cu = { rows: null, uses: [], loading: false, err: '', edit: null, busy: false, msg: '', f: null };
+  const CU_TZ = 'America/Argentina/Buenos_Aires';
+  const cuDay = iso => iso ? new Intl.DateTimeFormat('en-CA', { timeZone: CU_TZ }).format(new Date(iso)) : '';
+  const cuShort = iso => iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', timeZone: CU_TZ }) : '';
+  const cuMoney = n => '$' + Number(n).toLocaleString('es-AR');
+  const cuBlank = () => ({ code: '', note: '', kind: 'percent', value: '', min_total: '', starts: '', ends: '', max_uses: '', active: true });
+  function cuStatus(c) {
+    const now = Date.now();
+    if (!c.active) return ['Pausado', 'off'];
+    if (c.starts_at && Date.parse(c.starts_at) > now) return ['Programado', 'soon'];
+    if (c.ends_at && Date.parse(c.ends_at) < now) return ['Vencido', 'off'];
+    if (c.max_uses != null && c.uses >= c.max_uses) return ['Agotado', 'off'];
+    return ['Activo', 'on'];
+  }
+  const cuWhat = c => (c.kind === 'percent' ? `${Number(c.value)}% de descuento` : `${cuMoney(c.value)} de descuento`);
+  function cuLine(c) {
+    const out = [];
+    if (Number(c.min_total) > 0) out.push(`compra mínima ${cuMoney(c.min_total)}`);
+    if (c.starts_at && c.ends_at) out.push(`del ${cuShort(c.starts_at)} al ${cuShort(c.ends_at)}`); else if (c.ends_at) out.push(`hasta el ${cuShort(c.ends_at)}`); else if (c.starts_at) out.push(`desde el ${cuShort(c.starts_at)}`);
+    out.push(c.max_uses != null ? `${nf.format(c.uses)} de ${nf.format(c.max_uses)} ${c.max_uses === 1 ? 'uso' : 'usos'}` : `${nf.format(c.uses)} ${c.uses === 1 ? 'uso' : 'usos'}`);
+    return out.join(' · ');
+  }
+  const cuRandom = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t = ''; const a = new Uint32Array(5); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 1e9); }); a.forEach(v => { t += A[v % A.length]; }); return 'UPSKY-' + t; };
+  async function loadCupones() {
+    if (cu.loading) return; cu.loading = true; cu.err = '';
+    try {
+      const [a, b] = await Promise.all([sb.from('coupons').select('*').order('created_at', { ascending: false }).limit(300), sb.from('coupon_uses').select('coupon_id, discount, subtotal, at').order('at', { ascending: false }).limit(5000)]);
+      if (a.error) throw a.error; cu.rows = a.data || []; cu.uses = (b && !b.error && b.data) || [];
+    } catch (e) { cu.err = 'No se pudo cargar la lista de cupones.'; cu.rows = cu.rows || []; }
+    cu.loading = false; if (current === 'cupones') renderCupones();
+  }
+  function cuSummary(f) {
+    const v = Number(f.value), m = Number(f.min_total), mu = f.max_uses === '' ? null : Number(f.max_uses);
+    if (!(v > 0)) return 'Completá el valor del descuento.';
+    return `Descuenta ${f.kind === 'percent' ? v + '%' : cuMoney(v)} del total de la compra${m > 0 ? `, desde ${cuMoney(m)}` : ''}${f.starts && f.ends ? `, del ${f.starts.split('-').reverse().slice(0, 2).join('/')} al ${f.ends.split('-').reverse().slice(0, 2).join('/')}` : f.ends ? `, hasta el ${f.ends.split('-').reverse().slice(0, 2).join('/')}` : ''}${mu ? `, máximo ${nf.format(mu)} usos` : ''}.`;
+  }
+  function renderCupones() {
+    const host = $('#cupview');
+    if (cu.rows === null) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; loadCupones(); return; }
+    const act = cu.rows.filter(c => cuStatus(c)[1] === 'on'), tUses = cu.rows.reduce((n, c) => n + (c.uses || 0), 0), tDisc = cu.uses.reduce((n, u) => n + Number(u.discount || 0), 0);
+    const f = cu.f, editing = cu.edit && cu.edit !== 'new';
+    const chip = (attr, k, label, on) => `<button type="button" ${attr}="${k}" aria-pressed="${on}"><span>${label}</span></button>`;
+    host.innerHTML = `
+      ${pgHero({ kick: 'MARKETING', title: 'Cupones de descuento', desc: 'Creá códigos para que tus clientes los pongan en el carrito y obtengan un descuento. Cuando mandan el pedido por WhatsApp con el cupón, se cuenta un uso.', icon: ICON.tag || SECTIONS.promos.icon,
+        actions: `<button type="button" class="primary" data-cu="new">Nuevo cupón</button>`,
+        kpis: [[nf.format(act.length), act.length === 1 ? 'cupón activo' : 'cupones activos'], [nf.format(tUses), tUses === 1 ? 'uso' : 'usos'], [tDisc ? cuMoney(tDisc) : '—', 'descontado en total']] })}
+      ${cu.err ? `<p class="bl-msg err" role="alert">${esc(cu.err)} <button type="button" class="pl-link" data-cu="retry">Reintentar</button></p>` : ''}
+      ${f ? `<section class="sx-card cu-form"><h2>${editing ? 'Editar cupón' : 'Nuevo cupón'}</h2>
+        <form id="cu-form" novalidate>
+          <div class="cu-grid">
+            <label class="fld">Código<span class="inp cu-code"><input data-cuf="code" maxlength="24" value="${esc(f.code)}" placeholder="Ej.: VERANO10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="secondary-d" data-cu="gen">Generar</button></span><small>Letras, números y guiones (3 a 24). Lo escribe el cliente en el carrito.</small></label>
+            <label class="fld">Nota para vos (opcional)<span class="inp"><input data-cuf="note" maxlength="80" value="${esc(f.note)}" placeholder="Ej.: Sorteo de Instagram" autocomplete="off"></span><small>No la ve el cliente.</small></label>
+          </div>
+          <div class="cu-grid">
+            <div class="fld"><span id="cu-k">Tipo de descuento</span><div class="rd-chips" role="group" aria-labelledby="cu-k">${chip('data-cu-kind', 'percent', 'Porcentaje (%)', f.kind === 'percent')}${chip('data-cu-kind', 'fixed', 'Monto fijo ($)', f.kind === 'fixed')}</div></div>
+            <label class="fld">${f.kind === 'percent' ? 'Porcentaje (1 a 90)' : 'Monto en pesos'}<span class="inp"><input data-cuf="value" type="number" inputmode="decimal" min="1" ${f.kind === 'percent' ? 'max="90"' : ''} step="any" value="${esc(f.value)}" placeholder="${f.kind === 'percent' ? 'Ej.: 10' : 'Ej.: 3000'}"></span></label>
+          </div>
+          <div class="cu-grid cu-grid3">
+            <label class="fld">Compra mínima (opcional)<span class="inp"><input data-cuf="min_total" type="number" inputmode="decimal" min="0" step="any" value="${esc(f.min_total)}" placeholder="Sin mínimo"></span></label>
+            <label class="fld">Válido desde (opcional)<span class="inp"><input data-cuf="starts" type="date" value="${esc(f.starts)}"></span></label>
+            <label class="fld">Válido hasta (opcional)<span class="inp"><input data-cuf="ends" type="date" value="${esc(f.ends)}"></span></label>
+          </div>
+          <div class="cu-grid">
+            <label class="fld">Máximo de usos (opcional)<span class="inp"><input data-cuf="max_uses" type="number" inputmode="numeric" min="1" step="1" value="${esc(f.max_uses)}" placeholder="Sin límite"></span><small>Se cuenta un uso cuando el cliente manda el pedido por WhatsApp.</small></label>
+            ${editing ? `<label class="rd-photo"><input type="checkbox" data-cuf="active" ${f.active ? 'checked' : ''}> Cupón activo <small>(destildalo para pausarlo)</small></label>` : ''}
+          </div>
+          <p class="cu-sum" id="cu-sum" role="status">${esc(cuSummary(f))}</p>
+          <p class="form-error" id="cu-err" role="alert" hidden></p>
+          <div class="ps-acts"><button type="submit" class="primary" ${cu.busy ? 'disabled' : ''}>${editing ? 'Guardar cambios' : 'Crear cupón'}</button><button type="button" class="secondary-d" data-cu="cancel">Cancelar</button></div>
+        </form></section>` : ''}
+      <section class="sx-card"><h2>Tus cupones</h2>
+        ${cu.rows.length ? `<div class="ps-list" role="list">${cu.rows.map(c => { const [st, cls] = cuStatus(c); return `<div class="ps-row cu-row ${cls === 'off' ? 'done' : ''}" role="listitem"><div><b><span class="cu-tag">${esc(c.code)}</span> <span class="cu-st ${cls}">${st}</span></b><span>${esc(cuWhat(c))}${c.note ? ` · ${esc(c.note)}` : ''}</span><small>${esc(cuLine(c))}</small></div>
+          <div class="cu-acts"><button type="button" class="ps-x" data-cu="copy" data-id="${esc(c.id)}" aria-label="Copiar el código ${esc(c.code)}">Copiar</button><button type="button" class="ps-x" data-cu="edit" data-id="${esc(c.id)}" aria-label="Editar ${esc(c.code)}">Editar</button><button type="button" class="ps-x" data-cu="plaque" data-id="${esc(c.id)}" aria-label="Crear una placa con ${esc(c.code)}">Placa</button><button type="button" class="ps-x" data-cu="toggle" data-id="${esc(c.id)}" aria-label="${c.active ? 'Pausar' : 'Activar'} ${esc(c.code)}">${c.active ? 'Pausar' : 'Activar'}</button><button type="button" class="ps-x cu-del" data-cu="del" data-id="${esc(c.id)}" aria-label="Eliminar ${esc(c.code)}">Eliminar</button></div></div>`; }).join('')}</div>`
+          : `<div class="empty">Todavía no creaste ningún cupón. Tocá “Nuevo cupón” para armar el primero.</div>`}
+      </section>`;
+  }
+  const cuRead = () => { const f = cu.f; return { code: String(f.code).trim().toUpperCase(), note: String(f.note).trim(), kind: f.kind, value: Number(f.value), min_total: f.min_total === '' ? 0 : Number(f.min_total), max_uses: f.max_uses === '' ? null : Number(f.max_uses) }; };
+  $('#cupview').addEventListener('input', e => {
+    const k = e.target.dataset.cuf; if (!k || !cu.f) return;
+    cu.f[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'code') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (v !== e.target.value) e.target.value = v; cu.f.code = v; }
+    const sm = $('#cu-sum'); if (sm) sm.textContent = cuSummary(cu.f);
+  });
+  $('#cupview').addEventListener('submit', async e => {
+    e.preventDefault(); if (!cu.f || cu.busy) return; const er = $('#cu-err'), d = cuRead(), f = cu.f, editing = cu.edit && cu.edit !== 'new';
+    const bad = !/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(d.code) ? 'El código tiene que tener de 3 a 24 letras, números o guiones.'
+      : !(d.value > 0) ? 'Completá el valor del descuento.'
+      : d.kind === 'percent' && (d.value < 1 || d.value > 90) ? 'El porcentaje tiene que estar entre 1 y 90.'
+      : d.kind === 'fixed' && d.value > 10000000 ? 'El monto es demasiado alto.'
+      : !(d.min_total >= 0) ? 'La compra mínima no puede ser negativa.'
+      : d.max_uses != null && !(Number.isInteger(d.max_uses) && d.max_uses >= 1) ? 'El máximo de usos tiene que ser un número entero desde 1.'
+      : f.starts && f.ends && f.ends < f.starts ? '“Válido hasta” tiene que ser el mismo día o posterior a “Válido desde”.'
+      : editing && d.max_uses != null && d.max_uses < (cu.rows.find(x => x.id === cu.edit) || {}).uses ? 'El máximo de usos no puede ser menor a los que ya se usaron.' : '';
+    if (bad) { er.textContent = bad; er.hidden = false; return; }
+    const row = { ...d, starts_at: f.starts ? `${f.starts}T00:00:00-03:00` : null, ends_at: f.ends ? `${f.ends}T23:59:59-03:00` : null };
+    cu.busy = true; renderCupones();
+    let r;
+    if (editing) r = await sb.from('coupons').update({ ...row, active: !!f.active }).eq('id', cu.edit);
+    else r = await sb.from('coupons').insert({ ...row, active: true, created_by: ((me && me.email) || '').toLowerCase() });
+    cu.busy = false;
+    if (r.error) { renderCupones(); const x = $('#cu-err'); x.textContent = r.error.code === '23505' ? 'Ya existe un cupón con ese código. Probá con otro.' : 'No se pudo guardar: ' + r.error.message; x.hidden = false; return; }
+    cu.f = null; cu.edit = null; cu.rows = null; renderCupones(); toast(editing ? 'Cupón guardado' : 'Cupón creado');
+  });
+  $('#cupview').addEventListener('click', async e => {
+    const kd = e.target.closest('[data-cu-kind]'); if (kd && cu.f) { cu.f.kind = kd.dataset.cuKind; return renderCupones(); }
+    const b = e.target.closest('[data-cu]'); if (!b) return; const a = b.dataset.cu, c = (cu.rows || []).find(x => x.id === b.dataset.id);
+    if (a === 'new') { cu.edit = 'new'; cu.f = cuBlank(); renderCupones(); return $('#cupview [data-cuf=code]')?.focus(); }
+    if (a === 'cancel') { cu.f = null; cu.edit = null; return renderCupones(); }
+    if (a === 'retry') { cu.rows = null; return renderCupones(); }
+    if (a === 'gen') { cu.f.code = cuRandom(); renderCupones(); return; }
+    if (!c) return;
+    if (a === 'edit') { cu.edit = c.id; cu.f = { code: c.code, note: c.note || '', kind: c.kind, value: String(Number(c.value)), min_total: Number(c.min_total) > 0 ? String(Number(c.min_total)) : '', starts: cuDay(c.starts_at), ends: cuDay(c.ends_at), max_uses: c.max_uses == null ? '' : String(c.max_uses), active: c.active }; renderCupones(); return $('#cupview .cu-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (a === 'copy') { try { await navigator.clipboard.writeText(c.code); toast('Código copiado'); } catch (er) { toast('No se pudo copiar; seleccionalo a mano.', true); } return; }
+    if (a === 'toggle') { const { error } = await sb.from('coupons').update({ active: !c.active }).eq('id', c.id); if (error) return toast('No se pudo cambiar: ' + error.message, true); c.active = !c.active; renderCupones(); return toast(c.active ? 'Cupón activado' : 'Cupón pausado'); }
+    if (a === 'del') {
+      if (!(await askConfirm({ title: '¿Eliminar este cupón?', text: `${c.code} se borra junto con su historial de usos y deja de funcionar en la web. Si solo querés frenarlo un tiempo, usá “Pausar”.`, ok: 'Eliminar cupón' }))) return;
+      const { error } = await sb.from('coupons').delete().eq('id', c.id); if (error) return toast('No se pudo eliminar: ' + error.message, true);
+      cu.rows = cu.rows.filter(x => x.id !== c.id); cu.uses = cu.uses.filter(u => u.coupon_id !== c.id); renderCupones(); return toast('Cupón eliminado');
+    }
+    if (a === 'plaque') { // arma una placa "Otro" con el cupón, lista para retocar
+      RD.tpl = 'otro'; RD.src = ''; RD.f = { tag: 'CUPÓN', big: c.kind === 'percent' ? `-${Number(c.value)}%` : cuMoney(c.value), title: `Usá el código ${c.code}`, sub: Number(c.min_total) > 0 ? `En compras desde ${cuMoney(c.min_total)}` : 'En tu pedido por WhatsApp', foot: c.ends_at ? `Hasta el ${cuShort(c.ends_at)}` : 'Pedí por WhatsApp' };
+      Object.keys(RD_LIM).forEach(k => { RD.f[k] = String(RD.f[k]).slice(0, RD_LIM[k]); }); return setView('redes');
+    }
+  });
 
   // ── Tema claro / oscuro (claro por defecto; solo afecta al panel) ───────────
   function applyTheme(t) {
