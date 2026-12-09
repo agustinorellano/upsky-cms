@@ -74,14 +74,14 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
   ok('abre la pantalla y no la lista', await p.locator('#redview').isVisible() && !(await p.locator('#section-view').isVisible()));
   ok('arranca en Promoción, Cuadrado y Oscuro (1080×1080)', (await p.locator('[data-rd-tpl=promo]').getAttribute('aria-pressed')) === 'true' && (await size(p)).join('x') === '1080x1080' && (await p.locator('[data-rd-style=oscuro]').getAttribute('aria-pressed')) === 'true');
   ok('los textos se completan solos con la primera promoción', (await val(p, 'title')) === 'Verano en pack' && (await val(p, 'big')) === '-20%' && (await val(p, 'sub')) === 'Llevate el pack x6 con descuento' && (await val(p, 'tag')) === 'PROMO' && /^Hasta el \d+ dic 2026$/.test(await val(p, 'foot')), await val(p, 'foot'));
-  ok('el estilo oscuro tiene fondo oscuro', (await px(p, 0.05, 0.5)).every(c => c < 60), (await px(p, 0.05, 0.5)).join(','));
+  ok('el estilo oscuro tiene fondo oscuro (abajo, donde va el texto)', (await px(p, 0.05, 0.97)).every(c => c < 60), (await px(p, 0.05, 0.97)).join(','));
   // formatos
   await p.locator('[data-rd-fmt=vertical]').click(); await p.waitForTimeout(500); ok('Vertical = 1080×1350', (await size(p)).join('x') === '1080x1350');
   await p.locator('[data-rd-fmt=historia]').click(); await p.waitForTimeout(500); ok('Historia = 1080×1920', (await size(p)).join('x') === '1080x1920');
   await p.locator('[data-rd-fmt=cuadrado]').click(); await p.waitForTimeout(400);
   // estilo claro
   await p.locator('[data-rd-style=claro]').click(); await p.waitForTimeout(500);
-  ok('el estilo claro tiene fondo claro', (await px(p, 0.05, 0.5)).every(c => c > 200), (await px(p, 0.05, 0.5)).join(','));
+  ok('el estilo claro tiene fondo claro (abajo, donde va el texto)', (await px(p, 0.05, 0.97)).every(c => c > 200), (await px(p, 0.05, 0.97)).join(','));
   // la foto se dibuja (el centro de la foto no es el fondo)
   const ph = await px(p, 0.5, 0.3); ok('la foto de la promo se dibuja en la placa', Math.abs(ph[0] - 253) > 8 || Math.abs(ph[1] - 236) > 8, ph.join(','));
   // texto: se retoca, la vista previa y el epígrafe cambian
@@ -154,9 +154,15 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
   ok('la foto subida se dibuja en la placa (verde)', mid[1] > 120 && mid[0] < 60, mid.join(','));
   ok('la foto propia no se guardó en ningún lado', (await p.evaluate(() => JSON.stringify(window.__db.items).includes('mi-foto') || JSON.stringify(window.__db.items).includes('blob:'))) === false);
   // foto completa vs llenar: la imagen es vertical (1:2), así que "completa" deja el borde izquierdo con el fondo y "llenar" lo cubre
-  const edgeFull = await px(p, 0.08, 0.3); await p.locator('[data-rd-fit=llenar]').click(); await p.waitForTimeout(600); const edgeFill = await px(p, 0.08, 0.3);
-  ok('"Foto completa" deja entera la imagen (sin recortar) y "Llenar el cuadro" la estira hasta los bordes', edgeFull[1] < 120 && edgeFill[1] > 120 && (await p.locator('[data-rd-fit=llenar]').getAttribute('aria-pressed')) === 'true', edgeFull.join() + ' / ' + edgeFill.join());
-  await p.locator('[data-rd-fit=completa]').click(); await p.waitForTimeout(500);
+  ok('por defecto la foto es el fondo de la placa ("Fondo")', (await p.locator('[data-rd-fit=fondo]').getAttribute('aria-pressed')) === 'true');
+  const bgTop = await px(p, 0.5, 0.2), bgEdge = await px(p, 0.02, 0.2);
+  ok('"Fondo": la foto se funde con la placa y los bordes se llenan con la misma foto desenfocada (verde, no el fondo negro)', bgTop[1] > 100 && bgEdge[1] > 60, bgTop.join() + ' / ' + bgEdge.join());
+  const bgText = await px(p, 0.5, 0.97);
+  ok('"Fondo": abajo se oscurece para poder leer el texto', bgText.every(c => c < 70), bgText.join());
+  await p.locator('[data-rd-fit=completa]').click(); await p.waitForTimeout(600); const edgeCard = await px(p, 0.08, 0.3);
+  await p.locator('[data-rd-fit=cubrir]').click(); await p.waitForTimeout(600); const edgeCover = await px(p, 0.08, 0.3);
+  ok('"Tarjeta" deja la imagen entera en un recuadro y "Cubrir todo" la estira hasta los bordes', edgeCard[1] < 120 && edgeCover[1] > 120 && (await p.locator('[data-rd-fit=cubrir]').getAttribute('aria-pressed')) === 'true', edgeCard.join() + ' / ' + edgeCover.join());
+  await p.locator('[data-rd-fit=fondo]').click(); await p.waitForTimeout(500);
   await p.locator('[data-rd=clear]').click(); await p.waitForTimeout(400);
   ok('"Quitar las que subí" las saca', (await p.locator('#rd-photo').count()) === 0 && /Subir una foto/.test(await p.locator('#redview').innerText()));
   await p.setInputFiles('#rd-up', { name: 'notas.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }); await p.waitForTimeout(400);
