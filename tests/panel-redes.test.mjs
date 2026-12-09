@@ -60,7 +60,7 @@ async function open(vp, rows, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
   return { p, errs, ctx };
 }
-const goR = async p => { await p.evaluate(() => document.querySelector('#nav [data-view=redes]').click()); await p.waitForSelector('#rd-cv'); await p.waitForTimeout(700); };
+const goR = async p => { await p.evaluate(() => document.querySelector('#nav [data-view=redes]').click()); await p.waitForSelector('#rd-cv', { state: 'attached' }); await p.waitForTimeout(900); };
 const size = p => p.evaluate(() => { const c = document.querySelector('#rd-cv'); return [c.width, c.height]; });
 const px = (p, fx, fy) => p.evaluate(([a, b]) => { const c = document.querySelector('#rd-cv'); const d = c.getContext('2d').getImageData(Math.round(c.width * a), Math.round(c.height * b), 1, 1).data; return [d[0], d[1], d[2]]; }, [fx, fy]);
 const val = (p, k) => p.inputValue(`[data-rdf=${k}]`);
@@ -115,14 +115,53 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
   await p.locator('#rd-photo').uncheck(); await p.waitForTimeout(500);
   ok('sin la foto el aviso desaparece', await p.locator('#rd-note').isHidden());
   // frase
-  await p.locator('[data-rd-tpl=frase]').click(); await p.waitForTimeout(500);
-  ok('frase: título de ejemplo, sin elegir nada, y se arma', (await val(p, 'title')) === 'Más energía para tu día' && (await p.locator('#rd-src').count()) === 0 && (await size(p)).join('x') === '1080x1080');
+  await p.locator('[data-rd-tpl=otro]').click(); await p.waitForTimeout(500);
+  ok('otro: título de ejemplo, sin etiqueta (el logo de la cuenta ya está en Instagram), sin elegir nada, y se arma', (await val(p, 'title')) === 'Más energía para tu día' && (await val(p, 'tag')) === '' && (await p.locator('#rd-src').count()) === 0 && (await size(p)).join('x') === '1080x1080');
   // recordar formato y estilo
   await p.locator('[data-rd-fmt=historia]').click(); await p.locator('[data-rd-style=oscuro]').click(); await p.waitForTimeout(300);
   await p.reload(); await p.waitForSelector('#app:not([hidden])'); await p.waitForTimeout(500); await goR(p);
   ok('recuerda el formato y el estilo elegidos', (await size(p)).join('x') === '1080x1920' && (await p.locator('[data-rd-style=oscuro]').getAttribute('aria-pressed')) === 'true');
   if (AXE) { await p.addScriptTag({ content: AXE }); const a = await p.evaluate(async () => (await axe.run('#redview', { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok('accesibilidad: sin problemas', !a.length, a.join(' ') + ' ' + JSON.stringify(await p.evaluate(async () => (await axe.run('#redview', { runOnly: ['color-contrast'] })).violations.flatMap(x => x.nodes.map(n => n.target.join(' ') + ' ' + (n.any[0] && n.any[0].message))))));  }
   ok('sin errores de JS', !v.errs.length, v.errs.join('|')); await v.ctx.close();
+}
+// Mockup, logo, "Otro", fotos propias y foto completa
+{
+  const PNG = (w, h, rgb) => { const c = []; return null; };
+  const v = await open({ width: 1360, height: 1000 }, ROWS); const p = v.p; await goR(p);
+  ok('por defecto se ve la placa sola, con la imagen a la vista y el mockup escondido', await p.locator('#rd-cv').isVisible() && await p.locator('#rd-mock').isHidden() && (await p.locator('[data-rd-view=placa]').getAttribute('aria-pressed')) === 'true');
+  await p.locator('[data-rd-view=mockup]').click(); await p.waitForTimeout(600);
+  ok('al elegir "En Instagram" se ve un posteo con el nombre de la cuenta, me gusta y el epígrafe', await p.locator('#rd-mock').isVisible() && await p.locator('#rd-mock .ig-post .ig-img').isVisible() && /upsky/.test(await p.locator('#rd-mock .ig-head').innerText()) && /Me gusta/.test(await p.locator('#rd-mock').innerText()) && /Verano en pack/.test(await p.locator('#rd-mock .ig-cap').innerText()));
+  ok('con el mockup, la placa sola queda escondida (pero se sigue armando para descargar)', await p.locator('#rd-cv').isHidden() && (await size(p)).join('x') === '1080x1080');
+  ok('el posteo cuadrado tiene proporción 1:1', await p.evaluate(() => { const i = document.querySelector('#rd-mock .ig-img'); return Math.abs(i.clientWidth - i.clientHeight) < 3; }));
+  await p.locator('[data-rd-fmt=vertical]').click(); await p.waitForTimeout(500);
+  ok('el vertical tiene proporción 4:5', await p.evaluate(() => { const i = document.querySelector('#rd-mock .ig-img'); return Math.abs(i.clientHeight / i.clientWidth - 1.25) < 0.03; }));
+  await p.locator('[data-rd-fmt=historia]').click(); await p.waitForTimeout(500);
+  ok('la historia se ve dentro de un celular con "Enviar mensaje"', await p.locator('#rd-mock .ig-phone').isVisible() && /Enviar mensaje/.test(await p.locator('#rd-mock').innerText()) && (await p.locator('#rd-mock .ig-post').count()) === 0);
+  await p.locator('[data-rd-view=placa]').click(); await p.waitForTimeout(400);
+  ok('"Placa sola" vuelve a mostrar la imagen y esconde el mockup', await p.locator('#rd-cv').isVisible() && await p.locator('#rd-mock').isHidden());
+  await p.locator('[data-rd-fmt=cuadrado]').click(); await p.waitForTimeout(400);
+  // logo: apagado por defecto
+  ok('el logo de UP SKY arranca apagado', (await p.locator('#rd-logo').isChecked()) === false);
+  const nologo = await px(p, 0.12, 0.1); await p.locator('#rd-logo').check(); await p.waitForTimeout(500); const withlogo = await px(p, 0.12, 0.1);
+  ok('al prenderlo, el logo aparece arriba a la izquierda', nologo.join() !== withlogo.join(), nologo.join() + ' → ' + withlogo.join());
+  await p.locator('#rd-logo').uncheck(); await p.waitForTimeout(300);
+  // fotos propias
+  await p.locator('[data-rd-tpl=otro]').click(); await p.waitForTimeout(500);
+  const png = (await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 600; const g = c.getContext('2d'); g.fillStyle = '#00aa00'; g.fillRect(0, 0, 300, 600); return c.toDataURL('image/png').split(',')[1]; }));
+  await p.setInputFiles('#rd-up', { name: 'mi-foto.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }); await p.waitForTimeout(900);
+  ok('se puede subir una foto propia y aparece como "Mi foto 1"', /Mi foto 1/.test(await p.locator('#redview').innerText()) || (await p.locator('#rd-photo').isChecked()));
+  const mid = await px(p, 0.5, 0.3);
+  ok('la foto subida se dibuja en la placa (verde)', mid[1] > 120 && mid[0] < 60, mid.join(','));
+  ok('la foto propia no se guardó en ningún lado', (await p.evaluate(() => JSON.stringify(window.__db.items).includes('mi-foto') || JSON.stringify(window.__db.items).includes('blob:'))) === false);
+  // foto completa vs llenar: la imagen es vertical (1:2), así que "completa" deja el borde izquierdo con el fondo y "llenar" lo cubre
+  const edgeFull = await px(p, 0.08, 0.3); await p.locator('[data-rd-fit=llenar]').click(); await p.waitForTimeout(600); const edgeFill = await px(p, 0.08, 0.3);
+  ok('"Foto completa" deja entera la imagen (sin recortar) y "Llenar el cuadro" la estira hasta los bordes', edgeFull[1] < 120 && edgeFill[1] > 120 && (await p.locator('[data-rd-fit=llenar]').getAttribute('aria-pressed')) === 'true', edgeFull.join() + ' / ' + edgeFill.join());
+  await p.locator('[data-rd-fit=completa]').click(); await p.waitForTimeout(500);
+  await p.locator('[data-rd=clear]').click(); await p.waitForTimeout(400);
+  ok('"Quitar las que subí" las saca', (await p.locator('#rd-photo').count()) === 0 && /Subir una foto/.test(await p.locator('#redview').innerText()));
+  await p.setInputFiles('#rd-up', { name: 'notas.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') }); await p.waitForTimeout(400);
+  ok('un archivo que no es imagen no se acepta y avisa', /Elegí imágenes/.test(await p.locator('#toast').innerText()));
+  await v.ctx.close();
 }
 // nada cargado
 {
@@ -141,7 +180,7 @@ const click = (p, sel) => p.evaluate(s => document.querySelector(s).click(), sel
 }
 {
   const v = await open({ width: 390, height: 844 }, ROWS); const p = v.p;
-  await p.locator('#bnav [data-more]').click(); await p.waitForTimeout(250); await p.locator('#more-sheet [data-view=redes]').click(); await p.waitForSelector('#rd-cv'); await p.waitForTimeout(600);
+  await p.locator('#bnav [data-more]').click(); await p.waitForTimeout(250); await p.locator('#more-sheet [data-view=redes]').click(); await p.waitForSelector('#rd-cv', { state: 'attached' }); await p.waitForTimeout(800);
   const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   ok('celular: se ve la vista previa y no se desborda', await p.locator('#rd-cv').isVisible() && ov <= 1, ov);
   if (AXE) { await p.addScriptTag({ content: AXE }); const a = await p.evaluate(async () => (await axe.run('#redview', { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); ok('accesibilidad (celular): sin problemas', !a.length, a.join(' ')); }

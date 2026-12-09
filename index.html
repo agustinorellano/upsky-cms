@@ -510,6 +510,21 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .rd-chips button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}.rd-chips button[aria-pressed=true] small{color:#fff}
 .rd-fields{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.rd-fields .fld:nth-child(3),.rd-fields .fld:nth-child(4),.rd-fields .fld:nth-child(5){grid-column:1/-1}
 .rd-photo{display:flex;gap:.5rem;align-items:center;margin:.8rem 0 .4rem;font-weight:600;font-size:.9rem}.rd-photo input{width:auto}
+.rd-photo small{font-weight:500;color:var(--mut);font-size:.76rem}
+.rd-up{display:grid;gap:.4rem;justify-items:start;margin-bottom:.4rem}.rd-up small{color:var(--mut);font-size:.78rem}.rd-upbtn{cursor:pointer;display:inline-block}
+.rd-link{background:none;border:0;padding:0;color:var(--vt);font-weight:600;font-size:.82rem}.rd-link:hover{text-decoration:underline}
+.rd-mock{display:grid;place-items:center;background:var(--bg);border:1px solid var(--div);border-radius:14px;padding:.9rem;margin-bottom:.9rem}.rd-mock[hidden],.rd-cvw[hidden]{display:none}
+.ig-post{width:100%;max-width:21rem;background:#fff;color:#111;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.18);overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.ig-head{display:flex;align-items:center;gap:.55rem;padding:.6rem .7rem;font-size:.85rem}.ig-head b{font-weight:700}.ig-dots{margin-left:auto;letter-spacing:.1em;color:#444}
+.ig-av{display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}.ig-av img{width:100%;height:100%;border-radius:50%;background:#0a0a0c;border:2px solid #fff;box-sizing:border-box}
+.ig-img{display:block;width:100%;height:auto}.ig-img.cuadrado{aspect-ratio:1/1}.ig-img.vertical{aspect-ratio:4/5}
+.ig-acts{display:flex;gap:.8rem;align-items:center;padding:.6rem .7rem .2rem}.ig-acts svg{width:1.5rem;height:1.5rem}.ig-sp{flex:1}
+.ig-likes{margin:0;padding:.1rem .7rem;font-weight:700;font-size:.82rem}.ig-cap{margin:0;padding:.1rem .7rem .8rem;font-size:.82rem;line-height:1.35;color:#111;overflow-wrap:anywhere}
+.ig-phone{width:min(100%,14.5rem);background:#000;border:.5rem solid #17171b;border-radius:2rem;box-shadow:0 12px 36px rgba(0,0,0,.35);overflow:hidden}
+.ig-story{position:relative;aspect-ratio:9/16;background:#000;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}.ig-story .ig-img{position:absolute;inset:0;height:100%;object-fit:cover}
+.ig-bar{position:absolute;left:.6rem;right:.6rem;top:.55rem;height:2px;background:rgba(255,255,255,.35);border-radius:2px}.ig-bar i{display:block;width:40%;height:100%;background:#fff;border-radius:2px}
+.ig-top{position:absolute;left:.6rem;right:.6rem;top:1.1rem;display:flex;align-items:center;gap:.45rem;font-size:.72rem;text-shadow:0 1px 3px rgba(0,0,0,.6)}.ig-top .ig-av{width:1.7rem;height:1.7rem}.ig-top small{opacity:.85}
+.ig-reply{position:absolute;left:.6rem;right:.6rem;bottom:.7rem;display:flex;align-items:center;gap:.6rem;font-size:.72rem}.ig-reply span{flex:1;border:1px solid rgba(255,255,255,.7);border-radius:99px;padding:.45rem .8rem;text-shadow:0 1px 3px rgba(0,0,0,.6)}.ig-reply svg{width:1.3rem;height:1.3rem;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 .rd-prev{position:sticky;top:1rem}.rd-prev .sub{margin:.15rem 0 .8rem;color:var(--mut);font-size:.82rem}
 .rd-cvw{background:var(--bg);border:1px solid var(--div);border-radius:14px;padding:.6rem;display:grid;place-items:center;margin-bottom:.9rem}
 .rd-cvw canvas{display:block;max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22)}.rd-cvw.historia canvas{max-height:34rem;width:auto}.rd-cvw.vertical canvas,.rd-cvw.cuadrado canvas{width:100%}
@@ -3560,11 +3575,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   // Se dibujan en un canvas en el navegador (sin servidores ni costo) y se bajan como PNG. No se publica nada: se descarga y se sube a mano.
   const RD_KEY = 'upsky-cms-redes';
   const RD_FMT = { cuadrado: [1080, 1080, 'Cuadrado', 'Feed · 1080×1080'], vertical: [1080, 1350, 'Vertical', 'Feed · 1080×1350'], historia: [1080, 1920, 'Historia', 'Stories y Reels · 1080×1920'] };
-  const RD_TPL = { promo: ['Promoción', 'promos'], evento: ['Evento', 'eventos'], producto: ['Producto', 'productos'], frase: ['Frase o aviso', ''] };
+  const RD_TPL = { promo: ['Promoción', 'promos'], evento: ['Evento', 'eventos'], producto: ['Producto', 'productos'], otro: ['Otro', ''] };
   const RD_LIM = { tag: 18, big: 14, title: 60, sub: 110, foot: 40 };
   const rdSaved = (() => { try { return JSON.parse(localStorage.getItem(RD_KEY)) || {}; } catch (e) { return {}; } })();
-  const RD = { tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
-  const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify({ fmt: RD.fmt, style: RD.style })); } catch (e) {} };
+  const RD = { fit: rdSaved.fit === 'llenar' ? 'llenar' : 'completa', logo: !!rdSaved.logo, view: rdSaved.view === 'mockup' ? 'mockup' : 'placa', ups: [], tpl: 'promo', fmt: RD_FMT[rdSaved.fmt] ? rdSaved.fmt : 'cuadrado', style: rdSaved.style === 'claro' ? 'claro' : 'oscuro', src: '', f: { tag: '', big: '', title: '', sub: '', foot: '' }, photo: true, pi: 0, tok: 0, bad: false, ready: false, timer: 0 };
+  const rdSave = () => { try { localStorage.setItem(RD_KEY, JSON.stringify({ fmt: RD.fmt, style: RD.style, logo: RD.logo, view: RD.view, fit: RD.fit })); } catch (e) {} };
   const rdMoney = n => '$' + Number(n).toLocaleString('es-AR');
   const rdItems = () => (cache[RD_TPL[RD.tpl][1]] || []).filter(x => x.active !== false);
   const rdItem = () => rdItems().find(x => x.id === RD.src) || null;
@@ -3576,10 +3591,10 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     RD.f = RD.tpl === 'promo' ? { tag: 'PROMO', big: d.descuento ? `-${d.descuento}%` : '', title: d.nombre || '', sub: d.texto || '', foot: until ? `Hasta el ${until}` : 'Pedí por WhatsApp' }
       : RD.tpl === 'evento' ? { tag: 'EVENTO', big: day, title: d.nombre || '', sub: [d.hora ? d.hora + ' h' : '', d.lugar || ''].filter(Boolean).join(' · '), foot: 'Te esperamos' }
       : RD.tpl === 'producto' ? { tag: d.etiqueta ? String(d.etiqueta).toUpperCase() : 'PRODUCTO', big: d.precio ? rdMoney(d.precio) : '', title: d.nombre || '', sub: String(d.descripcion || d.presentacion || '').slice(0, RD_LIM.sub), foot: 'Pedí por WhatsApp' }
-      : { tag: 'UP SKY', big: '', title: 'Más energía para tu día', sub: '', foot: 'Pedí por WhatsApp' };
+      : { tag: '', big: '', title: 'Más energía para tu día', sub: '', foot: 'Pedí por WhatsApp' };
     Object.keys(RD_LIM).forEach(k => { RD.f[k] = String(RD.f[k] || '').slice(0, RD_LIM[k]); });
   }
-  const rdPhotos = () => { const it = rdItem(); return it ? imgsOf(it.data).map(u => imgUrl(u, 1080)).filter(Boolean) : []; };
+  const rdPhotos = () => { const it = rdItem(); return [...RD.ups, ...(it ? imgsOf(it.data).map(u => imgUrl(u, 1080)).filter(Boolean) : [])]; };
   const rdImgs = {};
   const rdImg = url => rdImgs[url] || (rdImgs[url] = new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; }));
   const rdLogos = {};
@@ -3605,8 +3620,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const gl = x.createRadialGradient(W * 0.86, H * 0.16, 0, W * 0.86, H * 0.16, W * 0.8); gl.addColorStop(0, `rgba(236,31,122,${P.glow})`); gl.addColorStop(1, 'rgba(236,31,122,0)'); x.fillStyle = gl; x.fillRect(0, 0, W, H);
     if (bolt) { const bh = H * 0.62, bw = bolt.width * bh / bolt.height; x.globalAlpha = dark ? 0.07 : 0.06; x.drawImage(bolt, W - bw * 0.72, H - bh * 0.9, bw, bh); x.globalAlpha = 1; }
     const m = 72, cw = W - 2 * m, top = H === 1920 ? 230 : 72, bot = H === 1920 ? 250 : 72, hdr = 70;
-    if (logo) { const lh = hdr, lw = logo.width * lh / logo.height; x.drawImage(logo, m, top, lw, lh); }
-    const tag = String(f.tag || '').toUpperCase().trim();
+    const showLogo = RD.logo && !!logo, tag = String(f.tag || '').toUpperCase().trim();
+    if (showLogo) { const lh = hdr, lw = logo.width * lh / logo.height; x.drawImage(logo, m, top, lw, lh); }
     if (tag) { x.font = `800 26px ${MAN}`; const tw = x.measureText(tag).width + 56; x.fillStyle = '#ec1f7a'; rr(W - m - tw, top + 10, tw, 50, 25); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(tag, W - m - tw / 2, top + 36); }
     x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     const fitFont = (txt, maxW, size, weight, fam) => { let sz = size; x.font = `${weight} ${sz}px ${fam}`; while (x.measureText(txt).width > maxW && sz > size * 0.35) { sz -= 2; x.font = `${weight} ${sz}px ${fam}`; } return sz; };
@@ -3617,19 +3632,24 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       if (lines.length > maxLines) { lines.length = maxLines; let l = lines[maxLines - 1]; while (l.length > 1 && x.measureText(l + '…').width > maxW) l = l.slice(0, -1); lines[maxLines - 1] = l + '…'; }
       return lines;
     };
-    const footH = 64, top0 = top + hdr + 40, avail = H - bot - footH - 36 - top0;
-    const hasPh = !!img, phH = hasPh ? Math.round(avail * (H === 1080 ? 0.5 : H === 1350 ? 0.5 : 0.56)) : 0;
+    const footH = 64, top0 = top + (showLogo || tag ? hdr + 40 : 0), avail = H - bot - footH - 36 - top0;
+    const hasPh = !!img, share = H === 1920 ? 0.6 : H === 1080 ? 0.6 : 0.55, phH = hasPh ? Math.round(RD.fit === 'completa' ? Math.max(avail * (H === 1080 ? 0.48 : 0.4), Math.min(avail * share, cw * img.height / img.width)) : avail * (H === 1920 ? 0.56 : 0.5)) : 0;
     const big = String(f.big || '').toUpperCase().trim(), title = String(f.title || '').toUpperCase().trim(), sub = String(f.sub || '').trim();
-    const bigMax = hasPh ? (H === 1080 ? 150 : 190) : 300, bigSz = big ? fitFont(big, cw, bigMax, 700, OSW) : 0;
-    const titleMax = hasPh ? (H === 1080 ? 76 : 92) : 120; let tSz = titleMax, tLines = [];
+    const bigMax = hasPh ? (H === 1080 ? 120 : 190) : 300, bigSz = big ? fitFont(big, cw, bigMax, 700, OSW) : 0;
+    const titleMax = hasPh ? (H === 1080 ? 62 : 92) : 120; let tSz = titleMax, tLines = [];
     if (title) { tSz = fitFont(title.split(' ').reduce((a, b) => (b.length > a.length ? b : a), ''), cw, titleMax, 700, OSW); tLines = wrap(title, cw, tSz, 700, OSW, hasPh ? 2 : 3); }
-    const sSz = hasPh ? 34 : 42, sLines = sub ? wrap(sub, cw, sSz, 500, MAN, hasPh ? 3 : 4) : [];
+    const sSz = hasPh ? (H === 1080 ? 30 : 34) : 42, sLines = sub ? wrap(sub, cw, sSz, 500, MAN, hasPh ? 3 : 4) : [];
     const blockH = (big ? bigSz * 1.0 + 14 : 0) + tLines.length * tSz * 1.04 + (tLines.length && sLines.length ? 18 : 0) + sLines.length * sSz * 1.38;
     let y = top0;
     if (hasPh) {
-      x.save(); rr(m, y, cw, phH, 44); x.clip(); x.fillStyle = P.card; x.fillRect(m, y, cw, phH);
-      const sc = Math.max(cw / img.width, phH / img.height), iw = img.width * sc, ih = img.height * sc; x.drawImage(img, m + (cw - iw) / 2, y + (phH - ih) / 2, iw, ih); x.restore();
-      x.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)'; x.lineWidth = 2; rr(m, y, cw, phH, 44); x.stroke();
+      x.save(); rr(m, y, cw, phH, 44); x.clip(); if (RD.fit !== 'completa') { x.fillStyle = P.card; x.fillRect(m, y, cw, phH); }
+      if (RD.fit === 'completa') { // el producto se ve entero: la imagen entra completa y queda centrada como una tarjeta
+        const sc = Math.min(cw / img.width, phH / img.height), iw = img.width * sc, ih = img.height * sc, ix = m + (cw - iw) / 2, iy = y + (phH - ih) / 2;
+        x.restore(); x.save(); rr(ix, iy, iw, ih, 40); x.clip(); x.fillStyle = '#fff'; x.fillRect(ix, iy, iw, ih); x.drawImage(img, ix, iy, iw, ih); x.restore(); x.save();
+        x.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)'; x.lineWidth = 2; rr(ix, iy, iw, ih, 40); x.stroke();
+      } else { const sc = Math.max(cw / img.width, phH / img.height), iw = img.width * sc, ih = img.height * sc; x.drawImage(img, m + (cw - iw) / 2, y + (phH - ih) / 2, iw, ih); }
+      x.restore();
+      if (RD.fit !== 'completa') { x.strokeStyle = dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.08)'; x.lineWidth = 2; rr(m, y, cw, phH, 44); x.stroke(); }
       y += phH + 40; y += Math.max(0, Math.min(140, ((H - bot - footH - 36) - y - blockH) / 2));
     } else y = top0 + Math.max(0, (avail - blockH) / 2);
     if (big) { x.font = `700 ${bigSz}px ${OSW}`; x.fillStyle = '#ec1f7a'; y += bigSz * 0.86; x.fillText(big, m, y); y += bigSz * 0.14 + 14; }
@@ -3639,9 +3659,24 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const foot = String(f.foot || '').trim(), fy = H - bot - footH;
     if (foot) { x.font = `800 30px ${MAN}`; const fw = Math.min(cw * 0.7, x.measureText(foot).width + 64); x.fillStyle = '#ec1f7a'; rr(m, fy, fw, footH, footH / 2); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(foot, m + fw / 2, fy + footH / 2 + 1); }
     x.textAlign = 'right'; x.textBaseline = 'middle'; x.font = `700 28px ${MAN}`; x.fillStyle = dark ? '#ff8fc2' : '#b0125f'; x.fillText(rdHost(), W - m, fy + footH / 2 + 1);
-    RD.ready = true;
+    RD.ready = true; rdMock(cv);
   }
   const rdSoon = () => { clearTimeout(RD.timer); RD.timer = setTimeout(rdDraw, 120); };
+
+  const rdHandle = () => { const c = ((cache.contacto || [])[0] || {}).data || {}, m = String(c.instagram || '').match(/instagram\.com\/([\w.]+)/i); return m ? m[1] : (/^@?[\w.]+$/.test(c.instagram || '') ? String(c.instagram).replace('@', '') : 'upsky'); };
+  const RD_IC = { heart: '<path d="M12 21s-7-4.6-9.3-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.3 12c-2.3 4.4-9.3 9-9.3 9z"/>', comment: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', send: '<path d="M22 3 9.5 14.5M22 3l-7 18-5.5-6.5L3 9z"/>', save: '<path d="M6 3h12v18l-6-4.5L6 21z"/>' };
+  const rdIc = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RD_IC[k]}</svg>`;
+  function rdMock(cv) { // cómo se vería en Instagram: la placa adentro de un posteo (feed) o de una historia
+    const host = $('#rd-mock'); if (!host) return; const src = cv.toDataURL('image/jpeg', 0.86), h = esc(rdHandle()), av = `<span class="ig-av"><img src="favicon-96.png" alt="" width="32" height="32"></span>`;
+    host.innerHTML = RD.fmt === 'historia'
+      ? `<div class="ig-phone"><div class="ig-story"><img class="ig-img" src="${src}" alt="Así se ve la placa en una historia de Instagram"><div class="ig-bar"><i></i></div><div class="ig-top">${av}<b>${h}</b><small>ahora</small></div><div class="ig-reply"><span>Enviar mensaje</span>${rdIc('heart')}${rdIc('send')}</div></div></div>`
+      : `<div class="ig-post"><div class="ig-head">${av}<b>${h}</b><span class="ig-dots" aria-hidden="true">•••</span></div><img class="ig-img ${RD.fmt}" src="${src}" alt="Así se ve la placa en un posteo de Instagram"><div class="ig-acts">${rdIc('heart')}${rdIc('comment')}${rdIc('send')}<span class="ig-sp"></span>${rdIc('save')}</div><p class="ig-likes">128 Me gusta</p><p class="ig-cap"><b>${h}</b> ${esc(rdCaption().split('\n\n')[0].replace(/\n/g, ' · ')).slice(0, 140)}</p></div>`;
+  }
+  const rdFit = (file) => new Promise(res => { // achica la foto (máx. 1600 px) y la deja como imagen local: no se sube a ningún lado
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b ? URL.createObjectURL(b) : null), file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.9); };
+    im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u;
+  });
   function rdCaption() {
     const f = RD.f, lines = [[f.title, f.big].filter(Boolean).join(' · '), f.sub, f.foot].filter(Boolean);
     return `${lines.join('\n')}\n\n${rdHost()}\n#UPSKY #EnergyDrink`;
@@ -3649,24 +3684,29 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   async function renderRedes() {
     const host = $('#redview'), need = ['promos', 'eventos', 'productos'].filter(k => !cache[k]);
     if (need.length) { host.innerHTML = '<div class="sx-card"><p class="cp-empty">Cargando…</p></div>'; await Promise.all(need.map(k => load(k))); if (current !== 'redes') return; }
-    if (RD.tpl !== 'frase' && !rdItem()) { const l = rdItems(); RD.src = l[0] ? l[0].id : ''; rdFill(); } else if (RD.tpl === 'frase' && !RD.f.title) rdFill();
+    if (RD.tpl !== 'otro' && !rdItem()) { const l = rdItems(); RD.src = l[0] ? l[0].id : ''; rdFill(); } else if (RD.tpl === 'otro' && !RD.f.title) rdFill();
     const chip = (attr, k, label, on, sub = '') => `<button type="button" ${attr}="${k}" aria-pressed="${on}"><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
-    const items = RD.tpl === 'frase' ? [] : rdItems(), photos = rdPhotos();
+    const items = RD.tpl === 'otro' ? [] : rdItems(), photos = rdPhotos();
     const fld = (k, label, ph) => `<label class="fld">${label}<span class="inp"><input data-rdf="${k}" maxlength="${RD_LIM[k]}" value="${esc(RD.f[k])}" placeholder="${esc(ph)}" autocomplete="off"></span></label>`;
     host.innerHTML = `
       ${pgHero({ kick: 'MARKETING', title: 'Piezas para redes', desc: 'Armá placas para Instagram con la marca de UP SKY: elegí qué publicar, el formato y el estilo, retocá los textos y descargala lista para subir.', icon: ICON.img, kpis: [] })}
       <div class="rd-grid">
         <section class="sx-card rd-form"><h2>1. ¿Qué querés publicar?</h2>
           <div class="rd-chips" role="group" aria-label="Tipo de pieza">${Object.entries(RD_TPL).map(([k, v]) => chip('data-rd-tpl', k, v[0], RD.tpl === k)).join('')}</div>
-          ${RD.tpl === 'frase' ? '' : items.length ? `<label class="fld">Elegí cuál<span class="inp"><select id="rd-src" aria-label="Elegí cuál">${items.map(it => `<option value="${esc(it.id)}" ${it.id === RD.src ? 'selected' : ''}>${esc(it.data.nombre || '(sin nombre)')}</option>`).join('')}</select></span></label>` : `<p class="sx-note" style="text-align:left">No hay ${RD_TPL[RD.tpl][0].toLowerCase()}s cargados todavía. Cargá uno en su sección o escribí los textos a mano.</p>`}
+          ${RD.tpl === 'otro' ? '' : items.length ? `<label class="fld">Elegí cuál<span class="inp"><select id="rd-src" aria-label="Elegí cuál">${items.map(it => `<option value="${esc(it.id)}" ${it.id === RD.src ? 'selected' : ''}>${esc(it.data.nombre || '(sin nombre)')}</option>`).join('')}</select></span></label>` : `<p class="sx-note" style="text-align:left">No hay ${RD_TPL[RD.tpl][0].toLowerCase()}s cargados todavía. Cargá uno en su sección o escribí los textos a mano.</p>`}
           <h2>2. Formato</h2><div class="rd-chips" role="group" aria-label="Formato">${Object.entries(RD_FMT).map(([k, v]) => chip('data-rd-fmt', k, v[2], RD.fmt === k, v[3])).join('')}</div>
           <h2>3. Estilo</h2><div class="rd-chips" role="group" aria-label="Estilo">${chip('data-rd-style', 'oscuro', 'Oscuro', RD.style === 'oscuro', 'Negro y rosa, como el sitio')}${chip('data-rd-style', 'claro', 'Claro', RD.style === 'claro', 'Fondo blanco, más suave')}</div>
+          <label class="rd-photo"><input type="checkbox" id="rd-logo" ${RD.logo ? 'checked' : ''}> Mostrar el logo de UP SKY en la placa <small>(en Instagram ya aparece el de la cuenta)</small></label>
           <h2>4. Textos</h2>
           <div class="rd-fields">${fld('tag', 'Etiqueta', 'Ej.: PROMO')}${fld('big', 'Destacado', 'Ej.: -20%')}${fld('title', 'Título', 'Ej.: Verano en pack')}${fld('sub', 'Texto', 'Una línea que acompañe')}${fld('foot', 'Botón de abajo', 'Ej.: Pedí por WhatsApp')}</div>
-          ${RD.tpl !== 'frase' && photos.length ? `<label class="rd-photo"><input type="checkbox" id="rd-photo" ${RD.photo ? 'checked' : ''}> Mostrar la foto</label>${photos.length > 1 && RD.photo ? `<div class="rd-chips" role="group" aria-label="Foto">${photos.map((u, i) => chip('data-rd-pi', i, 'Foto ' + (i + 1), RD.pi === i)).join('')}</div>` : ''}` : ''}
+          <h2>5. Foto</h2>
+          <div class="rd-up"><label class="secondary-d rd-upbtn">Subir una foto<input type="file" id="rd-up" accept="image/*" multiple hidden></label>${RD.ups.length ? '<button type="button" class="rd-link" data-rd="clear">Quitar las que subí</button>' : ''}<small>Desde tu compu o celular. Se usa solo para la placa: no se guarda en el sitio.</small></div>
+          ${photos.length ? `<label class="rd-photo"><input type="checkbox" id="rd-photo" ${RD.photo ? 'checked' : ''}> Mostrar la foto</label>${RD.photo ? `<div class="rd-chips" role="group" aria-label="Cómo entra la foto">${chip('data-rd-fit', 'completa', 'Foto completa', RD.fit === 'completa', 'El producto se ve entero')}${chip('data-rd-fit', 'llenar', 'Llenar el cuadro', RD.fit === 'llenar', 'Puede recortar los bordes')}</div>` : ''}${photos.length > 1 && RD.photo ? `<div class="rd-chips" role="group" aria-label="Foto">${photos.map((u, i) => chip('data-rd-pi', i, i < RD.ups.length ? 'Mi foto ' + (i + 1) : 'Foto ' + (i + 1 - RD.ups.length), RD.pi === i)).join('')}</div>` : ''}` : ''}
         </section>
         <section class="sx-card rd-prev"><h2>Vista previa</h2><p class="sub">${RD_FMT[RD.fmt][3]}</p>
-          <div class="rd-cvw ${RD.fmt}"><canvas id="rd-cv" role="img" aria-label="Vista previa de la placa"></canvas></div>
+          <div class="rd-chips" role="group" aria-label="Cómo verla">${chip('data-rd-view', 'mockup', 'En Instagram', RD.view === 'mockup')}${chip('data-rd-view', 'placa', 'Placa sola', RD.view === 'placa')}</div>
+          <div id="rd-mock" class="rd-mock ${RD.fmt}" ${RD.view === 'mockup' ? '' : 'hidden'}></div>
+          <div class="rd-cvw ${RD.fmt}" ${RD.view === 'placa' ? '' : 'hidden'}><canvas id="rd-cv" role="img" aria-label="Vista previa de la placa"></canvas></div>
           <p class="bl-msg err" id="rd-note" role="status" hidden>No se pudo usar la foto (si es un link de Google Drive, no se puede incluir). Subí la foto directamente en la sección o sacale la tilde a “Mostrar la foto”.</p>
           <div class="ps-acts"><button type="button" class="primary" data-rd="download">Descargar PNG</button><button type="button" class="secondary-d" data-rd="copy">Copiar texto para el epígrafe</button></div>
         </section>
@@ -3679,6 +3719,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (D.rdFmt) { RD.fmt = D.rdFmt; rdSave(); return renderRedes(); }
     if (D.rdStyle) { RD.style = D.rdStyle; rdSave(); return renderRedes(); }
     if (D.rdPi !== undefined) { RD.pi = +D.rdPi; return renderRedes(); }
+    if (D.rdFit) { RD.fit = D.rdFit; rdSave(); return renderRedes(); }
+    if (D.rdView) { RD.view = D.rdView; rdSave(); return renderRedes(); }
+    if (D.rd === 'clear') { RD.ups.forEach(u => URL.revokeObjectURL(u)); RD.ups = []; RD.pi = 0; return renderRedes(); }
     if (D.rd === 'copy') { try { await navigator.clipboard.writeText(rdCaption()); toast('Texto copiado'); } catch (er) { toast('No se pudo copiar; seleccionalo a mano.', true); } return; }
     if (D.rd === 'download') {
       await rdDraw(); const cv = $('#rd-cv'); if (!cv || !RD.ready) return;
@@ -3686,9 +3729,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       mlSave(blob, `placa-${RD.tpl}-${mlSlug(RD.f.title) || 'upsky'}-${RD.fmt}.png`); toast('Placa descargada');
     }
   });
-  $('#redview').addEventListener('change', e => {
+  $('#redview').addEventListener('change', async e => {
     if (e.target.id === 'rd-src') { RD.src = e.target.value; rdFill(); return renderRedes(); }
     if (e.target.id === 'rd-photo') { RD.photo = e.target.checked; return renderRedes(); }
+    if (e.target.id === 'rd-logo') { RD.logo = e.target.checked; rdSave(); return rdDraw(); }
+    if (e.target.id === 'rd-up') {
+      const files = [...e.target.files].filter(f => /^image\//.test(f.type) && f.size <= 25e6).slice(0, Math.max(0, 6 - RD.ups.length)); e.target.value = '';
+      if (!files.length) return toast('Elegí imágenes (JPG o PNG) de hasta 25 MB.', true);
+      const got = (await Promise.all(files.map(rdFit))).filter(Boolean); if (!got.length) return toast('No se pudo leer esa imagen.', true);
+      RD.ups.unshift(...got); RD.pi = 0; RD.photo = true; renderRedes();
+    }
   });
   $('#redview').addEventListener('input', e => { const k = e.target.dataset.rdf; if (!k) return; RD.f[k] = e.target.value; rdSoon(); });
 
