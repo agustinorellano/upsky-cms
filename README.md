@@ -235,3 +235,11 @@ Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro
 
 - **Fotos de la marca:** una galería con fotos ya cargadas en la web (la chica con la botella, fitness, playa, noche, estudio…) para usarlas con un toque, sin subirlas cada vez. Las de personas se usan a **pantalla completa** ("Cubrir todo", con el encuadre apuntando a la parte de arriba, donde suelen estar las caras); las de estudio van **enteras** ("Fondo"). La lista está en `RD_BRAND` (`index.html`) y los archivos en `prototype/assets/` de la web; para sumar una, se agrega el archivo en la web y una línea en esa lista.
 - **Encuadre:** "Normal", "Acercar" y "Acercar más" recortan el borde de la foto. Sirve, por ejemplo, para sacar las esquinas negras de las fotos tipo ojo de pez.
+
+## Eventos que ya pasaron
+
+La **web solo muestra los eventos que todavía no pasaron** (fecha y hora de hoy en adelante); el panel, en cambio, lista todos los eventos cargados. Un evento con fecha pasada que sigue activo muestra el aviso naranja **"Ya pasó · no se ve en la web"**; para que vuelva a mostrarse, hay que cambiarle la fecha. Los eventos ocultos o programados siguen mostrando su estado de siempre. Pruebas: `node tests/panel-eventos.test.mjs`.
+
+## Revisión de desbordes
+
+`node tests/panel-desbordes.test.mjs` recorre las pantallas del panel en compu chica, compu grande y celular y falla si algún elemento sobresale de la tarjeta que lo contiene. Las barritas de disponibilidad del "Estado del sitio" (96 por tarjeta) sobresalían; ahora se achican para entrar (`tests/panel-estado.test.mjs` lo prueba con un día entero de revisiones).
