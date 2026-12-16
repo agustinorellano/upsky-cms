@@ -681,6 +681,9 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .pl-left .seg.seg{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}.pl-left .seg.seg button{color:#e8e8ee}
 .pl-left .seg.seg button[aria-pressed=true]{background:var(--v);color:#fff}
 .pl-left .pl-meta{margin-top:auto;padding-top:1rem}.pl-left .pl-meta span{display:block}
+.pl-prev{display:grid;gap:.5rem;max-width:26rem;margin-bottom:1rem}.pl-prev-k{font:700 .78rem var(--f-u);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.pl-prev>b{font:700 1.35rem/1.2 var(--f-u);color:var(--ink)}
+.pl-prev-box{border:1px solid var(--div);border-radius:1rem;padding:.9rem 1.1rem;background:var(--bg);display:grid;gap:.25rem}.pl-prev-p{margin:0;display:flex;align-items:baseline;gap:.2rem}.pl-prev-p strong{font:800 1.6rem var(--f-u);color:#3a46e3}:root[data-theme=dark] .pl-prev-p strong{color:#a9b2ff}.pl-prev-p span{color:var(--mut);font-weight:600}.pl-prev-box small{color:var(--mut);font-size:.8rem}
+.pl-pay{margin-top:.4rem;width:100%;padding:.85rem 1rem;font-size:1rem}
 .pl-right{padding:2rem 2.2rem}.pl-right h2{margin:0 0 1.1rem;font:600 1.1rem var(--f-u)}
 .pl-right .pl-feat{border:0;padding:0;grid-template-columns:1fr 1fr;gap:.85rem 1.6rem}
 @media (max-width:860px){.pl-one{grid-template-columns:1fr}.pl-left{padding:1.5rem}.pl-right{padding:1.5rem}.pl-right .pl-feat{grid-template-columns:1fr}.pl-bigprice b{font-size:2.8rem}}
@@ -3096,7 +3099,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   ];
   const BILL_ST = { authorized: ['Activa', ''], pending: ['Pendiente', 'warn'], paused: ['Pausada', 'warn'], cancelled: ['Cancelada', 'off'] };
   const PAY_ST = { paid: ['Pagado', 'ok'], pending: ['Pendiente', 'warn'], rejected: ['Rechazado', 'bad'], cancelled: ['Cancelado', 'off'] };
-  let bill = { loaded: false, loading: false, error: null, cfg: null, cfgErr: '', sub: null, pays: [], brick: null };
+  let bill = { paying: false, loaded: false, loading: false, error: null, cfg: null, cfgErr: '', sub: null, pays: [], brick: null };
   const billMoney = (n, c) => n == null ? '—' : new Intl.NumberFormat('es-AR', { style: 'currency', currency: c || 'ARS', maximumFractionDigits: 0 }).format(n);
   const billDate = d => d ? new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
   async function callPagos(body) {
@@ -3141,7 +3144,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
             plMsg('Procesando el pago…');
             const r = await callPagos({ action: 'subscribe', card_token_id: d.token, payer_email: (d.payer && d.payer.email) || (me && me.email) });
             if (!r.ok) { plMsg(r.error, true); throw new Error(r.error); }
-            toast('¡Listo! Tu suscripción está activa.'); await loadBill();
+            toast('¡Listo! Tu suscripción está activa.'); bill.paying = false; await loadBill();
           },
           onError: () => plMsg('Revisá los datos de la tarjeta e intentá de nuevo.', true),
         },
@@ -3166,8 +3169,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     else if (live) right = `<h2>Qué incluye</h2>${feats}`;
     else right = `<h2>${sub ? 'Volver a suscribirte' : 'Pagá tu suscripción'}</h2>
           ${sub ? '<p class="bl-note">Tu suscripción anterior se canceló. Podés suscribirte de nuevo cuando quieras.</p>' : ''}
-          ${bill.cfg ? `<p class="bl-note">Pagás con tu tarjeta sin salir del panel. Se cobra ${billMoney(pf.amount, pf.currency)} por mes y podés cancelar cuando quieras. Los datos de la tarjeta los procesa Mercado Pago: nosotros no los vemos.</p>
-            <div id="pl-brick"></div><p class="bl-load" id="pl-brick-load">Cargando el formulario de pago…</p>`
+          ${bill.cfg ? `<div class="pl-prev"><span class="pl-prev-k">Conectado</span><b>${esc(pf.reason || 'Plan de suscripción')}</b>
+              <div class="pl-prev-box"><p class="pl-prev-p"><strong>${billMoney(pf.amount, pf.currency)}</strong><span>${Number(pf.frequency) === 1 || !pf.frequency ? '/mes' : `/cada ${pf.frequency} meses`}</span></p><small>Se cobra automáticamente todos los meses. Cancelá cuando quieras, sin costo.</small></div>
+              ${bill.paying ? '' : '<button type="button" class="primary pl-pay" data-bill="pay">Pagar</button>'}</div>
+            <div id="pl-pay-box" ${bill.paying ? '' : 'hidden'}><p class="bl-note">Pagás con tu tarjeta sin salir del panel. Los datos de la tarjeta los procesa Mercado Pago: nosotros no los vemos.</p>
+            <div id="pl-brick"></div><p class="bl-load" id="pl-brick-load">Cargando el formulario de pago…</p></div>`
             : `<p class="bl-msg err">${esc(bill.cfgErr || 'El cobro todavía no está conectado.')}</p>`}
           <p class="bl-msg" id="pl-msg" hidden role="status"></p>`;
     const pays = bill.pays.length ? `<table class="bl-tbl"><thead><tr><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody>${bill.pays.map(x => { const t = PAY_ST[x.status] || [x.status, 'warn']; return `<tr><td>${billDate(x.paid_at || x.created_at)}</td><td>${billMoney(x.amount, x.currency)}</td><td><span class="bl-st ${t[1]}">${t[0]}</span>${x.status === 'rejected' && x.detail ? ` <small>${esc(x.detail)}</small>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '<div class="pl-empty">Todavía no hay pagos registrados.</div>';
@@ -3179,15 +3185,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       ${!live && !bill.loading ? `<section class="pl-inc"><h2>Qué incluye</h2>${feats}</section>` : ''}
       <p class="pl-note">Si más adelante sumamos funciones nuevas (por ejemplo, pedidos dentro del panel), se avisa antes de cualquier cambio de precio.</p>
       <div class="pl-hist"><h2>Historial de pagos</h2>${pays}</div>`;
-    if (!bill.loading && !live && bill.cfg) mountBrick();
+    if (!bill.loading && !live && bill.cfg && bill.paying) mountBrick();
   }
   $('#plan').addEventListener('click', async e => {
     const b = e.target.closest('[data-bill]'); if (!b) return;
+    if (b.dataset.bill === 'pay') { bill.paying = true; renderPlan(); return $('#pl-pay-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     if (b.dataset.bill === 'sync') { b.disabled = true; await callPagos({ action: 'sync' }); bill.loaded = false; return renderPlan(); }
     if (b.dataset.bill === 'cancel') {
       if (!(await askConfirm({ title: '¿Cancelar la suscripción?', text: 'Se deja de cobrar y no se puede reactivar: para volver tendrías que suscribirte de nuevo.', ok: 'Cancelar suscripción' }))) return;
       const r = await callPagos({ action: 'cancel' }); if (!r.ok) return toast(r.error, true);
-      toast('Suscripción cancelada'); bill.loaded = false; renderPlan();
+      toast('Suscripción cancelada'); bill.paying = false; bill.loaded = false; renderPlan();
     }
   });
 

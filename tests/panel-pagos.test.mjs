@@ -72,7 +72,9 @@ await um(p)();
 let t = await txt(p);
 ok('muestra el monto del plan en pesos ($150.000 por mes)', /\$\s?150\.000/.test(t) && /por mes/.test(t), t.slice(0, 200).replace(/\n/g, ' '));
 ok('ya no dice que es una demostración ni que no se cobra', !/demostración|No se cobró|Simulación/i.test(t));
-ok('monta el formulario de Mercado Pago dentro de la página (no redirige)', await p.locator('#pl-brick #fake-brick').isVisible() && p.url().startsWith('https://upsky-cms.test'));
+ok('antes de pagar se ve la previsualización del plan (nombre, precio y condiciones) con el botón "Pagar", sin el formulario todavía', /Primeros pasos/.test(await txt(p, '.pl-prev')) && /Cancelá cuando quieras/.test(await txt(p, '.pl-prev')) && await p.locator('[data-bill=pay]').isVisible() && (await p.locator('#pl-brick #fake-brick').count()) === 0 && (await p.evaluate(() => !!window.__brick)) === false);
+await p.locator('[data-bill=pay]').click(); await p.waitForTimeout(500);
+ok('al apretar "Pagar" aparece el formulario de Mercado Pago en la misma página (no redirige) y el botón se va', await p.locator('#pl-brick #fake-brick').isVisible() && p.url().startsWith('https://upsky-cms.test') && (await p.locator('[data-bill=pay]').count()) === 0);
 const br = await p.evaluate(() => ({ type: window.__brick.type, id: window.__brick.id, amount: window.__brick.cfg.initialization.amount, email: window.__brick.cfg.initialization.payer.email, key: window.__mpKey, inst: window.__brick.cfg.customization.paymentMethods.maxInstallments }));
 ok('el formulario es el de tarjeta, con el monto del plan, el mail precargado, la clave pública y sin cuotas', br.type === 'cardPayment' && br.amount === 150000 && br.email === 'x@up.com' && br.key === 'APP_USR-pub' && br.inst === 1, JSON.stringify(br));
 ok('explica que los datos de la tarjeta los procesa Mercado Pago', /Mercado Pago/.test(await txt(p, '.pl-right')) && /no los vemos/.test(await txt(p, '.pl-right')));
@@ -88,7 +90,7 @@ await p.close();
 
 // ── Pago rechazado: muestra el motivo y deja reintentar ──
 ({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg(), { subErr: 'Mercado Pago no pudo crear la suscripción: Card token service not found.' }));
-await um(p)();
+await um(p)(); await p.locator('[data-bill=pay]').click(); await p.waitForTimeout(500);
 await p.evaluate(() => window.__brick.cfg.callbacks.onSubmit({ token: 'tok', payer: { email: 'a@b.com' } }).catch(() => {})); await p.waitForTimeout(500);
 ok('si el pago falla muestra el motivo y mantiene el formulario', /Card token service not found/.test(await txt(p, '#pl-msg')) && await p.locator('#pl-brick #fake-brick').isVisible());
 await p.close();
@@ -112,7 +114,9 @@ await p.keyboard.press('Escape'); await p.waitForTimeout(200);
 ok('si lo pensás mejor no se cancela nada', (await p.evaluate(() => window.__calls.filter(c => c.action === 'cancel').length)) === 0);
 await p.click('[data-bill=cancel]'); await p.waitForTimeout(250); await p.locator('dialog[open] button:has-text("Cancelar suscripción")').click(); await p.waitForTimeout(800);
 t = await txt(p);
-ok('confirmado: se cancela y ofrece volver a suscribirse con el formulario', (await p.evaluate(() => window.__calls.filter(c => c.action === 'cancel').length)) === 1 && /Volver a suscribirte/.test(t) && /anterior se canceló/.test(t) && await p.locator('#pl-brick #fake-brick').isVisible(), t.slice(0, 300).replace(/\n/g, ' '));
+ok('confirmado: se cancela y ofrece volver a suscribirse con el formulario', (await p.evaluate(() => window.__calls.filter(c => c.action === 'cancel').length)) === 1 && /Volver a suscribirte/.test(t) && /anterior se canceló/.test(t) && await p.locator('[data-bill=pay]').isVisible() && (await p.locator('#pl-brick #fake-brick').count()) === 0, t.slice(0, 300).replace(/\n/g, ' '));
+await p.locator('[data-bill=pay]').click(); await p.waitForTimeout(500);
+ok('al volver a suscribirse, "Pagar" muestra de nuevo el formulario', await p.locator('#pl-brick #fake-brick').isVisible());
 ok('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
 await p.close();
 
@@ -131,6 +135,7 @@ await p.close();
 // ── Celular ──
 ({ p, errs } = await open({ width: 390, height: 844 }, mkCfg()));
 await um(p)().catch(async () => { await p.locator('#bnav [data-more]').click(); await p.locator('#more-sheet [data-um=plan]').click(); await p.waitForTimeout(600); });
+await p.locator('[data-bill=pay]').click(); await p.waitForTimeout(500);
 ok('celular: sin scroll horizontal y el formulario cabe en la pantalla', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && await p.locator('#pl-brick #fake-brick').isVisible());
 await p.close();
 
