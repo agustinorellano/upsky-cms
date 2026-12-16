@@ -398,6 +398,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .status.st-programado{background:rgba(80,120,255,.14);color:#4468d8}
 :root[data-theme=dark] .status.st-programado{color:#8aa5ff}
 .status.st-oculto,.status.st-vencido{background:var(--div);color:var(--mut)}
+.chip.past{background:rgba(217,119,6,.14);color:#92510a;border-color:rgba(217,119,6,.35)}
+:root[data-theme=dark] .chip.past{color:#fbbf6a}
 .chip.sch{background:rgba(80,120,255,.12);color:#4468d8;border-color:rgba(80,120,255,.3)}
 :root[data-theme=dark] .chip.sch{color:#8aa5ff}
 .more summary .chip{margin-left:.5rem;font-size:.7rem}
@@ -761,11 +763,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .es-banner .es-r{margin-left:auto}
 .es-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16.25rem,1fr));gap:.9rem}
 .es-card{background:var(--w);border:1px solid var(--div);border-radius:1.125rem;padding:1.1rem 1.2rem;display:grid;gap:.35rem;box-shadow:var(--sh)}
-.es-card b{font-size:1rem}.es-card small{color:var(--mut)}
+.es-card{min-width:0}.es-card b{font-size:1rem}.es-card small{color:var(--mut)}
 .es-st{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:.85rem;color:#15803d}
 :root[data-theme=dark] .es-st{color:#6ee7a0}:root[data-theme=dark] .es-st.bad{color:#fca5a5}
 .es-st i{width:0.5625rem;height:0.5625rem;border-radius:50%;background:#2fbf71}.es-st.bad{color:#b91c1c}.es-st.bad i{background:#dc2626}
-.es-bars{display:flex;gap:2px;height:1.375rem;align-items:flex-end;margin-top:.4rem}.es-bars i{flex:1;border-radius:2px;background:#2fbf71;min-width:2px;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.none{background:var(--div)}
+.es-bars{display:flex;gap:1px;height:1.375rem;align-items:flex-end;margin-top:.4rem;overflow:hidden;max-width:100%}.es-bars i{flex:1 1 0;border-radius:1px;background:#2fbf71;min-width:0;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.none{background:var(--div)}
 .es-errs{background:var(--w);border:1px solid var(--div);border-radius:1.25rem;padding:1.2rem 1.4rem;box-shadow:var(--sh)}
 .es-errs h2{margin:0 0 .3rem;font:600 1.1rem var(--f-u)}
 .es-err{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;padding:.8rem 0;border-top:1px solid var(--div)}.es-err:first-of-type{border-top:0}
@@ -1689,6 +1691,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (st === 'programado') out.push(`<span class="chip sch">Se publica el ${esc(fmtDT(d.publicar_desde))}</span>`);
     if (st === 'visible' && d.ocultar_desde && !isNaN(Date.parse(d.ocultar_desde))) out.push(`<span class="chip sch">Se oculta el ${esc(fmtDT(d.ocultar_desde))}</span>`);
     if (st === 'vencido') out.push(`<span class="chip">Terminó el ${esc(fmtDT(d.ocultar_desde))}</span>`);
+    // La web solo muestra los eventos que todavía no pasaron: si la fecha ya pasó, el evento sigue acá pero no se ve en la web
+    if (it.section === 'eventos' && st === 'visible' && /^\d{4}-\d{2}-\d{2}/.test(d.fecha || '') && new Date(`${String(d.fecha).slice(0, 10)}T${/^\d{1,2}:\d{2}/.test(d.hora || '') ? String(d.hora).padStart(5, '0').slice(0, 5) : '10:00'}:00`) < new Date()) out.push('<span class="chip past" title="La web solo muestra los eventos que todavía no pasaron. Cambiá la fecha para volver a mostrarlo.">Ya pasó · no se ve en la web</span>');
     return out.join('');
   };
 

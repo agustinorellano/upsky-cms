@@ -243,3 +243,11 @@ Las fotos de Google Drive no se pueden incluir (Drive no deja leerlas desde otro
 En Mi plan, sin suscripción activa, primero se ve la previsualización del plan (nombre y precio de Mercado Pago, p. ej. "Primeros pasos | CMS · $150.000/mes", con "Se cobra todos los meses. Cancelá cuando quieras, sin costo") y un botón **Pagar**. Al apretarlo aparece, en la misma página, el formulario de tarjeta de Mercado Pago (Card Payment Brick); no se redirige ni se abre otra pestaña. Mercado Pago **no permite** mostrar su página de pago (`/subscriptions/checkout?...`) dentro de otro sitio (`frame-ancestors` solo admite sus propios dominios), por eso se usa el formulario en vez de un marco.
 
 Para que cobre hace falta cargar en Supabase (Edge Functions → Secrets): `MP_ACCESS_TOKEN`, `MP_PUBLIC_KEY` y `MP_PLAN_ID` (el código del plan: el que figura en el link como `preapproval_plan_id`). Sin esas claves, la pantalla avisa que "el cobro todavía no está conectado".
+
+## Eventos que ya pasaron
+
+La **web solo muestra los eventos que todavía no pasaron** (fecha y hora de hoy en adelante); el panel, en cambio, lista todos los eventos cargados. Un evento con fecha pasada que sigue activo muestra el aviso naranja **"Ya pasó · no se ve en la web"**; para que vuelva a mostrarse, hay que cambiarle la fecha. Los eventos ocultos o programados siguen mostrando su estado de siempre. Pruebas: `node tests/panel-eventos.test.mjs`.
+
+## Revisión de desbordes
+
+`node tests/panel-desbordes.test.mjs` recorre las pantallas del panel en compu chica, compu grande y celular y falla si algún elemento sobresale de la tarjeta que lo contiene. Las barritas de disponibilidad del "Estado del sitio" (96 por tarjeta) sobresalían; ahora se achican para entrar (`tests/panel-estado.test.mjs` lo prueba con un día entero de revisiones).

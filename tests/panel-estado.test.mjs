@@ -58,6 +58,19 @@ await p.evaluate(() => { setTimeout(() => { throw new Error('Failed to fetch'); 
 ok('el ruido de conexión no se informa', !(await p.evaluate(() => window.__calls)).some(c => c[0] === 'rpc' && /Failed to fetch/.test(c[2])));
 await p.close();
 
+// 1b) Las barritas de disponibilidad (con un día entero de revisiones) tienen que entrar en su tarjeta, en cualquier tamaño de pantalla
+for (const vp of [{ width: 1170, height: 584 }, { width: 1360, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
+  const many = ['sitio', 'panel', 'base', 'contenido', 'archivos'].flatMap((t, i) => Array.from({ length: 96 }, (_, j) => ({ id: i * 96 + j + 1, target: t, ok: j % 37 !== 5, ms: 100, checked_at: ago(j * 15), detail: null })));
+  const c2 = { email: 'x@up.com', tables: { team_members: [member('admin', true)], items, health_checks: many, app_errors: [] } };
+  const pg = (await open(browser, c2, vp)).p;
+  if (vp.width < 700) { await pg.locator('#bnav [data-more]').click(); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelector('#more-sheet [data-um=estado]').click()); }
+  else { await pg.click('#um-btn'); await pg.click('[data-um=estado]'); }
+  await pg.waitForTimeout(600);
+  const r = await pg.evaluate(() => [...document.querySelectorAll('.es-card')].map(c => { const b = c.querySelector('.es-bars'), cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return { n: b.children.length, over: Math.round(br.right - cr.right), scroll: b.scrollWidth - b.clientWidth, w: Math.round(br.width) }; }));
+  ok(`barras de disponibilidad dentro de su tarjeta (${vp.width}×${vp.height})`, r.length === 5 && r.every(x => x.n > 50 && x.over <= 0 && x.scroll <= 1), JSON.stringify(r));
+  await pg.close();
+}
+
 // 2) Cliente (administrador sin soporte), algo caído
 cfg = { email: 'x@up.com', tables: { team_members: [member('admin', false)], items, health_checks: checks({ sitio: false }), app_errors: [{ id: 1, message: 'secreto interno', count: 1, last_seen: ago(1), resolved: false }] } };
 ({ p, errs } = await open(browser, cfg));
