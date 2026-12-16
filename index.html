@@ -684,11 +684,22 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .pl-left .seg.seg button[aria-pressed=true]{background:var(--v);color:#fff}
 .pl-left .pl-meta{margin-top:auto;padding-top:1rem}.pl-left .pl-meta span{display:block}
 .pl-prev{display:grid;gap:.5rem;max-width:26rem;margin-bottom:1rem}.pl-prev-k{font:700 .78rem var(--f-u);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.pl-prev>b{font:700 1.35rem/1.2 var(--f-u);color:var(--ink)}
-.pl-usd{display:grid;gap:.6rem;max-width:26rem;margin-bottom:1.4rem;padding-bottom:1.2rem;border-bottom:1px solid var(--div)}.pl-usd>b{font:700 1.35rem/1.2 var(--f-u);color:var(--ink)}.pl-usd .pl-prev-p strong{font-size:1.6rem}
-.pl-usd ul{margin:0;padding:0;list-style:none;display:grid;gap:.5rem}.pl-usd li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:1px solid var(--div);border-radius:.8rem;padding:.55rem .8rem;background:var(--bg)}.pl-usd .u-k{font:700 .72rem var(--f-u);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.pl-usd .u-v{font:600 .95rem var(--f-u);color:var(--ink);word-break:break-all}.pl-usd li>span{display:grid;gap:.1rem;min-width:0}
+.pt{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.3rem;border-radius:1.1rem;background:var(--bg);border:1px solid var(--div);margin-bottom:1.1rem}
+.pt button{display:flex;align-items:center;gap:.65rem;text-align:left;border:1.5px solid transparent;background:transparent;color:var(--ink);border-radius:.85rem;padding:.65rem .8rem;cursor:pointer;font-family:var(--f-u);min-width:0}
+.pt button:hover{background:rgba(127,127,150,.09)}.pt button[aria-selected=true]{background:var(--w);border-color:#ec1f7a;box-shadow:0 .25rem 1rem rgba(236,31,122,.16)}
+.pt .pt-s{flex:none;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:rgba(58,70,227,.12);color:#3a46e3;font:800 .8rem var(--f-u)}:root[data-theme=dark] .pt .pt-s{color:#a9b2ff}.pt button[aria-selected=true] .pt-s{background:#ec1f7a;color:#fff}
+.pt .pt-s{overflow:hidden}.pt .pt-s i{font-style:normal}.pt .pt-s svg{display:none;width:100%;height:100%}.pt button[aria-selected=true] .pt-s svg{display:block}.pt button[aria-selected=true] .pt-s i{display:none}.pt button[aria-selected=true] .pt-s{background:transparent;box-shadow:0 0 0 2px #ec1f7a}
+.pt .pt-t{display:grid;min-width:0}.pt b{font:700 1rem var(--f-u)}.pt small{color:var(--mut);font-size:.78rem;line-height:1.25}
+.pp[hidden]{display:none}.pp{display:grid;gap:1rem}
+.pp-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.pp-head b{font:700 1.35rem/1.2 var(--f-u);color:var(--ink)}.pp-head strong{font:800 1.7rem var(--f-u);color:#3a46e3}:root[data-theme=dark] .pp-head strong{color:#a9b2ff}.pp-head strong span{font:600 .9rem var(--f-u);color:var(--mut)}
+.pp-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem;counter-reset:st}.pp-steps li{counter-increment:st;display:flex;gap:.65rem;align-items:flex-start;font-size:.9rem;line-height:1.4;color:var(--ink)}.pp-steps li:before{content:counter(st);flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#ec1f7a;color:#fff;font:700 .78rem var(--f-u)}
+.pp-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:start}.pp-grid ul{margin:0;padding:0;list-style:none;display:grid;gap:.5rem}
+.pp-grid li{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:1px solid var(--div);border-radius:.85rem;padding:.55rem .8rem;background:var(--bg)}.pp-grid li>span{display:grid;gap:.1rem;min-width:0}
+.pp-grid .u-k{font:700 .7rem var(--f-u);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.pp-grid .u-v{font:600 .95rem var(--f-u);color:var(--ink);word-break:break-all}
+@media (max-width:860px){.pp-grid{grid-template-columns:1fr}.pp-grid .pl-qr{justify-self:center}}
 .pl-copy{flex:none;border:1px solid var(--div);background:transparent;color:var(--ink);border-radius:6.1875rem;padding:.35rem .8rem;font:600 .8rem var(--f-u);cursor:pointer}.pl-copy:hover{border-color:#3a46e3}
+.pp .pl-pay,.pl-wa{display:block;text-align:center;text-decoration:none;margin-top:0}.pl-right .pl-wa{margin-top:1.3rem}.pp .pl-prev{max-width:none}
 .pl-qr{margin:0;display:grid;justify-items:center;gap:.4rem;padding:.8rem;border:1px solid var(--div);border-radius:1rem;background:#fff}.pl-qr img{width:10.5rem;height:10.5rem;image-rendering:pixelated}.pl-qr figcaption{color:#4a4f63;font-size:.8rem}
-.pl-or{margin:0 0 .6rem;color:var(--mut);font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .pl-prev-box{border:1px solid var(--div);border-radius:1rem;padding:.9rem 1.1rem;background:var(--bg);display:grid;gap:.25rem}.pl-prev-p{margin:0;display:flex;align-items:baseline;gap:.2rem}.pl-prev-p strong{font:800 1.6rem var(--f-u);color:#3a46e3}:root[data-theme=dark] .pl-prev-p strong{color:#a9b2ff}.pl-prev-p span{color:var(--mut);font-weight:600}.pl-prev-box small{color:var(--mut);font-size:.8rem}
 .pl-pay{margin-top:.4rem;width:100%;padding:.85rem 1rem;font-size:1rem}
 .pl-right{padding:2rem 2.2rem}.pl-right h2{margin:0 0 1.1rem;font:600 1.1rem var(--f-u)}
@@ -3174,28 +3185,31 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           ${live ? `<div class="pl-meta"><span>Próximo cobro</span><b>${sub.status === 'authorized' ? billDate(sub.next_payment_date) : '—'}</b></div>
             <div class="bl-btns"><button type="button" class="pl-ghost" data-bill="sync">Actualizar</button><a class="pl-ghost" href="https://www.mercadopago.com.ar/subscriptions" target="_blank" rel="noopener">Ver en Mercado Pago ↗</a><button type="button" class="pl-ghost danger" data-bill="cancel">Cancelar suscripción</button></div>` : ''}`;
 
-    const U = CFG.transfer || {}, usdOn = !!(U.alias || U.cbu), usdAmt = Number(U.usd) || 0;
+    const U = CFG.transfer || {}, usdOn = !!(U.alias || U.cbu) && !live, usdAmt = Number(U.usd) || 0, tab = usdOn ? (bill.cur || 'usd') : 'mp';
     const usdRow = (k, v, key) => v ? `<li><span><small class="u-k">${k}</small><b class="u-v">${esc(v)}</b></span>${key ? `<button type="button" class="pl-copy" data-usd-copy="${esc(v)}" aria-label="Copiar ${esc(k)}">Copiar</button>` : ''}</li>` : '';
-    const usdWa = U.whatsapp ? 'https://wa.me/' + String(U.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola! Te envío el comprobante de la transferencia de USD ${usdAmt} del plan del panel UP SKY.`) : '';
-    const usdBox = usdOn && !live ? `<div class="pl-usd"><span class="pl-prev-k">Opción 1 · Transferencia en dólares</span><b>Pagá USD ${usdAmt} por transferencia</b>
-              <div class="pl-prev-box"><p class="pl-prev-p"><strong>USD ${usdAmt}</strong><span>/mes</span></p><small>Transferí desde una cuenta en dólares de tu banco o billetera (la cuenta de destino es una caja de ahorro en dólares). Después mandanos el comprobante y activamos tu mes.</small></div>
-              <ul>${usdRow('Alias', U.alias, 1)}${usdRow('CBU / CVU', U.cbu, 1)}${usdRow('Titular', U.titular)}${usdRow('CUIT', U.cuit, 1)}${usdRow('Nº de cuenta', U.cuenta, 1)}${usdRow('Banco', U.banco)}</ul>
-              ${U.qr ? `<figure class="pl-qr"><img src="${esc(U.qr)}" alt="Código QR para transferir USD a la cuenta de Brubank" width="168" height="168"><figcaption>Escaneá el QR con la app de tu banco</figcaption></figure>` : ''}
-              ${usdWa ? `<a class="primary pl-pay" href="${usdWa}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>` : ''}</div>${bill.cfg ? '<p class="pl-or">Opción 2 · En pesos, con tarjeta (Mercado Pago)</p>' : ''}` : '';
+    const usdWa = U.whatsapp && !live ? 'https://wa.me/' + String(U.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola! Te envío el comprobante del pago del plan del panel UP SKY${usdAmt ? ' (USD ' + usdAmt + ')' : ''}.`) : '';
+    const usdPanel = !usdOn ? '' : `<div class="pp-head"><b>Transferencia en dólares</b><strong>USD ${usdAmt}<span> /mes</span></strong></div>
+              <ol class="pp-steps"><li>Copiá los datos o escaneá el QR con la app de tu banco.</li><li>Transferí USD ${usdAmt} desde una cuenta en dólares (la cuenta de destino es una caja de ahorro en dólares).</li><li>Mandanos el comprobante por WhatsApp y activamos tu mes.</li></ol>
+              <div class="pp-grid"><ul>${usdRow('Alias', U.alias, 1)}${usdRow('CBU / CVU', U.cbu, 1)}${usdRow('Titular', U.titular)}${usdRow('CUIT', U.cuit, 1)}${usdRow('Nº de cuenta', U.cuenta, 1)}${usdRow('Banco', U.banco)}</ul>
+              ${U.qr ? `<figure class="pl-qr"><img src="${esc(U.qr)}" alt="Código QR para transferir USD a la cuenta de Brubank" width="168" height="168"><figcaption>Escaneá con la app de tu banco</figcaption></figure>` : ''}</div>`;
     const mpLink = bill.cfg && pf && pf.id ? `<p class="bl-note" style="margin:.8rem 0 0"><a href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=${encodeURIComponent(pf.id)}" target="_blank" rel="noopener">Abrir el plan en Mercado Pago ↗</a></p>` : '';
+    const mpPanel = (bill.cfg ? `<div class="pl-prev"><span class="pl-prev-k">Suscripción con tarjeta</span><b>${esc(pf.reason || 'Plan de suscripción')}</b>
+              <div class="pl-prev-box"><p class="pl-prev-p"><strong>${billMoney(pf.amount, pf.currency)}</strong><span>${Number(pf.frequency) === 1 || !pf.frequency ? '/mes' : `/cada ${pf.frequency} meses`}</span></p><small>Se cobra automáticamente todos los meses. Cancelá cuando quieras, sin costo.</small></div>
+              ${bill.paying ? '' : '<button type="button" class="primary pl-pay" data-bill="pay">Pagar</button>'}${mpLink}</div>
+            <div id="pl-pay-box" ${bill.paying ? '' : 'hidden'}><p class="bl-note">Pagás con tu tarjeta sin salir del panel. Los datos de la tarjeta los procesa Mercado Pago: nosotros no los vemos.</p>
+            <div id="pl-brick"></div><p class="bl-load" id="pl-brick-load">Cargando el formulario de pago…</p></div>`
+            : usdOn ? (CFG.mpLink ? `<div class="pl-prev"><span class="pl-prev-k">Suscripción con tarjeta</span><b>Primeros pasos | CMS</b><p class="bl-note" style="margin:0">Pagás con tarjeta desde Mercado Pago, en pesos. Se abre en una pestaña nueva.</p><a class="primary pl-pay" href="${esc(CFG.mpLink)}" target="_blank" rel="noopener">Pagar con Mercado Pago ↗</a></div>` : '') : `<p class="bl-msg err">${esc(bill.cfgErr || 'El cobro todavía no está conectado.')}</p>`)
+          + '<p class="bl-msg" id="pl-msg" hidden role="status"></p>';
+    const curTabs = usdOn ? `<div class="pt" role="tablist" aria-label="Moneda de pago"><button type="button" role="tab" id="pt-usd" data-cur="usd" aria-controls="pp-usd" aria-selected="${tab === 'usd'}"><span class="pt-s" aria-hidden="true"><i>US$</i><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="24" height="24" fill="#fff"/><rect y="0.000" width="24" height="1.846" fill="#c8102e"/><rect y="3.692" width="24" height="1.846" fill="#c8102e"/><rect y="7.384" width="24" height="1.846" fill="#c8102e"/><rect y="11.076" width="24" height="1.846" fill="#c8102e"/><rect y="14.768" width="24" height="1.846" fill="#c8102e"/><rect y="18.460" width="24" height="1.846" fill="#c8102e"/><rect y="22.152" width="24" height="1.846" fill="#c8102e"/><rect width="11.5" height="12.92" fill="#1f3b8c"/><circle cx="2.2" cy="2.3" r=".7" fill="#fff"/><circle cx="2.2" cy="6.46" r=".7" fill="#fff"/><circle cx="2.2" cy="10.6" r=".7" fill="#fff"/><circle cx="5.75" cy="2.3" r=".7" fill="#fff"/><circle cx="5.75" cy="6.46" r=".7" fill="#fff"/><circle cx="5.75" cy="10.6" r=".7" fill="#fff"/><circle cx="9.3" cy="2.3" r=".7" fill="#fff"/><circle cx="9.3" cy="6.46" r=".7" fill="#fff"/><circle cx="9.3" cy="10.6" r=".7" fill="#fff"/></svg></span><span class="pt-t"><b>Dólares</b><small>Transferencia</small></span></button><button type="button" role="tab" id="pt-mp" data-cur="mp" aria-controls="pp-mp" aria-selected="${tab === 'mp'}"><span class="pt-s" aria-hidden="true"><i>$</i><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="24" height="24" fill="#74acdf"/><rect y="8" width="24" height="8" fill="#fff"/><circle cx="12" cy="12" r="2.4" fill="#f6b40e"/></svg></span><span class="pt-t"><b>Pesos</b><small>Suscripción con tarjeta</small></span></button></div>` : '';
+    const ppAttr = k => usdOn ? `class="pp" id="pp-${k}" role="tabpanel" aria-labelledby="pt-${k}" ${tab === k ? '' : 'hidden'}` : 'class="pp"';
     let right;
     if (bill.loading) right = '<p class="pl-lead" style="color:var(--mut)">Cargando…</p>';
     else if (live) right = `<h2>Qué incluye</h2>${feats}`;
     else right = `<h2>${sub ? 'Volver a suscribirte' : 'Pagá tu suscripción'}</h2>
           ${sub ? '<p class="bl-note">Tu suscripción anterior se canceló. Podés suscribirte de nuevo cuando quieras.</p>' : ''}
-          ${usdBox}
-          ${bill.cfg ? `<div class="pl-prev"><span class="pl-prev-k">Conectado</span><b>${esc(pf.reason || 'Plan de suscripción')}</b>
-              <div class="pl-prev-box"><p class="pl-prev-p"><strong>${billMoney(pf.amount, pf.currency)}</strong><span>${Number(pf.frequency) === 1 || !pf.frequency ? '/mes' : `/cada ${pf.frequency} meses`}</span></p><small>Se cobra automáticamente todos los meses. Cancelá cuando quieras, sin costo.</small></div>
-              ${bill.paying ? '' : '<button type="button" class="primary pl-pay" data-bill="pay">Pagar</button>'}${mpLink}</div>
-            <div id="pl-pay-box" ${bill.paying ? '' : 'hidden'}><p class="bl-note">Pagás con tu tarjeta sin salir del panel. Los datos de la tarjeta los procesa Mercado Pago: nosotros no los vemos.</p>
-            <div id="pl-brick"></div><p class="bl-load" id="pl-brick-load">Cargando el formulario de pago…</p></div>`
-            : usdOn ? '' : `<p class="bl-msg err">${esc(bill.cfgErr || 'El cobro todavía no está conectado.')}</p>`}
-          <p class="bl-msg" id="pl-msg" hidden role="status"></p>`;
+          ${curTabs}
+          ${usdOn ? `<div ${ppAttr('usd')}>${usdPanel}</div>` : ''}<div ${ppAttr('mp')}>${mpPanel}</div>
+          ${usdWa ? `<a class="primary pl-pay pl-wa" href="${usdWa}" target="_blank" rel="noopener">Enviar comprobante</a>` : ''}`;
     const pays = bill.pays.length ? `<table class="bl-tbl"><thead><tr><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody>${bill.pays.map(x => { const t = PAY_ST[x.status] || [x.status, 'warn']; return `<tr><td>${billDate(x.paid_at || x.created_at)}</td><td>${billMoney(x.amount, x.currency)}</td><td><span class="bl-st ${t[1]}">${t[0]}</span>${x.status === 'rejected' && x.detail ? ` <small>${esc(x.detail)}</small>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '<div class="pl-empty">Todavía no hay pagos registrados.</div>';
     $('#plan').innerHTML = `
       ${pgHero({ kick: 'SUSCRIPCIÓN', title: 'Mi plan', desc: 'Pagá tu suscripción, mirá tu próximo cobro y administrala desde acá.', icon: ICON.card })}
@@ -3208,7 +3222,8 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     if (!bill.loading && !live && bill.cfg && bill.paying) mountBrick();
   }
   $('#plan').addEventListener('click', async e => {
-    const b = e.target.closest('[data-bill],[data-usd-copy]'); if (!b) return;
+    const b = e.target.closest('[data-bill],[data-usd-copy],[data-cur]'); if (!b) return;
+    if (b.dataset.cur) { bill.cur = b.dataset.cur; $('#plan').querySelectorAll('[data-cur]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.cur === bill.cur))); $('#plan').querySelectorAll('.pp[role=tabpanel]').forEach(x => { x.hidden = x.id !== 'pp-' + bill.cur; }); return; }
     if (b.dataset.usdCopy !== undefined) { try { await navigator.clipboard.writeText(b.dataset.usdCopy); toast('Copiado'); } catch (e) { toast('No se pudo copiar. Seleccionalo y copialo a mano.', true); } return; }
     if (b.dataset.bill === 'pay') { bill.paying = true; renderPlan(); return $('#pl-pay-box')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     if (b.dataset.bill === 'sync') { b.disabled = true; await callPagos({ action: 'sync' }); bill.loaded = false; return renderPlan(); }
