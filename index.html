@@ -782,7 +782,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 :root[data-theme=dark] .es-st{color:#6ee7a0}:root[data-theme=dark] .es-st.bad{color:#fca5a5}
 .es-st i{width:.5rem;height:.5rem;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 .2rem rgba(47,191,113,.25)}.es-st.bad{color:#b91c1c;background:rgba(220,38,38,.12)}.es-st.bad i{background:#dc2626;box-shadow:0 0 0 .2rem rgba(220,38,38,.22)}
 .es-stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.es-stats>div{display:grid;gap:.1rem;padding:.6rem .75rem;border-radius:.9rem;background:var(--bg)}.es-stats strong{font:800 1.45rem/1.1 var(--f-u);color:var(--ink);letter-spacing:-.01em}.es-stats strong span{font:600 .8rem var(--f-u);color:var(--mut);margin-left:.1rem}.es-stats small{color:var(--mut);font-size:.74rem}
-.es-bars{display:flex;gap:2px;height:1.9rem;align-items:flex-end;overflow:hidden;max-width:100%}.es-bars i{flex:1 1 0;border-radius:3px;background:#2fbf71;min-width:0;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.none{background:var(--div)}
+.es-bars{display:flex;gap:3px;height:1.9rem;align-items:flex-end;overflow:hidden;max-width:100%}.es-bars i{flex:1 1 0;border-radius:4px;background:#2fbf71;min-width:0;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.warn{background:#f59e0b}.es-bars i.none{background:var(--div)}
 .es-axis{display:flex;justify-content:space-between;gap:.5rem;color:var(--mut);font-size:.72rem;margin-top:-.45rem}
 .es-errs{background:var(--w);border:1px solid var(--div);border-radius:1.25rem;padding:1.2rem 1.4rem;box-shadow:var(--sh)}
 .es-errs h2{margin:0 0 .3rem;font:600 1.1rem var(--f-u)}
@@ -4295,7 +4295,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const latest = esLatest(), rows = Object.values(latest).sort((a, b) => Date.parse(b.checked_at) - Date.parse(a.checked_at));
     const st = esState(rows), bad = rows.filter(r => !r.ok).map(r => ES_NAMES[r.target][0].toLowerCase());
     const bn = { ok: ['Todo funciona', 'El sitio, el panel y los datos responden con normalidad.'], bad: ['Hay un problema', `No responde: ${bad.join(', ')}. El equipo de soporte ya recibió el aviso.`], warn: ['El monitoreo no está reportando', 'Hace más de 20 minutos que no llega un chequeo. Avisá al soporte.'], none: ['Todavía no hay datos', 'El primer chequeo llega en unos minutos.'] }[st];
-    const bars = t => { const mine = es.checks.filter(c => c.target === t).slice(0, 96).reverse(); return mine.length ? mine.map(c => `<i class="${c.ok ? '' : 'bad'}" title="${esc(new Date(c.checked_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))} · ${c.ok ? 'bien' : 'sin respuesta'}"></i>`).join('') : '<i class="none"></i>'; };
+    const bars = t => { // 24 bloques, uno por hora de las últimas 24 h: verde = todo bien, ámbar = alguna falla, rojo = todo caído, gris = sin datos
+      const now = Date.now(), hrs = Array.from({ length: 24 }, () => ({ n: 0, bad: 0 }));
+      es.checks.filter(c => c.target === t).forEach(c => { const k = Math.floor((now - Date.parse(c.checked_at)) / 36e5); if (k >= 0 && k < 24) { hrs[23 - k].n++; if (!c.ok) hrs[23 - k].bad++; } });
+      return hrs.map((h, i) => { const when = new Date(now - (23 - i) * 36e5).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }); return `<i class="${!h.n ? 'none' : h.bad === 0 ? '' : h.bad === h.n ? 'bad' : 'warn'}" title="${esc(when)} · ${!h.n ? 'sin datos' : h.bad === 0 ? 'todo bien' : h.bad === h.n ? 'sin respuesta' : 'con fallas'}"></i>`; }).join('');
+    };
     const ES_IC = { sitio: '<path d="M3 12a9 9 0 1018 0 9 9 0 00-18 0zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>', panel: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>', base: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>', contenido: '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', archivos: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>' };
     const card = t => {
       const l = latest[t], mine = es.checks.filter(c => c.target === t), up = mine.length ? Math.round(mine.filter(c => c.ok).length / mine.length * 1000) / 10 : null;

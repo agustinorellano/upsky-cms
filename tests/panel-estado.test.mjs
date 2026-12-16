@@ -67,7 +67,10 @@ for (const vp of [{ width: 1170, height: 584 }, { width: 1360, height: 900 }, { 
   else { await pg.click('#um-btn'); await pg.click('[data-um=estado]'); }
   await pg.waitForTimeout(600);
   const r = await pg.evaluate(() => [...document.querySelectorAll('.es-card')].map(c => { const b = c.querySelector('.es-bars'), cr = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return { n: b.children.length, over: Math.round(br.right - cr.right), scroll: b.scrollWidth - b.clientWidth, w: Math.round(br.width) }; }));
-  ok(`barras de disponibilidad dentro de su tarjeta (${vp.width}×${vp.height})`, r.length === 5 && r.every(x => x.n > 50 && x.over <= 0 && x.scroll <= 1), JSON.stringify(r));
+  ok(`barras de disponibilidad (24 bloques, uno por hora) dentro de su tarjeta (${vp.width}×${vp.height})`, r.length === 5 && r.every(x => x.n === 24 && x.over <= 0 && x.scroll <= 1), JSON.stringify(r));
+  const hb = await pg.evaluate(() => { const b = document.querySelector('.es-bars'); return { warn: b.querySelectorAll('i.warn').length, full: b.querySelectorAll('i:not(.none)').length, w: Math.round(b.children[0].getBoundingClientRect().width) }; });
+  ok(`cada hora es un bloque visible y la hora con una falla se marca en ámbar (${vp.width}×${vp.height})`, hb.warn >= 1 && hb.full >= 20 && hb.w >= 6, JSON.stringify(hb));
+  if (vp.width === 1360 && process.env.SHOT) await pg.locator('.es-grid').screenshot({ path: process.env.SHOT });
   await pg.close();
 }
 
