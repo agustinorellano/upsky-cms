@@ -773,12 +773,17 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .es-banner h2{margin:0;font:700 1.25rem var(--f-d)}.es-banner p{margin:.15rem 0 0;color:var(--mut);font-size:.88rem}
 .es-banner .es-r{margin-left:auto}
 .es-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16.25rem,1fr));gap:.9rem}
-.es-card{background:var(--w);border:1px solid var(--div);border-radius:1.125rem;padding:1.1rem 1.2rem;display:grid;gap:.35rem;box-shadow:var(--sh)}
-.es-card{min-width:0}.es-card b{font-size:1rem}.es-card small{color:var(--mut)}
-.es-st{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:.85rem;color:#15803d}
+.es-card{background:var(--w);border:1px solid var(--div);border-radius:1.375rem;padding:1.15rem 1.25rem 1rem;display:grid;gap:.9rem;box-shadow:var(--sh);min-width:0;position:relative;overflow:hidden}
+.es-card:before{content:"";position:absolute;inset:0 0 auto 0;height:.25rem;background:linear-gradient(90deg,#2fbf71,#7be0a6)}.es-card.bad:before{background:linear-gradient(90deg,#dc2626,#f59e9e)}
+.es-top{display:flex;align-items:center;gap:.8rem;min-width:0}.es-ic{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:.9rem;background:rgba(47,191,113,.13);color:#15803d}.es-card.bad .es-ic{background:rgba(220,38,38,.12);color:#b91c1c}
+:root[data-theme=dark] .es-ic{color:#6ee7a0}:root[data-theme=dark] .es-card.bad .es-ic{color:#fca5a5}.es-ic svg{width:1.3rem;height:1.3rem}
+.es-nm{display:grid;min-width:0;flex:1}.es-nm b{font:700 1rem/1.2 var(--f-u);color:var(--ink)}.es-nm small{color:var(--mut);font-size:.78rem;line-height:1.3}
+.es-st{flex:none;display:inline-flex;align-items:center;gap:.4rem;font:700 .76rem var(--f-u);color:#15803d;background:rgba(47,191,113,.14);border-radius:6.1875rem;padding:.32rem .7rem}
 :root[data-theme=dark] .es-st{color:#6ee7a0}:root[data-theme=dark] .es-st.bad{color:#fca5a5}
-.es-st i{width:0.5625rem;height:0.5625rem;border-radius:50%;background:#2fbf71}.es-st.bad{color:#b91c1c}.es-st.bad i{background:#dc2626}
-.es-bars{display:flex;gap:1px;height:1.375rem;align-items:flex-end;margin-top:.4rem;overflow:hidden;max-width:100%}.es-bars i{flex:1 1 0;border-radius:1px;background:#2fbf71;min-width:0;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.none{background:var(--div)}
+.es-st i{width:.5rem;height:.5rem;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 .2rem rgba(47,191,113,.25)}.es-st.bad{color:#b91c1c;background:rgba(220,38,38,.12)}.es-st.bad i{background:#dc2626;box-shadow:0 0 0 .2rem rgba(220,38,38,.22)}
+.es-stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.es-stats>div{display:grid;gap:.1rem;padding:.6rem .75rem;border-radius:.9rem;background:var(--bg)}.es-stats strong{font:800 1.45rem/1.1 var(--f-u);color:var(--ink);letter-spacing:-.01em}.es-stats strong span{font:600 .8rem var(--f-u);color:var(--mut);margin-left:.1rem}.es-stats small{color:var(--mut);font-size:.74rem}
+.es-bars{display:flex;gap:2px;height:1.9rem;align-items:flex-end;overflow:hidden;max-width:100%}.es-bars i{flex:1 1 0;border-radius:3px;background:#2fbf71;min-width:0;height:100%}.es-bars i.bad{background:#dc2626}.es-bars i.none{background:var(--div)}
+.es-axis{display:flex;justify-content:space-between;gap:.5rem;color:var(--mut);font-size:.72rem;margin-top:-.45rem}
 .es-errs{background:var(--w);border:1px solid var(--div);border-radius:1.25rem;padding:1.2rem 1.4rem;box-shadow:var(--sh)}
 .es-errs h2{margin:0 0 .3rem;font:600 1.1rem var(--f-u)}
 .es-err{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;padding:.8rem 0;border-top:1px solid var(--div)}.es-err:first-of-type{border-top:0}
@@ -4291,10 +4296,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const st = esState(rows), bad = rows.filter(r => !r.ok).map(r => ES_NAMES[r.target][0].toLowerCase());
     const bn = { ok: ['Todo funciona', 'El sitio, el panel y los datos responden con normalidad.'], bad: ['Hay un problema', `No responde: ${bad.join(', ')}. El equipo de soporte ya recibió el aviso.`], warn: ['El monitoreo no está reportando', 'Hace más de 20 minutos que no llega un chequeo. Avisá al soporte.'], none: ['Todavía no hay datos', 'El primer chequeo llega en unos minutos.'] }[st];
     const bars = t => { const mine = es.checks.filter(c => c.target === t).slice(0, 96).reverse(); return mine.length ? mine.map(c => `<i class="${c.ok ? '' : 'bad'}" title="${esc(new Date(c.checked_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }))} · ${c.ok ? 'bien' : 'sin respuesta'}"></i>`).join('') : '<i class="none"></i>'; };
+    const ES_IC = { sitio: '<path d="M3 12a9 9 0 1018 0 9 9 0 00-18 0zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>', panel: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>', base: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>', contenido: '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>', archivos: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>' };
     const card = t => {
       const l = latest[t], mine = es.checks.filter(c => c.target === t), up = mine.length ? Math.round(mine.filter(c => c.ok).length / mine.length * 1000) / 10 : null;
-      return `<div class="es-card"><b>${ES_NAMES[t][0]}</b><small>${ES_NAMES[t][1]}</small>
-        ${l ? `<span class="es-st ${l.ok ? '' : 'bad'}"><i></i>${l.ok ? 'Funciona' : 'No responde'}</span><small>${up}% disponible en las últimas 24 h${l.ms ? ' · ' + l.ms + ' ms' : ''}</small><small>Revisado ${esc(ago(l.checked_at))}</small><div class="es-bars" aria-hidden="true">${bars(t)}</div>` : '<small>Sin datos todavía</small>'}</div>`;
+      const seen = l ? (Date.parse(l.checked_at) > Date.now() ? 'recién' : ago(l.checked_at)) : '';
+      return `<div class="es-card ${l && !l.ok ? 'bad' : ''}"><div class="es-top"><span class="es-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ES_IC[t] || ''}</svg></span><div class="es-nm"><b>${ES_NAMES[t][0]}</b><small>${ES_NAMES[t][1]}</small></div>${l ? `<span class="es-st ${l.ok ? '' : 'bad'}"><i></i>${l.ok ? 'Funciona' : 'No responde'}</span>` : ''}</div>
+        ${l ? `<div class="es-stats"><div><strong>${String(up).replace('.', ',')}<span>%</span></strong><small>disponible en las últimas 24 h</small></div><div><strong>${l.ms ? l.ms : '—'}${l.ms ? '<span>ms</span>' : ''}</strong><small>tiempo de respuesta</small></div></div><div class="es-bars" aria-hidden="true">${bars(t)}</div><div class="es-axis"><span>hace 24 h</span><span>Revisado ${esc(seen)}</span></div>` : '<small style="color:var(--mut)">Sin datos todavía</small>'}</div>`;
     };
     const errs = me && me.is_support ? `<section class="es-errs" aria-labelledby="es-errh"><h2 id="es-errh">Errores del panel (solo soporte)</h2>
       <small style="color:var(--mut)">Se registran solos cuando algo falla en la pantalla de alguien del equipo. Los repetidos se agrupan.</small>
