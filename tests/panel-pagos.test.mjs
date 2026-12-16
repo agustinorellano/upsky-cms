@@ -53,7 +53,7 @@ const PAGE_STUBS = (mode) => `(function(){
 })();`;
 
 const browser = await chromium.launch();
-let USD = null;
+let USD = {};
 async function open(vp, cfg, mode = {}, theme) {
   const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
@@ -146,7 +146,7 @@ await p.close();
 await um(p)();
 ok('sin datos bancarios cargados no se muestra la opción de transferencia', (await p.locator('.pl-usd').count()) === 0);
 await p.close();
-USD = { usd: 120, pesos: 168000, alias: 'conectado.usd', cbu: '1430001713001234560019', cuenta: '1403453501002', cuit: '20-46012184-2', titular: 'Conectado', banco: 'Brubank', whatsapp: '5493454143901' };
+USD = { qr: 'assets/qr-transferencia.png', usd: 120, pesos: 168000, alias: 'conectado.usd', cbu: '1430001713001234560019', cuenta: '1403453501002', cuit: '20-46012184-2', titular: 'Conectado', banco: 'Brubank', whatsapp: '5493454143901' };
 ({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg()));
 await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://upsky-cms.test' }).catch(() => {});
 await um(p)();
@@ -154,6 +154,7 @@ t = await txt(p, '.pl-usd');
 ok('muestra la transferencia en pesos ($168.000, equivale a USD 120) con alias, CBU, titular y banco', /168\.000/.test(t) && /USD 120/.test(t) && /conectado\.usd/.test(t) && /1430001713001234560019/.test(t) && /Conectado/.test(t) && /Brubank/.test(t), t.replace(/\n/g, ' '));
 ok('muestra también el CUIT y el número de cuenta', /20-46012184-2/.test(await txt(p, '.pl-usd')) && /1403453501002/.test(await txt(p, '.pl-usd')));
 ok('la transferencia es la opción 1 y Mercado Pago la opción 2, debajo', await p.evaluate(() => { const a = document.querySelector('.pl-usd'), b = document.querySelector('.pl-prev'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }) && /Opción 2/i.test(await txt(p)));
+ok('muestra el QR para transferir con su texto alternativo', await p.locator('.pl-qr img').isVisible() && /Código QR/.test(await p.locator('.pl-qr img').getAttribute('alt')) && await p.evaluate(() => document.querySelector('.pl-qr img').naturalWidth > 0));
 const wa = await p.locator('.pl-usd a[href*="wa.me"]').getAttribute('href');
 ok('el botón de WhatsApp lleva al número cobrador con el monto en el mensaje', /^https:\/\/wa\.me\/5493454143901\?text=/.test(wa) && /USD%20120/.test(wa) && /168\.000/.test(decodeURIComponent(wa)), wa);
 ok('el enlace de WhatsApp se abre en pestaña nueva con rel noopener', (await p.locator('.pl-usd a[href*="wa.me"]').getAttribute('target')) === '_blank' && /noopener/.test(await p.locator('.pl-usd a[href*="wa.me"]').getAttribute('rel')));
@@ -185,7 +186,7 @@ USD = { usd: 120, pesos: 0, alias: 'conectado.usd', cbu: '', titular: '', banco:
 ok('sin monto en pesos cargado muestra "USD 120" y pide consultar el monto exacto', /USD 120/.test(await txt(p, '.pl-usd')) && /consultanos el monto/.test(await txt(p, '.pl-usd')) && (await p.locator('.pl-usd a[href*="wa.me"]').count()) === 0);
 ok('el enlace al plan de Mercado Pago sigue disponible y abre en pestaña nueva', (await p.locator('.pl-prev a[href*="mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=plan1"]').count()) === 1 && /noopener/.test(await p.locator('.pl-prev a[href*="preapproval_plan_id"]').getAttribute('rel')));
 await p.close();
-USD = null;
+USD = {};
 
 // ── CSP: permite lo que necesita el formulario de Mercado Pago y nada de más ──
 const csp = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value;
