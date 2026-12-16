@@ -3174,7 +3174,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const usdWa = U.whatsapp ? 'https://wa.me/' + String(U.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola! Te envío el comprobante de la transferencia del plan del panel UP SKY (USD ${usdAmt} en pesos${pesos ? ': ' + billMoney(pesos, 'ARS') : ''}).`) : '';
     const usdBox = usdOn && !live ? `<div class="pl-usd"><span class="pl-prev-k">Opción 1 · Transferencia</span><b>Pagá por transferencia, en pesos</b>
               <div class="pl-prev-box"><p class="pl-prev-p"><strong>${pesos ? billMoney(pesos, 'ARS') : 'USD ' + usdAmt}</strong><span>/mes</span></p><small>${pesos ? `Equivale a USD ${usdAmt}.` : `Es el equivalente a USD ${usdAmt} en pesos, al dólar del día: consultanos el monto exacto.`} Después de transferir, mandanos el comprobante y activamos tu mes.</small></div>
-              <ul>${usdRow('Alias', U.alias, 1)}${usdRow('CBU / CVU', U.cbu, 1)}${usdRow('Titular', U.titular)}${usdRow('Banco', U.banco)}</ul>
+              <ul>${usdRow('Alias', U.alias, 1)}${usdRow('CBU / CVU', U.cbu, 1)}${usdRow('Titular', U.titular)}${usdRow('CUIT', U.cuit, 1)}${usdRow('Nº de cuenta', U.cuenta, 1)}${usdRow('Banco', U.banco)}</ul>
               ${usdWa ? `<a class="primary pl-pay" href="${usdWa}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>` : ''}</div>${bill.cfg ? '<p class="pl-or">Opción 2 · Con tarjeta, en Mercado Pago</p>' : ''}` : '';
     const mpLink = bill.cfg && pf && pf.id ? `<p class="bl-note" style="margin:.8rem 0 0"><a href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=${encodeURIComponent(pf.id)}" target="_blank" rel="noopener">Abrir el plan en Mercado Pago ↗</a></p>` : '';
     let right;
