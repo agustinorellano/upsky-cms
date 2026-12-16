@@ -153,6 +153,7 @@ await um(p)();
 t = await txt(p, '#pp-usd');
 ok('muestra la transferencia en dólares (USD 120) con alias, CBU, titular y banco', /USD 120/.test(t) && /en dólares/i.test(t) && /conectado\.usd/.test(t) && /1430001713001234560019/.test(t) && /Conectado/.test(t) && /Brubank/.test(t), t.replace(/\n/g, ' '));
 ok('muestra también el CUIT y el número de cuenta', /20-46012184-2/.test(await txt(p, '#pp-usd')) && /1403453501002/.test(await txt(p, '#pp-usd')));
+ok('a la izquierda el plan figura siempre como USD 120 (Primeros pasos), no en pesos', /USD 120/.test(await txt(p, '.pl-left')) && !/150\.000/.test(await txt(p, '.pl-left')) && /Primeros pasos/.test(await txt(p, '.pl-left')));
 ok('hay un selector "Dólares / Pesos": Dólares (transferencia) va primero y se ve; Pesos (suscripción con tarjeta) queda oculto', /Dólares/.test(await txt(p, '#pt-usd')) && /Transferencia/.test(await txt(p, '#pt-usd')) && /Pesos/.test(await txt(p, '#pt-mp')) && /Suscripción con tarjeta/.test(await txt(p, '#pt-mp')) && (await p.locator('#pt-usd').getAttribute('aria-selected')) === 'true' && await p.locator('#pp-usd').isVisible() && !(await p.locator('#pp-mp').isVisible()));
 ok('al elegir Dólares se ve la bandera de Estados Unidos y no la de Argentina', await p.locator('#pt-usd .pt-s svg').isVisible() && !(await p.locator('#pt-mp .pt-s svg').isVisible()));
 await p.locator('#pt-mp').click(); await p.waitForTimeout(150);

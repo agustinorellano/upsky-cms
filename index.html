@@ -3177,11 +3177,12 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const sub = bill.sub, live = sub && sub.status !== 'cancelled', st = sub ? (BILL_ST[sub.status] || [sub.status, 'warn']) : null;
     const pf = bill.cfg && bill.cfg.plan, price = live ? sub.amount : pf && pf.amount, cur = live ? sub.currency : pf && pf.currency;
     const lm = labMode('competencia'), feats = `<ul class="pl-feat">${PLAN_FEATURES.filter(f => !(lm === 'oculto' && /competencia/i.test(f))).map(f => lm === 'fabrica' && /competencia/i.test(f) ? 'Análisis de competencia con IA (próximamente)' : f).map(f => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join('')}</ul>`;
+    const fixedUsd = !live && ((CFG.transfer || {}).alias || (CFG.transfer || {}).cbu) ? Number((CFG.transfer || {}).usd) || 0 : 0;
     const left = bill.loading ? '<span class="k">Plan actual</span><p class="pl-lead">Cargando…</p>' : `
           <span class="k">${live ? 'Plan actual' : 'Plan'}</span>
           <h2 id="pl-name">Plan a medida ${st ? `<span class="pl-pill ${st[1]}">${st[0]}</span>` : ''}</h2>
           <p class="pl-lead">Tu sitio a medida, con el panel completo y el mantenimiento incluidos.</p>
-          ${price != null ? `<div class="pl-bigprice"><b>${billMoney(price, cur)}</b><span>por mes</span></div><p class="pl-lead" style="margin:0">Facturación mensual con Mercado Pago</p>` : ''}
+          ${fixedUsd ? `<div class="pl-bigprice"><b>USD ${fixedUsd}</b><span>por mes</span></div><p class="pl-lead" style="margin:0">Plan Primeros pasos · siempre USD ${fixedUsd}. En pesos se cobra el equivalente.</p>` : price != null ? `<div class="pl-bigprice"><b>${billMoney(price, cur)}</b><span>por mes</span></div><p class="pl-lead" style="margin:0">Facturación mensual con Mercado Pago</p>` : ''}
           ${live ? `<div class="pl-meta"><span>Próximo cobro</span><b>${sub.status === 'authorized' ? billDate(sub.next_payment_date) : '—'}</b></div>
             <div class="bl-btns"><button type="button" class="pl-ghost" data-bill="sync">Actualizar</button><a class="pl-ghost" href="https://www.mercadopago.com.ar/subscriptions" target="_blank" rel="noopener">Ver en Mercado Pago ↗</a><button type="button" class="pl-ghost danger" data-bill="cancel">Cancelar suscripción</button></div>` : ''}`;
 
