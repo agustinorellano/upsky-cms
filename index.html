@@ -3170,14 +3170,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           ${live ? `<div class="pl-meta"><span>Próximo cobro</span><b>${sub.status === 'authorized' ? billDate(sub.next_payment_date) : '—'}</b></div>
             <div class="bl-btns"><button type="button" class="pl-ghost" data-bill="sync">Actualizar</button><a class="pl-ghost" href="https://www.mercadopago.com.ar/subscriptions" target="_blank" rel="noopener">Ver en Mercado Pago ↗</a><button type="button" class="pl-ghost danger" data-bill="cancel">Cancelar suscripción</button></div>` : ''}`;
 
-    const U = CFG.transfer || {}, usdOn = !!(U.alias || U.cbu), usdAmt = Number(U.usd) || 0, pesos = Number(U.pesos) || 0;
+    const U = CFG.transfer || {}, usdOn = !!(U.alias || U.cbu), usdAmt = Number(U.usd) || 0;
     const usdRow = (k, v, key) => v ? `<li><span><small class="u-k">${k}</small><b class="u-v">${esc(v)}</b></span>${key ? `<button type="button" class="pl-copy" data-usd-copy="${esc(v)}" aria-label="Copiar ${esc(k)}">Copiar</button>` : ''}</li>` : '';
-    const usdWa = U.whatsapp ? 'https://wa.me/' + String(U.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola! Te envío el comprobante de la transferencia del plan del panel UP SKY (USD ${usdAmt} en pesos${pesos ? ': ' + billMoney(pesos, 'ARS') : ''}).`) : '';
-    const usdBox = usdOn && !live ? `<div class="pl-usd"><span class="pl-prev-k">Opción 1 · Transferencia</span><b>Pagá por transferencia, en pesos</b>
-              <div class="pl-prev-box"><p class="pl-prev-p"><strong>${pesos ? billMoney(pesos, 'ARS') : 'USD ' + usdAmt}</strong><span>/mes</span></p><small>${pesos ? `Equivale a USD ${usdAmt}.` : `Es el equivalente a USD ${usdAmt} en pesos, al dólar del día: consultanos el monto exacto.`} Después de transferir, mandanos el comprobante y activamos tu mes.</small></div>
+    const usdWa = U.whatsapp ? 'https://wa.me/' + String(U.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola! Te envío el comprobante de la transferencia de USD ${usdAmt} del plan del panel UP SKY.`) : '';
+    const usdBox = usdOn && !live ? `<div class="pl-usd"><span class="pl-prev-k">Opción 1 · Transferencia en dólares</span><b>Pagá USD ${usdAmt} por transferencia</b>
+              <div class="pl-prev-box"><p class="pl-prev-p"><strong>USD ${usdAmt}</strong><span>/mes</span></p><small>Transferí desde una cuenta en dólares de tu banco o billetera (la cuenta de destino es una caja de ahorro en dólares). Después mandanos el comprobante y activamos tu mes.</small></div>
               <ul>${usdRow('Alias', U.alias, 1)}${usdRow('CBU / CVU', U.cbu, 1)}${usdRow('Titular', U.titular)}${usdRow('CUIT', U.cuit, 1)}${usdRow('Nº de cuenta', U.cuenta, 1)}${usdRow('Banco', U.banco)}</ul>
-              ${U.qr ? `<figure class="pl-qr"><img src="${esc(U.qr)}" alt="Código QR para transferir a la cuenta de Brubank" width="168" height="168"><figcaption>Escaneá el QR con la app de tu banco</figcaption></figure>` : ''}
-              ${usdWa ? `<a class="primary pl-pay" href="${usdWa}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>` : ''}</div>${bill.cfg ? '<p class="pl-or">Opción 2 · Con tarjeta, en Mercado Pago</p>' : ''}` : '';
+              ${U.qr ? `<figure class="pl-qr"><img src="${esc(U.qr)}" alt="Código QR para transferir USD a la cuenta de Brubank" width="168" height="168"><figcaption>Escaneá el QR con la app de tu banco</figcaption></figure>` : ''}
+              ${usdWa ? `<a class="primary pl-pay" href="${usdWa}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>` : ''}</div>${bill.cfg ? '<p class="pl-or">Opción 2 · En pesos, con tarjeta (Mercado Pago)</p>' : ''}` : '';
     const mpLink = bill.cfg && pf && pf.id ? `<p class="bl-note" style="margin:.8rem 0 0"><a href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=${encodeURIComponent(pf.id)}" target="_blank" rel="noopener">Abrir el plan en Mercado Pago ↗</a></p>` : '';
     let right;
     if (bill.loading) right = '<p class="pl-lead" style="color:var(--mut)">Cargando…</p>';
