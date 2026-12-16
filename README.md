@@ -90,6 +90,8 @@ Migración `012_estado_del_sistema.sql` y función `salud` (`supabase functions 
 ## Cobro de la suscripción (Mercado Pago · migración `018`)
 "Mi plan" cobra la suscripción **sin salir del panel**: muestra el formulario de tarjeta de Mercado Pago (*Card Payment Brick*), y la función `pagos` crea la suscripción asociada al plan ("suscripción con plan asociado"). Los datos de la tarjeta los procesa Mercado Pago: el panel solo recibe un *token* y lo envía a la función.
 
+**Pago por transferencia (opción 1).** En `supabase-config.js`, `transfer` = `{ usd: 120, pesos, alias, cbu, titular, banco, whatsapp }`. Si hay alias o CBU, "Mi plan" muestra primero una tarjeta con los datos para transferir en pesos (equivalente a USD 120), botones "Copiar" y "Enviar comprobante por WhatsApp"; Mercado Pago queda debajo como opción 2, junto con el enlace al plan. `pesos` es el monto de este mes: se actualiza a mano (0 = se muestra "USD 120" y el cliente consulta el monto). Si faltan alias y CBU, la tarjeta no aparece.
+
 - **Quién**: solo administradores. El plan (nombre y monto) se lee de Mercado Pago: lo que cambies allá se ve acá.
 - **Estado real**: tablas `billing_subscriptions` y `billing_payments` (solo las escribe la función; los administradores las leen). "Mi plan" muestra estado, próximo cobro e historial; permite cancelar.
 - **Avisos**: si un cobro se rechaza, o la suscripción queda pausada o cancelada, llega una notificación a la cuenta de soporte.

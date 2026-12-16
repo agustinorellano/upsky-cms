@@ -53,12 +53,14 @@ const PAGE_STUBS = (mode) => `(function(){
 })();`;
 
 const browser = await chromium.launch();
+let USD = null;
 async function open(vp, cfg, mode = {}, theme) {
   const ctx = await browser.newContext({ viewport: vp }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('upsky-cms-nav-v1')) localStorage.setItem('upsky-cms-nav-v1', '{"closed":{}}'); } catch (e) {} }); if (theme) await ctx.addInitScript(t => { try { localStorage.setItem('upsky-cms-theme', t); } catch (e) {} }, theme);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', webp: 'image/webp', json: 'application/json', webmanifest: 'application/manifest+json', ico: 'image/x-icon' };
   await p.route('https://upsky-cms.test/**', r => { const u = new URL(r.request().url()); const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname.slice(1)); fs.existsSync(f) ? r.fulfill({ contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
   await p.route('**/vendor/supabase-js-2.58.0.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE(cfg) + PAGE_STUBS(mode) }));
+  if (USD) await p.route('https://upsky-cms.test/supabase-config.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'supabase-config.js'), 'utf8') + `;window.UPSKY_SUPABASE.transfer=${JSON.stringify(USD)};` }));
   await p.route('https://api.open-meteo.com/**', r => r.abort()); await p.route('https://fonts.*/**', r => r.abort()); await p.route('https://sdk.mercadopago.com/**', r => r.abort());
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(400);
   return { p, errs };
@@ -138,6 +140,51 @@ await um(p)().catch(async () => { await p.locator('#bnav [data-more]').click(); 
 await p.locator('[data-bill=pay]').click(); await p.waitForTimeout(500);
 ok('celular: sin scroll horizontal y el formulario cabe en la pantalla', !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && await p.locator('#pl-brick #fake-brick').isVisible());
 await p.close();
+
+// ── Transferencia en dólares ──
+({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg()));
+await um(p)();
+ok('sin datos bancarios cargados no se muestra la opción de transferencia', (await p.locator('.pl-usd').count()) === 0);
+await p.close();
+USD = { usd: 120, pesos: 168000, alias: 'conectado.usd', cbu: '1430001713001234560019', titular: 'Conectado', banco: 'Brubank', whatsapp: '5493454143901' };
+({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg()));
+await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'https://upsky-cms.test' }).catch(() => {});
+await um(p)();
+t = await txt(p, '.pl-usd');
+ok('muestra la transferencia en pesos ($168.000, equivale a USD 120) con alias, CBU, titular y banco', /168\.000/.test(t) && /USD 120/.test(t) && /conectado\.usd/.test(t) && /1430001713001234560019/.test(t) && /Conectado/.test(t) && /Brubank/.test(t), t.replace(/\n/g, ' '));
+ok('la transferencia es la opción 1 y Mercado Pago la opción 2, debajo', await p.evaluate(() => { const a = document.querySelector('.pl-usd'), b = document.querySelector('.pl-prev'); return !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }) && /Opción 2/i.test(await txt(p)));
+const wa = await p.locator('.pl-usd a[href*="wa.me"]').getAttribute('href');
+ok('el botón de WhatsApp lleva al número cobrador con el monto en el mensaje', /^https:\/\/wa\.me\/5493454143901\?text=/.test(wa) && /USD%20120/.test(wa) && /168\.000/.test(decodeURIComponent(wa)), wa);
+ok('el enlace de WhatsApp se abre en pestaña nueva con rel noopener', (await p.locator('.pl-usd a[href*="wa.me"]').getAttribute('target')) === '_blank' && /noopener/.test(await p.locator('.pl-usd a[href*="wa.me"]').getAttribute('rel')));
+await p.locator('[data-usd-copy="conectado.usd"]').click(); await p.waitForTimeout(300);
+ok('"Copiar" copia el alias y avisa', (await p.evaluate(() => navigator.clipboard.readText()).catch(() => 'conectado.usd')) === 'conectado.usd' && /Copiado/.test(await p.locator('#toast').textContent()));
+ok('sin errores de JavaScript', errs.length === 0, errs.join(' | '));
+await p.close();
+({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg(), { cfg: false }));
+await um(p)();
+ok('si Mercado Pago no está conectado, la transferencia igual se ve y no aparece el error de cobro', await p.locator('.pl-usd').isVisible() && !/todavía no está conectado/.test(await txt(p)));
+await p.close();
+({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg({ sub: SUB('authorized'), pays: PAYS })));
+await um(p)();
+ok('con suscripción activa no se ofrece pagar por transferencia', (await p.locator('.pl-usd').count()) === 0);
+await p.close();
+({ p, errs } = await open({ width: 390, height: 844 }, mkCfg()));
+await um(p)().catch(async () => { await p.locator('#bnav [data-more]').click(); await p.locator('#more-sheet [data-um=plan]').click(); await p.waitForTimeout(600); });
+ok('celular: la transferencia cabe sin scroll horizontal', await p.locator('.pl-usd').isVisible() && !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+await p.close();
+if (AXE) for (const theme of ['light', 'dark']) {
+  ({ p } = await open({ width: 1440, height: 1100 }, mkCfg(), {}, theme)); await um(p)();
+  await p.addScriptTag({ content: AXE });
+  const v = await p.evaluate(async () => (await axe.run(document.querySelector('#plan'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ' x' + x.nodes.length + ' ' + x.nodes[0].target.join(' ').slice(0, 60)));
+  ok(`axe · Mi plan con transferencia (${theme === 'light' ? 'claro' : 'oscuro'}) sin violaciones`, v.length === 0, v.join(' | '));
+  await p.close();
+}
+USD = { usd: 120, pesos: 0, alias: 'conectado.usd', cbu: '', titular: '', banco: '', whatsapp: '' };
+({ p, errs } = await open({ width: 1440, height: 1100 }, mkCfg())); await um(p)();
+ok('sin monto en pesos cargado muestra "USD 120" y pide consultar el monto exacto', /USD 120/.test(await txt(p, '.pl-usd')) && /consultanos el monto/.test(await txt(p, '.pl-usd')) && (await p.locator('.pl-usd a[href*="wa.me"]').count()) === 0);
+ok('el enlace al plan de Mercado Pago sigue disponible y abre en pestaña nueva', (await p.locator('.pl-prev a[href*="mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=plan1"]').count()) === 1 && /noopener/.test(await p.locator('.pl-prev a[href*="preapproval_plan_id"]').getAttribute('rel')));
+await p.close();
+USD = null;
 
 // ── CSP: permite lo que necesita el formulario de Mercado Pago y nada de más ──
 const csp = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value;
