@@ -9,9 +9,9 @@ window.UPSKY_SUPABASE = {
   siteUrl:    'https://www.upsky.com.ar/',    // la URL final de la web
   brand:      { name: 'UP SKY', logo: '' },                // marca del cliente que se muestra arriba del menú (logo: URL de una imagen; vacío = solo el nombre)
   support:    { whatsapp: '', email: '' },                // contacto que se muestra en "Ayuda" (dejar vacío para ocultarlo)
-  // Pago por transferencia (en pesos, equivalente a USD 120) que se muestra en "Mi plan" junto a Mercado Pago. Se muestra solo si hay alias o CBU.
-  // pesos = monto en pesos de este mes (0 = se muestra solo "USD 120" y se consulta el monto); whatsapp = número de quien cobra, con código de país y sin "+".
-  transfer:   { usd: 120, pesos: 0, alias: '', cbu: '', titular: '', banco: '', whatsapp: '' },
+  // Transferencia en dólares que se muestra en "Mi plan" (opción 1, junto a Mercado Pago en pesos). Se muestra solo si hay alias o CBU.
+  // whatsapp = número de quien cobra, con código de país y sin "+" (vacío = sin botón de comprobante).
+  transfer:   { usd: 120, alias: 'conectando.tumarca', cbu: '1430001714034535010020', cuenta: '1403453501002', cuit: '20-46012184-2', titular: '', banco: 'Brubank', whatsapp: '5491160579579', qr: 'assets/qr-transferencia.png' },
   // Funciones en preparación. 'fabrica' = el cliente la ve bloqueada con la marca "En fábrica"; 'oculto' = no la ve; 'activo' = todos la usan.
   // La cuenta de soporte siempre ve la función completa (con la marca "En pruebas") para poder trabajarla.
   labs:       { competencia: 'fabrica' },
