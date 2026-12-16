@@ -15,7 +15,7 @@
 <script>try{var t=localStorage.getItem('upsky-cms-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Archivo:ital,wdth,wght@1,125,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Archivo:ital,wdth,wght@1,125,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Archivo:ital,wdth,wght@1,125,900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --v:#d11266; --vh:#b30f56; --vt:#d11266; --vs:#FDECF4; --bg:#F6F6F8; --w:#fff; --txt:#2A2A2A; --mut:#5b635f;
@@ -1079,7 +1079,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 <main id="login" class="login" hidden>
   <div class="lg-card">
     <aside class="lg-art" aria-hidden="true">
-      <img class="lg-bg" src="login-hero.webp" alt="">
+      <img class="lg-bg" src="login-hero.webp" alt="" loading="lazy" decoding="async">
       <div class="lg-shade"></div>
       <div class="lg-top"><img class="lg-logo" src="logo.png" alt=""><span class="lg-chip">Panel de administración</span></div>
       <div class="lg-cap"><span>UP SKY · Energy Drink</span><b>Más energía<br>para tu día</b></div>
@@ -1838,7 +1838,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     $('#login').hidden = true; $('#app').hidden = false;
     if (!isAdmin() && (current === 'plan' || current === 'team' || current === 'estado')) current = 'inicio';
     buildNav();
-    await Promise.all(Object.keys(SECTIONS).map(load));
+    await loadAll();
     buildNav(); render();
     pushInit();
     notifLoad();
@@ -1889,6 +1889,14 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   $('#noaccess-out').addEventListener('click', signOut);
 
   // ── Datos ───────────────────────────────────────────────────────────────────
+  // Una sola consulta trae todas las secciones (antes eran 12 pedidos al arrancar). Si hubiera 1000 filas o más (tope de la API) o falla, vuelve a pedir sección por sección.
+  async function loadAll() {
+    const keys = Object.keys(SECTIONS), r = await sb.from('items').select('*').order('position').order('created_at');
+    if (r.error || !r.data || r.data.length >= 1000) { await Promise.all(keys.map(load)); return; }
+    keys.forEach(k => { cache[k] = []; });
+    r.data.forEach(row => { if (cache[row.section]) cache[row.section].push(row); });
+    keys.forEach(k => { counts[k] = cache[k].length; });
+  }
   async function load(section) {
     const { data, error } = await sb.from('items').select('*').eq('section', section).order('position').order('created_at');
     if (error) { toast('No se pudo cargar: ' + error.message, true); return; }
@@ -2980,7 +2988,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
           ${dl.length ? `<ul class="hx-d">${dl.slice(0, 4).map(x => `<li>${x}</li>`).join('')}${dl.length > 4 ? `<li>y ${dl.length - 4} cambio${dl.length - 4 === 1 ? '' : 's'} más</li>` : ''}</ul>` : ''}</div>${btn}</article>`;
       }).join('')}</div>`}`;
   }
-  async function refreshAll() { await Promise.all(Object.keys(SECTIONS).map(load)); buildNav(); await loadHist(); }
+  async function refreshAll() { await loadAll(); buildNav(); await loadHist(); }
   $('#hist').addEventListener('click', async e => {
     const g = e.target.closest('[data-hg]'); if (g) { hx.group = g.dataset.hg; return renderHist(); }
     const u = e.target.closest('[data-undo]'), r = e.target.closest('[data-restore]'), b = u || r; if (!b) return;
