@@ -752,8 +752,11 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 .sx-hero .seg.seg{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);flex-wrap:wrap}.sx-hero .seg.seg button{color:#e8e8ee;background:transparent}
 .sx-hero .seg.seg button[aria-pressed=true]{background:var(--v);color:#fff}.sx-hero .seg.seg button:hover:not([aria-pressed=true]){background:rgba(255,255,255,.12)}
 .sx-lead{margin:1rem 0 0!important;max-width:54ch;color:#e4e4ea!important;font-size:.95rem}.sx-lead b{color:#fff}.sx-lead em{font-style:normal;font-weight:700}.sx-lead .up{color:#6ee7a0}.sx-lead .down{color:#ff9a9a}
+.sx-range{margin:.7rem 0 .2rem;display:grid;gap:.6rem;max-width:34rem}.sx-chips{display:flex;flex-wrap:wrap;gap:.4rem}.sx-chips button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:6.1875rem;padding:.4rem .9rem;font:600 .82rem var(--f-u);cursor:pointer}.sx-chips button:hover{background:rgba(255,255,255,.18)}
+.sx-dates{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}.sx-dates label{display:grid;gap:.2rem;font:600 .76rem var(--f-u);color:rgba(255,255,255,.85)}.sx-dates input{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:.8rem;padding:.5rem .7rem;font:600 .9rem var(--f-u);color-scheme:dark}.sx-dates .primary{padding:.55rem 1.1rem}
+.sx-rgerr{margin:0;color:#ffd1dc;font-weight:600;font-size:.84rem}
 .sx-hero-s{display:grid;gap:.35rem;justify-items:end;min-width:18.75rem}.sx-hero-s svg{width:18.75rem;height:auto;display:block;overflow:visible}.sx-hero-s span{color:#c4c4cc;font-size:.76rem}
-@media (max-width:860px){.sx-hero .seg.seg{display:grid;grid-template-columns:repeat(3,1fr)}.sx-hero .seg.seg button{padding:.5rem .3rem}.d-pre{display:none}.sx-hero-s{justify-items:start;min-width:0;width:100%}.sx-hero-s svg{width:100%;max-width:22.5rem}}
+@media (max-width:860px){.sx-hero .seg.seg{display:grid;grid-template-columns:repeat(3,1fr)}.sx-hero .seg.seg button{padding:.5rem .3rem}.sx-hero .seg.seg [data-range-open]{grid-column:span 2}.d-pre{display:none}.sx-hero-s{justify-items:start;min-width:0;width:100%}.sx-hero-s svg{width:100%;max-width:22.5rem}}
 .pg-hero{margin-bottom:.2rem}.pg-acts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:0 0 1.1rem}
 .ml-hero .secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff}.ml-hero .secondary:hover:not(:disabled){background:rgba(255,255,255,.18)}
 .pg-hero .cp-note{color:#d0d0d8}.pg-hero .ml-kpis:empty{display:none}
@@ -2752,7 +2755,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   // ── Estadísticas  ──────────────────────────────────────────
   const PAGE_L = { inicio: 'Inicio', catalogo: 'Catálogo', negocios: 'Para negocios', eventos: 'Eventos', evento: 'Detalle de evento', producto: 'Producto', detalle: 'Ficha de producto' };
-  let sx = { days: 30, data: null, loading: false, error: null, table: false };
+  let sx = { days: 30, range: null, pick: false, pickErr: '', data: null, loading: false, error: null, table: false };
   const nf = new Intl.NumberFormat('es-AR');
   // Portada de cada sección: fondo de marca, título, descripción, acciones opcionales, números clave e ícono.
   const pgIcon = ic => `<div class="pg-ico" aria-hidden="true">${ic}</div>`;
@@ -2761,21 +2764,28 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const arToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
   const dayLabel = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${d} ${MESES[m - 1]}`; };
 
+  // Período elegido: "últimos N días" o un rango de fechas (días de Argentina, las dos puntas incluidas)
+  const ymdAdd = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const ymdDiff = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+  const sxN = () => sx.range ? ymdDiff(sx.range.from, sx.range.to) + 1 : sx.days;
+  const dayFull = ymd => { const [y, m, d] = ymd.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${y}`; };
+  const sxWhen = () => sx.range ? (sx.range.from === sx.range.to ? `el ${dayFull(sx.range.from)}` : `del ${dayFull(sx.range.from)} al ${dayFull(sx.range.to)}`) : `en los últimos ${sx.days} días`;
+  const sxShort = () => sx.range ? (sx.range.from === sx.range.to ? dayLabel(sx.range.from) : `${dayLabel(sx.range.from)} al ${dayLabel(sx.range.to)}`) : `${sx.days} días`;
+  const sxStartMs = () => sx.range ? Date.parse(sx.range.from + 'T00:00:00-03:00') : Date.now() - sx.days * 864e5;
   function series() {
     const by = {}; (sx.data?.daily || []).forEach(r => { by[r.d] = r; });
-    const out = [], base = new Date(arToday() + 'T12:00:00Z');
-    for (let i = sx.days - 1; i >= 0; i--) {
-      const d = new Date(base); d.setUTCDate(d.getUTCDate() - i);
-      const k = d.toISOString().slice(0, 10), r = by[k] || {};
+    const out = [], end = sx.range ? sx.range.to : arToday();
+    for (let i = sxN() - 1; i >= 0; i--) {
+      const k = ymdAdd(end, -i), r = by[k] || {};
       out.push({ d: k, v: r.views || 0, w: r.whatsapp || 0 });
     }
     return out;
   }
-
   async function loadStats() {
     sx.loading = true; renderStats();
-    const [{ data, error }, ex] = await Promise.all([sb.rpc('analytics_summary', { p_days: sx.days }), sb.rpc('analytics_extra', { p_days: sx.days })]);
-    sx.loading = false; sx.error = error ? error.message : null; if (!error) sx.data = data;
+    const rg = sx.range, args = rg ? { p_from: rg.from, p_to: rg.to } : { p_days: sx.days };
+    const [{ data, error }, ex] = await Promise.all([sb.rpc(rg ? 'analytics_summary_range' : 'analytics_summary', args), sb.rpc(rg ? 'analytics_extra_range' : 'analytics_extra', args)]);
+    sx.loading = false; sx.error = error ? (rg && /function|schema cache|PGRST202/i.test(error.message || '') ? 'El rango de fechas todavía no está disponible: falta aplicar la actualización 026 en la base. Avisá al soporte y, mientras, usá los períodos de arriba.' : error.message) : null; if (!error) sx.data = data;
     sx.extra = ex && !ex.error ? ex.data : null; // si falla lo nuevo, lo de siempre se sigue viendo
     renderStats();
   }
@@ -2783,7 +2793,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const niceMax = m => { if (m <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(m / 4))), f = [1, 2, 2.5, 5, 10].find(x => x * p * 4 >= m); return f * p * 4; };
 
   // Comparación con el período anterior: solo si ya hay datos de los dos períodos completos
-  const sxCmp = D => D && D.prev && D.since && (Date.now() - Date.parse(D.since) >= 2 * sx.days * 864e5);
+  const sxCmp = D => D && D.prev && D.since && Date.parse(D.since) <= sxStartMs() - sxN() * 864e5;
   function sxDelta(cur, prev, D) {
     if (!sxCmp(D)) return '';
     if (!prev) return cur ? '<small class="sx-d up">Nuevo: antes no había</small>' : '<small class="sx-d">Sin cambios</small>';
@@ -2852,7 +2862,15 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       cmp = pct === 0 ? ', igual que en el período anterior' : `, <em class="${pct > 0 ? 'up' : 'down'}">${pct > 0 ? '▲ ' + pct + '% más' : '▼ ' + Math.abs(pct) + '% menos'}</em> que en el período anterior`;
     }
     const tail = D.whatsapp ? ` y ${nf.format(D.whatsapp)} ${D.whatsapp === 1 ? 'persona escribió' : 'personas escribieron'} por WhatsApp` : '';
-    return `<p class="sx-lead">Tu sitio tuvo <b>${nf.format(D.views)} ${D.views === 1 ? 'visita' : 'visitas'}</b> en los últimos ${sx.days} días${cmp}${tail}.</p>`;
+    return `<p class="sx-lead">Tu sitio tuvo <b>${nf.format(D.views)} ${D.views === 1 ? 'visita' : 'visitas'}</b> ${sxWhen()}${cmp}${tail}.</p>`;
+  }
+  function sxPicker() {
+    const today = arToday(), v = sx.range || { from: ymdAdd(today, -29), to: today }, first = today.slice(0, 8) + '01';
+    const lastM = (() => { const [y, m] = today.split('-').map(Number), pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y; const a = `${py}-${String(pm).padStart(2, '0')}-01`; return [a, ymdAdd(first, -1)]; })();
+    const chips = [['Hoy', today, today], ['Ayer', ymdAdd(today, -1), ymdAdd(today, -1)], ['Este mes', first, today], ['Mes pasado', lastM[0], lastM[1]]];
+    return `<div class="sx-range" id="sx-range" role="group" aria-label="Rango de fechas"><div class="sx-chips">${chips.map(([l, f, t]) => `<button type="button" data-rg-from="${f}" data-rg-to="${t}">${l}</button>`).join('')}</div>
+      <div class="sx-dates"><label>Desde<input type="date" id="sx-from" value="${v.from}" max="${today}"></label><label>Hasta<input type="date" id="sx-to" value="${v.to}" max="${today}"></label><button type="button" class="primary" data-rg-apply>Aplicar</button></div>
+      <p class="sx-rgerr" role="alert" ${sx.pickErr ? '' : 'hidden'}>${esc(sx.pickErr)}</p></div>`;
   }
   function sxSpark() { // mini gráfico de visitas por día para la portada
     const S = sx.data ? series() : []; if (S.length < 2 || !S.some(r => r.v)) return '';
@@ -2861,7 +2879,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const line = S.map((r, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(r.v).toFixed(1)}`).join(''), last = S[S.length - 1];
     return `<div class="sx-hero-s" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="sxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5fa8" stop-opacity=".5"/><stop offset="1" stop-color="#ff5fa8" stop-opacity="0"/></linearGradient></defs>
       <path d="${line}L${X(S.length - 1)},${H - m}L${X(0)},${H - m}Z" fill="url(#sxg)"/><path d="${line}" fill="none" stroke="#ff8fc2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="${X(S.length - 1).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4.5" fill="#fff" stroke="#ff5fa8" stroke-width="2"/></svg><span>Visitas por día · ${sx.days} días</span></div>`;
+      <circle cx="${X(S.length - 1).toFixed(1)}" cy="${Y(last.v).toFixed(1)}" r="4.5" fill="#fff" stroke="#ff5fa8" stroke-width="2"/></svg><span>Visitas por día · ${sxShort()}</span></div>`;
   }
 
   function renderStats() {
@@ -2873,22 +2891,23 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const mobPct = totalDev ? Math.round(mob / totalDev * 100) : 0;
     el.innerHTML = `
       <header class="ml-hero sx-hero"><div><span class="top-label">MÉTRICAS</span><h1>Estadísticas</h1><p>Visitas y clics de tu sitio. No se guardan nombres, IP ni cookies.</p>
-        <div class="seg" role="group" aria-label="Período">${[7, 30, 90].map(n => `<button data-days="${n}" aria-pressed="${sx.days === n}"><span class="d-pre">Últimos </span>${n} días</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="Período">${[7, 30, 90].map(n => `<button data-days="${n}" aria-pressed="${!sx.range && sx.days === n}"><span class="d-pre">Últimos </span>${n} días</button>`).join('')}<button data-days="365" aria-pressed="${!sx.range && sx.days === 365}">12 meses</button><button data-range-open aria-pressed="${!!sx.range}" aria-expanded="${sx.pick}" aria-controls="sx-range">${sx.range ? esc(sxShort()) : 'Personalizado'}</button></div>
+        ${sx.pick ? sxPicker() : ''}
         ${sxLead(D)}</div>${sxSpark()}</header>
       ${sx.error ? `<div class="sx-empty"><b>No se pudieron cargar las estadísticas</b>${esc(sx.error)}</div>` : !D ? '' : empty ? `<div class="sx-empty"><b>Todavía no hay datos</b>Las visitas empiezan a contarse cuando el sitio actualizado esté publicado. Volvé en unos días.</div>` : `
       <div class="sx-tiles">
-        <div class="sx-tile"><span>Visitas</span><b>${compact(D.views)}</b><small>páginas vistas · ${sx.days} días</small>${sxDelta(D.views, D.prev?.views, D)}</div>
+        <div class="sx-tile"><span>Visitas</span><b>${compact(D.views)}</b><small>páginas vistas · ${sxShort()}</small>${sxDelta(D.views, D.prev?.views, D)}</div>
         <div class="sx-tile"><span>Visitantes</span><b>${compact(D.visitors)}</b><small>visitas distintas</small>${sxDelta(D.visitors, D.prev?.visitors, D)}</div>
         <div class="sx-tile"><span>Clics en WhatsApp</span><b>${compact(D.whatsapp)}</b><small>${D.views ? (D.whatsapp / D.views * 100).toFixed(1).replace('.', ',') + '% de las visitas' : '—'}</small>${sxDelta(D.whatsapp, D.prev?.whatsapp, D)}</div>
         <div class="sx-tile"><span>Agregados al carrito</span><b>${compact(D.cart)}</b><small>productos sumados</small>${sxDelta(D.cart, D.prev?.cart, D)}</div>
       </div>
-      <div class="sx-card"><div class="sx-head"><div><h2>Visitas por día</h2><p class="sub">Últimos ${sx.days} días</p></div><button type="button" class="sx-link" data-table>${sx.table ? 'Ver gráfico' : 'Ver tabla'}</button></div>
+      <div class="sx-card"><div class="sx-head"><div><h2>Visitas por día</h2><p class="sub">${sx.range ? (sx.range.from === sx.range.to ? dayFull(sx.range.from) : `Del ${dayLabel(sx.range.from)} al ${dayLabel(sx.range.to)}`) : `Últimos ${sx.days} días`}</p></div><button type="button" class="sx-link" data-table>${sx.table ? 'Ver gráfico' : 'Ver tabla'}</button></div>
         ${sx.table ? `<div class="sx-scroll"><table class="sx-table"><thead><tr><th>Día</th><th>Visitas</th><th>Clics WhatsApp</th></tr></thead><tbody>${series().reverse().map(r => `<tr><td>${esc(dayLabel(r.d))}</td><td>${nf.format(r.v)}</td><td>${nf.format(r.w)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="sx-chart" id="sx-line"></div>'}
       </div>
       <div class="sx-grid">${sxFunnel(D)}${sxEngage(D)}</div>
       ${sxHeat(D)}
       ${sxExtra()}
-      ${sxCmp(D) ? '' : `<p class="sx-note">Para comparar con el período anterior hacen falta ${sx.days * 2} días de datos; hoy hay ${Math.max(0, Math.floor((Date.now() - Date.parse(D.since || Date.now())) / 864e5))}.</p>`}
+      ${sxCmp(D) ? '' : `<p class="sx-note">Para comparar con el período anterior hacen falta ${sxN() * 2} días de datos; hoy hay ${Math.max(0, Math.floor((Date.now() - Date.parse(D.since || Date.now())) / 864e5))}.</p>`}
       <div class="sx-grid">
         <div class="sx-card"><h2>Páginas más vistas</h2><p class="sub">Por cantidad de visitas</p>${bars(D.pages || [], n => PAGE_L[n] || n)}</div>
         <div class="sx-card"><h2>Productos más agregados al carrito</h2><p class="sub">Los que más interés generan</p>${bars(D.products || [], n => n)}</div>
@@ -2939,8 +2958,16 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     svg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); } });
   }
   window.addEventListener('resize', () => { if (current === 'stats' && sx.data && !sx.table) drawLine(); });
+  function applyRange(from, to) {
+    const today = arToday(), bad = !/^\d{4}-\d{2}-\d{2}$/.test(from || '') || !/^\d{4}-\d{2}-\d{2}$/.test(to || '') ? 'Elegí las dos fechas: desde y hasta.' : to < from ? 'La fecha “hasta” tiene que ser el mismo día o posterior a “desde”.' : to > today ? 'No se pueden elegir días que todavía no pasaron.' : ymdDiff(from, to) > 365 ? 'El rango puede ser de hasta 1 año (366 días).' : '';
+    if (bad) { sx.pickErr = bad; sx.pick = true; renderStats(); return $('#sx-from')?.focus(); }
+    sx.range = { from, to }; sx.pick = false; sx.pickErr = ''; loadStats();
+  }
   $('#sxview').addEventListener('click', e => {
-    const dd = e.target.closest('[data-days]'); if (dd) { sx.days = +dd.dataset.days; return loadStats(); }
+    const dd = e.target.closest('[data-days]'); if (dd) { sx.days = +dd.dataset.days; sx.range = null; sx.pick = false; sx.pickErr = ''; return loadStats(); }
+    if (e.target.closest('[data-range-open]')) { sx.pick = !sx.pick; sx.pickErr = ''; renderStats(); return sx.pick && $('#sx-from')?.focus(); }
+    const chip = e.target.closest('[data-rg-from]'); if (chip) return applyRange(chip.dataset.rgFrom, chip.dataset.rgTo);
+    if (e.target.closest('[data-rg-apply]')) return applyRange($('#sx-from').value, $('#sx-to').value);
     if (e.target.closest('[data-table]')) { sx.table = !sx.table; renderStats(); }
   });
   // Etiqueta flotante de las barras (el texto se inserta con textContent: viene de datos del sitio)
