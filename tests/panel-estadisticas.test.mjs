@@ -59,7 +59,7 @@ ok('mejor momento: martes de 21 a 24 h', t.includes('martes de 21 a 24 h'));
 ok('el mapa tiene encabezados de fila y columna', (await p.$$('.sx-heat th[scope=row]')).length === 7 && (await p.$$('.sx-heat th[scope=col]')).length === 8);
 const lead = (await p.textContent('.sx-lead')).replace(/\s+/g, ' ');
 ok('portada: frase con visitas, comparación y WhatsApp', lead.includes('120 visitas') && lead.includes('▲ 20% más que en el período anterior') && lead.includes('9 personas escribieron por WhatsApp'), lead);
-ok('portada: selector de período dentro y con "30 días" marcado', (await p.$$('.sx-hero .seg button')).length === 3 && (await p.getAttribute('.sx-hero [data-days="30"]', 'aria-pressed')) === 'true');
+ok('portada: selector de período dentro (7, 30, 90 días, 12 meses y Personalizado) y con "30 días" marcado', (await p.$$('.sx-hero .seg button')).length === 5 && (await p.getAttribute('.sx-hero [data-days="30"]', 'aria-pressed')) === 'true');
 ok('portada: mini gráfico de visitas por día', (await p.$$('.sx-hero-s svg path')).length === 2 && (await p.textContent('.sx-hero-s')).includes('Visitas por día'));
 await p.click('.sx-hero [data-days="7"]'); await p.waitForTimeout(500);
 ok('cambiar el período desde la portada actualiza la selección', (await p.getAttribute('.sx-hero [data-days="7"]', 'aria-pressed')) === 'true' && (await p.textContent('.sx-lead')).includes('en los últimos 7 días'));
