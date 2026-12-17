@@ -53,7 +53,7 @@ async function open(vp, cfg, theme) {
   await p.goto('https://upsky-cms.test/'); await p.waitForSelector('#app:not([hidden])', { timeout: 8000 }); await p.waitForTimeout(500);
   return { p, errs };
 }
-const nav = (k) => p => p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor', sitio: 'editor' }[x]), k);
+const nav = (k) => p => p.evaluate(x => ((q, b, h) => b ? b.click() : h && (q('#nav [data-view=' + h + ']').click(), (q('#hubtabs [data-view=' + x + ']') || { click() {} }).click()))(s => document.querySelector(s), document.querySelector(`#nav [data-view=${x}]`), { popup: 'aviso', news: 'aviso', camp: 'links', faq: 'editor', sitio: 'editor', cupones: 'promos' }[x]), k);
 const um = (k) => async p => { await p.click('#um-btn'); await p.click(`[data-um=${k}]`); await p.waitForTimeout(400); };
 const row = (p, slot) => p.evaluate(s => window.__db.items.find(i => i.data.slot === s), slot);
 const navTxt = p => p.locator('#nav .admin-nav').allInnerTexts().then(a => a.map(x => x.replace(/\s+/g, ' ').trim()));

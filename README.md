@@ -253,3 +253,9 @@ La **web solo muestra los eventos que todavía no pasaron** (fecha y hora de hoy
 ## Revisión de desbordes
 
 `node tests/panel-desbordes.test.mjs` recorre las pantallas del panel en compu chica, compu grande y celular y falla si algún elemento sobresale de la tarjeta que lo contiene. Las barritas de disponibilidad del "Estado del sitio" (96 por tarjeta) sobresalían; ahora se achican para entrar (`tests/panel-estado.test.mjs` lo prueba con un día entero de revisiones).
+
+## Cupones de descuento
+
+Marketing → Promociones → pestaña **Cupones** (migración `024_cupones.sql`). Se crea un código (o se genera uno fácil de dictar), se elige si descuenta un **porcentaje** (1 a 90 %) o un **monto fijo**, y opcionalmente una compra mínima, fechas de validez y un máximo de usos. La lista muestra el estado de cada uno (Activo, Programado, Vencido, Agotado, Pausado), cuánto descuenta, las condiciones y los usos; se puede copiar el código, editarlo, pausarlo, borrarlo o armar una **placa** con el cupón en Piezas para redes. La portada suma cupones activos, usos y lo descontado en total.
+
+En la web, el carrito tiene "¿Tenés un cupón?": el cliente escribe el código, la web le pregunta a la base (`coupon_check`) y muestra subtotal, descuento y total; el mensaje de WhatsApp lleva el cupón y, al mandarlo, se cuenta un uso (`coupon_redeem`, una sola vez por pedido). **Los cupones no se pueden leer desde la web**: solo se consulta un código por vez, y si alguien prueba muchos códigos al azar (más de 200 intentos fallidos en 10 minutos) la base frena las consultas un rato. El descuento es sobre el total de la compra, se suma a los descuentos por cantidad y a las promociones, y no se acumula con otro cupón. Pruebas: `node tests/panel-cupones.test.mjs` (panel) y `node tests/cupones.test.mjs` (web).
