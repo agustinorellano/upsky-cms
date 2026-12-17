@@ -31,7 +31,7 @@ const FAKE = (cfg) => `(function(){
 const ago = (min) => new Date(Date.now() - min * 60e3).toISOString();
 const item = (id, section, active, data) => ({ id, section, active, position: 1, created_at: '2026-11-01', data });
 const cfg = { email: 'x@up.com', tables: {
-  team_members: [{ email: 'x@up.com', role: 'admin', name: 'Cliente', is_support: false }],
+  team_members: [{ email: 'x@up.com', role: 'admin', name: 'Soporte', is_support: true }],
   items: [item('p0', 'productos', true, { nombre: 'Pack Energía x12', presentacion: '12 botellas', tipo: 'Pack', precio: 17000, desc_desde_5: 10 }), item('p1', 'productos', false, { nombre: 'Vaso', tipo: 'Vaso', precio: 3000 })],
   item_history: [], health_checks: ['sitio', 'panel', 'base', 'contenido', 'archivos'].map(t => ({ target: t, ok: true, ms: 100, checked_at: ago(1) })), app_errors: [], marketing_links: [] },
   rpc: { links_stats: [] } };
@@ -94,7 +94,16 @@ await p.locator('#bnav [data-more]').click();
 const ed = (await p.locator('#more-sheet .mg button').allTextContents()).map(t => t.trim());
 ok('editor: en Más no aparecen Equipo, Estado ni Mi plan, pero sí Ayuda y Cerrar sesión', !ed.some(l => /Equipo|Estado|Mi plan/.test(l)) && ed.includes('Ayuda') && ed.includes('Cerrar sesión'), ed.join(', '));
 await p.close();
+cfg.tables.team_members = [{ email: 'x@up.com', role: 'admin', name: 'Soporte', is_support: true }];
+
+// ── Administrador del cliente (sin soporte): tiene Equipo y Mi plan, pero no Estado del sitio ──
 cfg.tables.team_members = [{ email: 'x@up.com', role: 'admin', name: 'Cliente', is_support: false }];
+({ p, errs } = await open({ width: 390, height: 844 }));
+await p.locator('#bnav [data-more]').click();
+const adm = (await p.locator('#more-sheet .mg button').allTextContents()).map(t => t.trim());
+ok('administrador del cliente: en Más están Equipo y Mi plan, pero NO Estado del sitio (es solo de soporte)', adm.some(l => l.startsWith('Equipo')) && adm.some(l => l.startsWith('Mi plan')) && !adm.some(l => /Estado/.test(l)), adm.join(', '));
+await p.close();
+cfg.tables.team_members = [{ email: 'x@up.com', role: 'admin', name: 'Soporte', is_support: true }];
 
 // ── Escritorio: no hay barra ──
 ({ p, errs } = await open({ width: 1440, height: 900 }));
