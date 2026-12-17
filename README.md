@@ -79,6 +79,8 @@ La cuenta de **soporte** siempre ve la función completa, con la marca **En prue
 
 ## Estado del sitio (monitoreo y errores)
 
+**Quién lo ve:** solo la cuenta de **soporte** (`is_support`). Los administradores y editores del cliente no ven la pantalla, ni el aviso de caída, y la base tampoco les deja leer los chequeos (migración `025_estado_solo_soporte.sql`).
+
 Migración `012_estado_del_sistema.sql` y función `salud` (`supabase functions deploy salud --no-verify-jwt`).
 
 - **Chequeo cada 5 minutos** (pg_cron → función `salud`): sitio, panel, base de datos, contenido público y archivos. El resultado queda en `health_checks` (se conservan 14 días). El administrador lo ve en *Estado del sitio*.

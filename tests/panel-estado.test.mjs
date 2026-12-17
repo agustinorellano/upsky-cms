@@ -74,14 +74,15 @@ for (const vp of [{ width: 1170, height: 584 }, { width: 1360, height: 900 }, { 
   await pg.close();
 }
 
-// 2) Cliente (administrador sin soporte), algo caído
+// 2) Cliente (administrador sin soporte): el Estado del sitio es solo de soporte, aunque algo esté caído
 cfg = { email: 'x@up.com', tables: { team_members: [member('admin', false)], items, health_checks: checks({ sitio: false }), app_errors: [{ id: 1, message: 'secreto interno', count: 1, last_seen: ago(1), resolved: false }] } };
 ({ p, errs } = await open(browser, cfg));
-await p.click('#um-btn'); await p.click('[data-um=estado]'); await p.waitForTimeout(500);
-let t = await p.textContent('#estadoview');
-ok('banner "Hay un problema" nombrando el sitio web', t.includes('Hay un problema') && /sitio web/i.test(t));
-ok('el cliente NO ve el detalle técnico de errores', !t.includes('secreto interno') && !t.includes('Errores del panel'));
-ok('la campana avisa de la caída', (await p.evaluate(() => document.querySelector('#push-btn').getAttribute('aria-label'))).includes('sin leer'));
+await p.click('#um-btn');
+ok('el administrador del cliente (sin soporte) NO ve "Estado del sitio" en el menú', !(await p.textContent('#um-menu')).includes('Estado del sitio') && (await p.locator('#um-menu [data-um=estado]').count()) === 0);
+await p.evaluate(() => { location.hash = '#estado'; }); await p.waitForTimeout(300);
+await p.reload(); await p.waitForSelector('#app:not([hidden])'); await p.waitForTimeout(500);
+ok('entrando por el enlace #estado lo manda al Inicio y no muestra el estado', (await p.locator('#estadoview').isVisible().catch(() => false)) === false && !(await p.textContent('#app')).includes('Estado del sitio'));
+ok('no se piden los chequeos ni los errores (no hay alerta de caída para el cliente)', !(await p.evaluate(() => window.__calls || [])).some(c => c[0] === 'health_checks' || c[0] === 'app_errors') && !(await p.evaluate(() => document.querySelector('#push-btn').getAttribute('aria-label'))).includes('sin leer'));
 await p.close();
 
 // 3) Monitoreo mudo (último chequeo de hace 40 min) y editor sin acceso

@@ -1771,6 +1771,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   // ── Arranque / login ────────────────────────────────────────────────────────
   let me = null, recoveryMode = false;
   const isAdmin = () => !!me && me.role === 'admin';
+  const isSupport = () => !!me && !!me.is_support; // el Estado del sitio y sus errores son solo para el soporte de la agencia
   const ROLE_NAME = { admin: 'Administrador', editor: 'Editor' };
   const show = id => ['#login-form', '#setpw-form', '#noaccess'].forEach(x => { $(x).hidden = x !== id; });
 
@@ -1836,13 +1837,13 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
 
   async function showApp() {
     $('#login').hidden = true; $('#app').hidden = false;
-    if (!isAdmin() && (current === 'plan' || current === 'team' || current === 'estado')) current = 'inicio';
+    if ((!isAdmin() && (current === 'plan' || current === 'team')) || (current === 'estado' && !isSupport())) current = 'inicio';
     buildNav();
     await loadAll();
     buildNav(); render();
     pushInit();
     notifLoad();
-    if (location.hash === '#estado' && isAdmin()) setView('estado');
+    if (location.hash === '#estado' && isSupport()) setView('estado');
     if (location.hash === '#estadisticas') setView('stats');
     (labMode('competencia') === 'activo' ? loadComp() : Promise.resolve()).then(() => { pushPaint(); if (current === 'comp') renderComp(); }); // en fábrica no se consulta nada
     loadNewsCount(); loadBillStatus();
@@ -1963,7 +1964,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     const item = it => `<button type="button" data-view="${it.go || it.k}" ${isIn(it, current) ? 'aria-current="page"' : ''}>${it.icon}<span>${esc(it.l)}</span>${it.tag ? ` <em class="lab-pill">${esc(it.tag)}</em>` : ''}${nb(cnt(it.k))}</button>`;
     const acc = (v, ic, l, c = '') => `<button type="button" data-um="${v}" class="${c}">${ic}<span>${l}</span>${c ? '' : nb(ucnt(v))}</button>`;
     $('#more-sheet').innerHTML = '<div class="grab"></div>' + navTree().map(g => `<h2>${g.g}</h2><div class="mg">${g.items.map(item).join('')}</div>`).join('') +
-      `<h2>Cuenta</h2><div class="mg">${acc('help', ICON.help, 'Ayuda')}${acc('contacto', ICON.phone, 'Datos de contacto')}${isAdmin() ? acc('team', ICON.users, 'Equipo') + acc('estado', ICON.pulse, 'Estado del sitio') + acc('plan', ICON.card, 'Mi plan') : ''}${acc('out', svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), 'Cerrar sesión', 'out')}</div>`;
+      `<h2>Cuenta</h2><div class="mg">${acc('help', ICON.help, 'Ayuda')}${acc('contacto', ICON.phone, 'Datos de contacto')}${isAdmin() ? acc('team', ICON.users, 'Equipo') : ''}${isSupport() ? acc('estado', ICON.pulse, 'Estado del sitio') : ''}${isAdmin() ? acc('plan', ICON.card, 'Mi plan') : ''}${acc('out', svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'), 'Cerrar sesión', 'out')}</div>`;
   }
   let moreOpener = null;
   function moreOpen(open) {
@@ -2016,7 +2017,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
     b.hidden = false;
     b.innerHTML = `<span class="um-av" aria-hidden="true">${esc(initials(me.name || me.email))}</span><span class="um-t"><b>${esc(me.name || me.email)}</b><small>${esc(ROLE_NAME[me.role] || '')}${me.is_support ? ' · Soporte' : ''}</small></span>${CHEV}<i class="nd um-nd" data-n="0" hidden></i>`;
     const item = (v, ic, l) => `<button type="button" role="menuitem" data-um="${v}">${ic}${l}<i class="nd" data-n="0" hidden></i></button>`;
-    $('#um-menu').innerHTML = item('help', ICON.help, 'Ayuda') + item('contacto', ICON.phone, 'Datos de contacto') + (isAdmin() ? item('team', ICON.users, 'Equipo') + item('estado', ICON.pulse, 'Estado del sitio') + item('plan', ICON.card, 'Mi plan') : '') + '<hr>' + `<button type="button" role="menuitem" class="out" data-um="out">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}Cerrar sesión</button>`;
+    $('#um-menu').innerHTML = item('help', ICON.help, 'Ayuda') + item('contacto', ICON.phone, 'Datos de contacto') + (isAdmin() ? item('team', ICON.users, 'Equipo') : '') + (isSupport() ? item('estado', ICON.pulse, 'Estado del sitio') : '') + (isAdmin() ? item('plan', ICON.card, 'Mi plan') : '') + '<hr>' + `<button type="button" role="menuitem" class="out" data-um="out">${svg('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>')}Cerrar sesión</button>`;
   }
   const umClose = () => { const m = $('#um-menu'); if (m && !m.hidden) { m.hidden = true; $('#um-btn').setAttribute('aria-expanded', 'false'); } };
   $('#um-btn').addEventListener('click', e => { e.stopPropagation(); const m = $('#um-menu'); m.hidden = !m.hidden; $('#um-btn').setAttribute('aria-expanded', String(!m.hidden)); });
@@ -2054,7 +2055,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       askConfirm({ title: '¿Salir sin publicar?', text: 'Tenés cambios sin publicar en el editor. Si salís ahora, se pierden.', ok: 'Salir sin publicar' }).then(ok => { if (ok) { ed.drafts = {}; setView(k); } });
       return;
     }
-    if ((k === 'plan' || k === 'team' || k === 'estado') && !isAdmin()) k = 'inicio'; // el Editor no gestiona equipo ni plan
+    if (((k === 'plan' || k === 'team') && !isAdmin()) || (k === 'estado' && !isSupport())) k = 'inicio'; // el Editor no gestiona equipo ni plan; el Estado es solo del soporte
     if (k === 'comp' && labMode('competencia') === 'oculto') k = 'inicio'; // función oculta para el cliente
     current = k; filter = 'todos'; query = ''; $('#search').value = ''; sel.clear(); if (k === 'plan') bill.loaded = false;
     if (k === 'stats') guideSeen('stats');
@@ -4273,7 +4274,7 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
   const es = { loading: false, loaded: false, checks: [], errors: [], error: null, last: [], openErrors: 0 };
   const ES_STALE_MS = 20 * 60e3;
   async function estadoQuick() { // liviano: último chequeo de cada cosa y cantidad de errores sin resolver (para avisos)
-    if (!sb || !me || !isAdmin()) return;
+    if (!sb || !me || !isSupport()) return;
     try {
       const r = await sb.from('health_checks').select('target, ok, checked_at').order('checked_at', { ascending: false }).limit(5);
       es.last = r.data || [];
@@ -4801,10 +4802,10 @@ button.stat:hover{box-shadow:var(--shh);transform:translateY(-1px)}
       const ini = Date.parse(it.data.publicar_desde || '');
       if (ini <= now && now - ini <= 864e5 && ini > 0) out.push({ id: `pub-${it.id}-${it.data.publicar_desde}`, icon: ICON.check, tone: 'green', title: `Se publicó: ${SECTIONS[it._s].title(it.data) || 'contenido programado'}`, sub: `Ya se ve en la web · ${SECTIONS[it._s].label}`, link: it._s });
     });
-    if (isAdmin() && es.last.length) {
+    if (isSupport() && es.last.length) {
       const down = es.last.filter(c => !c.ok).map(c => ES_NAMES[c.target][0].toLowerCase());
       if (down.length) out.push({ id: `sys-down-${down.join('')}-${Math.floor(now / 36e5)}`, icon: ICON.pulse, tone: 'red', title: `No responde: ${down.join(', ')}`, sub: 'El sistema lo detectó solo y avisó al soporte.', link: 'estado' });
-      else if (me.is_support && now - Date.parse(es.last[0].checked_at) > ES_STALE_MS) out.push({ id: `sys-stale-${Math.floor(now / 36e5)}`, icon: ICON.pulse, tone: 'amber', title: 'El monitoreo no está reportando', sub: 'Hace más de 20 minutos que no llega un chequeo.', link: 'estado' });
+      else if (now - Date.parse(es.last[0].checked_at) > ES_STALE_MS) out.push({ id: `sys-stale-${Math.floor(now / 36e5)}`, icon: ICON.pulse, tone: 'amber', title: 'El monitoreo no está reportando', sub: 'Hace más de 20 minutos que no llega un chequeo.', link: 'estado' });
     }
     if (me && me.is_support && es.openErrors > 0) out.push({ id: `sys-err-${es.openErrors}-${ld(new Date())}`, icon: ICON.pulse, tone: 'amber', title: `${plural(es.openErrors, 'error del panel sin resolver', 'errores del panel sin resolver')}`, sub: 'Mirá el detalle en Estado del sitio', link: 'estado' });
     if (comp.loaded) {
